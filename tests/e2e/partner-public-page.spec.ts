@@ -1,6 +1,6 @@
 import { test, expect, type APIRequestContext, type Page } from "@playwright/test";
 import { MOCK_SUPABASE_PORT } from "../../playwright.config";
-import { DOWNLOAD_TAP_LIMIT_PER_WINDOW, PAGE_VISIT_LIMIT_PER_WINDOW } from "../../src/lib/public-page";
+import { DOWNLOAD_TAP_LIMIT_PER_WINDOW, PAGE_VISIT_LIMIT_PER_WINDOW, parsePublicPage } from "../../src/lib/public-page";
 import { CONSENT_KEY } from "../../src/lib/consent";
 import pt from "../../src/messages/pt.json";
 import { visitorHeaders } from "./visitor-headers";
@@ -35,7 +35,15 @@ const INFLUENCER_ID = "8a8a8a8a-8a8a-4a8a-8a8a-8a8a8a8a8a8a";
 const DRIVER_ID = "8b8b8b8b-8b8b-4b8b-8b8b-8b8b8b8b8b8b";
 const ENDED_INFLUENCER_ID = "8d8d8d8d-8d8d-4d8d-8d8d-8d8d8d8d8d8d";
 /** The client names of the person partners in the double: civil names, never on a page. */
-const CIVIL_NAMES = ["Marina Civil Teixeira", "Roberto Civil Andrade", "Joana Civil Prado", "Paula Civil Encerrada"];
+const CIVIL_NAMES = [
+  "Marina Civil Teixeira",
+  "Roberto Civil Andrade",
+  "Joana Civil Prado",
+  "Paula Civil Encerrada",
+  "Lucas Civil Fallback",
+  "Clara Civil Minima",
+];
+const MINIMAL_INFLUENCER_ID = "8f8f8f8f-8f8f-4f8f-8f8f-8f8f8f8f8f8f";
 /** The account id inside the photo key of the double (PHOTO_OWNER_UID in mock-supabase-server.mjs). */
 const PHOTO_OWNER_UID = "5f0d3e2a-9b1c-4c7e-a6d2-114100c0ffee";
 
@@ -409,6 +417,66 @@ test.describe("BR-B2B-067 item 2.d (#1333): the influencer, the driver and the g
     await page.waitForLoadState("networkidle");
     expect(posts).toEqual([]);
     expect(await fingerprintOf(ENDED_INFLUENCER_ID)).toBeNull();
+  });
+});
+
+test.describe("BR-USUARIO-050 item 2 (#1333): the civil name stays off when the resolver fails or changes its answer", () => {
+  test("/d/ of a driver whose resolver call failed: the record's page, without the name and out of the index", async ({ request }) => {
+    const { status, body } = await html(request, "/d/e2e-motorista-sem-resolvedor");
+    expect(status).toBe(200);
+    for (const civil of CIVIL_NAMES) expect(body).not.toContain(civil);
+    expect(robotsOf(body)).toContain("noindex");
+    const card = await request.get("/d/e2e-motorista-sem-resolvedor/opengraph-image");
+    expect(card.status()).toBe(200);
+  });
+
+  test("BR-B2B-067 item 2.d: the resolver's kind minimal opens the minimal page by both doors, with the authorized name", async ({ request }) => {
+    for (const door of ["/@", "/d/"]) {
+      const { status, body } = await html(request, `${door}e2e-influencer-minima`);
+      expect(status, door).toBe(200);
+      const main = mainOf(body);
+      expect(main, door).toContain('data-partner-page="minimal"');
+      expect(main).toContain("Clara Viaja");
+      expect(main).toContain("@e2e-influencer-minima");
+      expect(main).toContain("instagram.com/clara.viaja");
+      expect(main).not.toContain(pt.PartnerPage.report);
+      for (const civil of CIVIL_NAMES) expect(body, door).not.toContain(civil);
+      expect(robotsOf(body)).toContain("noindex");
+      expect(canonicalOf(body)).toBe("http://127.0.0.1:3100/@e2e-influencer-minima");
+    }
+  });
+
+  test("BR-B2B-067 item 3: the kind minimal page counts by either door", async ({ request }) => {
+    const before = (await visitsOf(MINIMAL_INFLUENCER_ID)).length;
+    await html(request, "/@e2e-influencer-minima");
+    await html(request, "/d/e2e-influencer-minima");
+    expect((await visitsOf(MINIMAL_INFLUENCER_ID)).slice(before).map((r) => r.via)).toEqual(["at_name", "d_slug"]);
+  });
+
+  test("a page kind the site does not know yet is the minimal page, never a throw nor an unauthorized name", () => {
+    const minimal = parsePublicPage({
+      state: "page",
+      kind: "minimal",
+      client_id: "c",
+      name: "ana",
+      display_name: "Ana Viaja",
+      photo_key: "u/f.jpg",
+      attributes: true,
+      social: { instagram: "ana" },
+    });
+    expect(minimal).toMatchObject({ kind: "minimal", name: "ana", publishedName: "Ana Viaja", photoKey: "u/f.jpg", attributes: true });
+
+    const unknown = parsePublicPage({
+      state: "page",
+      kind: "someday",
+      client_id: "c",
+      name: "ana",
+      display_name: "Ana Registro Civil",
+      photo_key: "u/f.jpg",
+      attributes: false,
+    });
+    expect(unknown).toMatchObject({ kind: "minimal", name: "ana", publishedName: null, photoKey: null, attributes: false });
+    expect(() => parsePublicPage({ state: "page", kind: "someday", name: "ana" })).toThrow();
   });
 });
 

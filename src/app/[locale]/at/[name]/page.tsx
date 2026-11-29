@@ -55,6 +55,7 @@ export async function generateMetadata({ params, searchParams }: { params: Param
   const { locale, name } = await params;
   const page = await resolvePublicPage(name);
   if (page.state === "page" && page.kind === "creator") return creatorPageMetadata(locale, page);
+  if (page.state === "page" && page.kind === "minimal") return minimalPageMetadata(locale, page);
   if (page.state === "page" && page.kind === "client") {
     const dbLang = await requestWelcomeLang(locale, langOf(await searchParams));
     const resolved = await lookupPartnerSlug(page.name, dbLang);
@@ -103,7 +104,8 @@ export default async function PublicPartnerPage({ params, searchParams }: { para
     </DownloadTapScope>
   );
 
-  if (page.kind === "creator") {
+  // The creator's page, and the minimal page the resolver answers as such (BR-B2B-067 items 2.b and 2.d).
+  if (page.kind === "creator" || page.kind === "minimal") {
     await visit;
     return counted(<CreatorPageView page={page} locale={locale} dbLang={dbLang} />);
   }

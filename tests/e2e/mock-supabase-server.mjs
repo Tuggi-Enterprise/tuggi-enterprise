@@ -104,6 +104,36 @@ const CLIENTS_BY_SLUG = {
     social_handle: null,
     avatar_url: null,
   },
+  // A driver whose resolver call fails, so `/d/` falls back to this record,
+  // and an influencer the resolver already answers as `kind: minimal` (#1333).
+  "e2e-motorista-sem-resolvedor": {
+    id: "8e8e8e8e-8e8e-4e8e-8e8e-8e8e8e8e8e8e",
+    slug: "e2e-motorista-sem-resolvedor",
+    status: "approved",
+    updated_at: "2026-11-29T00:00:00Z",
+    name: "Lucas Civil Fallback",
+    company_name: "Lucas Civil Fallback",
+    welcome_poi_id: null,
+    metadata: null,
+    client_type: "driver",
+    website: null,
+    social_handle: null,
+    avatar_url: null,
+  },
+  "e2e-influencer-minima": {
+    id: "8f8f8f8f-8f8f-4f8f-8f8f-8f8f8f8f8f8f",
+    slug: "e2e-influencer-minima",
+    status: "approved",
+    updated_at: "2026-11-29T00:00:00Z",
+    name: "Clara Civil Minima",
+    company_name: "Clara Civil Minima",
+    welcome_poi_id: null,
+    metadata: null,
+    client_type: "influencer",
+    website: null,
+    social_handle: null,
+    avatar_url: null,
+  },
   "e2e-sem-logo": {
     id: "11111111-1111-4111-8111-111111111111",
     slug: "e2e-sem-logo",
@@ -550,6 +580,8 @@ const RESOLVER_FIXTURES = {
   "e2e-desconhecido": [],
 };
 /** Every `partner.record_activation_scan` call that reached the database, in order. */
+/** Names whose `partner.resolve_public_page` call fails, as a database hiccup does (#1333). */
+const PUBLIC_PAGE_FAILS = new Set(["e2e-motorista-sem-resolvedor"]);
 /**
  * `partner.resolve_public_page` (#1141, contract identidade-publica.md, "Site"):
  * one answer per name. Every other name is `{"state":"not_found"}`, the one
@@ -723,6 +755,17 @@ const PUBLIC_PAGE_FIXTURES = {
     verified: true,
     attributes: true,
     social: { instagram: "motorista.rio" },
+  },
+  // The answer of item 2 of the contract's pending list, before the site was built for it.
+  "e2e-influencer-minima": {
+    state: "page",
+    kind: "minimal",
+    client_id: "8f8f8f8f-8f8f-4f8f-8f8f-8f8f8f8f8f8f",
+    name: "e2e-influencer-minima",
+    display_name: "Clara Viaja",
+    photo_key: null,
+    attributes: true,
+    social: { instagram: "clara.viaja" },
   },
   "e2e-influencer-encerrado": {
     state: "page",
@@ -1330,6 +1373,10 @@ const server = http.createServer((req, res) => {
       }
       publicPageLookups.push(name);
       const key = name.replace(/^@/, "");
+      if (PUBLIC_PAGE_FAILS.has(key)) {
+        sendJson(res, 500, { code: "XX000", message: "resolver failed (fixture)" });
+        return;
+      }
       // An approved client without a fixture of its own has its page, as in
       // production: the sitemap lists its `/@` address.
       const client = CLIENTS_BY_SLUG[key];

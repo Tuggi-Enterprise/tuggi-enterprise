@@ -4,7 +4,7 @@ import { buildTwitterCard, defaultRobots } from "@/lib/seo";
 import { PRODUCT_FACTS } from "@/lib/product-facts";
 import { SITE_URL } from "@/lib/app-meta";
 import type { PartnerData } from "@/lib/partner";
-import { creatorTitleOf, type CreatorPage, type MinimalPage } from "@/lib/public-page";
+import { creatorTitleOf, isPersonPartner, type CreatorPage, type MinimalPage } from "@/lib/public-page";
 
 const OG_IMAGE = "/images/og-image-tuggi.jpg";
 
@@ -47,7 +47,9 @@ export async function clientPageMetadata(
     title,
     description,
     alternates: { canonical },
-    robots: defaultRobots,
+    // A person partner gets here only when the resolver did not answer: a page
+    // with no name of its own, kept out of the index as the minimal page is.
+    robots: isPersonPartner(partner.clientType) ? { index: false, follow: false } : defaultRobots,
     openGraph: {
       title,
       description,

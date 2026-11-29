@@ -5,7 +5,7 @@ import { isPublicStorageUrl } from "@/lib/storage";
 import { TUGGI_PARTNER_ID } from "@/lib/app-meta";
 import { resolveWelcomePoiId } from "@/lib/partner-welcome";
 import { fetchPartnerBrand, type PartnerBrand } from "@/lib/partner-brand";
-import { PERSON_PARTNER_TYPES } from "@/lib/public-page";
+import { isPersonPartner } from "@/lib/public-page";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export interface PartnerData {
@@ -186,7 +186,15 @@ async function buildPartnerData(
     // `20260826_01_client_slug_from_trade_name` (partner.ensure_client_slug). The
     // fallback keeps bare clients working (a driver has no company_name) and keeps
     // legacy rows that only ever filled company_name showing a name at all.
-    name: isTuggi ? null : (nonEmpty(client.name) ?? nonEmpty(client.company_name)),
+    //
+    // A person partner (influencer, driver, guide) has no trade name: its
+    // client name is the party of the term, with a CPF the civil name, which no
+    // page shows (BR-USUARIO-050 item 2). Null here closes every door at once,
+    // the title, the hero, the alt text and the share card, also when the
+    // resolver did not answer and `/d/` falls back to this record (#1333).
+    name: isTuggi || isPersonPartner(client.client_type)
+      ? null
+      : (nonEmpty(client.name) ?? nonEmpty(client.company_name)),
     slug: client.slug,
     isTuggi,
     audioLang: dbLang,
@@ -256,7 +264,7 @@ type ApprovedPartnerRow = { slug: string | null; updated_at: string | null; clie
  *  - the Tuggi row itself (`TUGGI_PARTNER_ID`) is the first-party bucket, not a
  *    partner: `/d/tuggi` is where the site's own chrome CTAs point, and it is
  *    deliberately absent from the sitemap;
- *  - a person partner (`PERSON_PARTNER_TYPES`: influencer, driver, guide): its
+ *  - a person partner (`isPersonPartner`: influencer, driver, guide): its
  *    slug is its @, its page is the minimal one and out of the index (#1333),
  *    and its client name is the party of the term, which no share card draws.
  *
@@ -290,7 +298,7 @@ export async function listApprovedPartners(): Promise<ApprovedPartner[]> {
 
     return ((data ?? []) as ApprovedPartnerRow[])
       .filter((row): row is ApprovedPartnerRow & { slug: string } => Boolean(row.slug))
-      .filter((row) => !row.client_type || !PERSON_PARTNER_TYPES.has(row.client_type))
+      .filter((row) => !isPersonPartner(row.client_type))
       .map((row) => ({ slug: row.slug, updatedAt: row.updated_at }));
   } catch (err) {
     console.error("Error listing approved partners:", err);

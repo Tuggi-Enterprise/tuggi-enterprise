@@ -97,6 +97,7 @@ export interface ClientPage {
 export type PublicPage =
   | CreatorPage
   | ClientPage
+  | MinimalPage
   | { state: "redirect"; to: string }
   | { state: "not_found" };
 
@@ -108,6 +109,9 @@ export type PublicPage =
  */
 export const PERSON_PARTNER_TYPES: ReadonlySet<string> = new Set(["influencer", "driver", "tour_guide"]);
 
+export const isPersonPartner = (clientType: string | null | undefined): boolean =>
+  Boolean(clientType && PERSON_PARTNER_TYPES.has(clientType));
+
 /**
  * The minimal page, BR-B2B-067 item 2.d: the one partner page with only the
  * blocks a person partner without routes has, photo, @, networks and the way
@@ -116,9 +120,10 @@ export const PERSON_PARTNER_TYPES: ReadonlySet<string> = new Set(["influencer", 
  * (item 3), and stops crediting when the contract ended (item 6).
  *
  * The resolver answers these names as a client page today, without the
- * account's photo, authorized name or networks: until it sends them (contract
- * `identidade-publica.md`, "Site"), the page shows the initial, the @ and the
- * networks the client answer carries.
+ * account's photo, authorized name or networks: until it sends `kind: minimal`
+ * with them (contract `identidade-publica.md`, "Site", item 2 of the pending
+ * list), the page shows the initial, the @ and the networks the client answer
+ * carries. Both answers are read, so the migration can come first.
  */
 export interface MinimalPage {
   state: "page";
@@ -126,15 +131,16 @@ export interface MinimalPage {
   clientId: string;
   /** The @, which is the client's slug (BR-B2B-066, the slug of a person partner is its @). */
   name: string;
-  publishedName: null;
-  photoKey: null;
+  /** The authorized name, by the rule of `drive.published_name` (BR-USUARIO-050 item 2.d); null shows the @. */
+  publishedName: string | null;
+  photoKey: string | null;
   attributes: boolean;
   social: PartnerSocial;
 }
 
 /** The minimal page of a client answer whose record is a person partner, or null for a place or a client. */
 export function minimalPageOf(page: ClientPage, clientType: string | null | undefined): MinimalPage | null {
-  if (!clientType || !PERSON_PARTNER_TYPES.has(clientType)) return null;
+  if (!isPersonPartner(clientType)) return null;
   return {
     state: "page",
     kind: "minimal",
@@ -261,7 +267,12 @@ export const creatorTitleOf = (page: AccountPage): string => page.publishedName 
  * the same as `null` (DS-COMPONENTE-110: a block without content does not
  * appear), so this page works before and after the migrations that add
  * `listeners_total`, `featured_route` and `social`. An answer it cannot read throws:
- * an unknown shape taken for `not_found` would answer 404 for a real page.
+ * an unknown shape taken for `not_found` would answer the invite for a real page.
+ *
+ * A page of a kind it does not know yet is not one of those: it has a client
+ * and an @, and it opens as the minimal page, the one that shows the least
+ * (the @, never a name the database did not authorize, BR-USUARIO-050 item 2).
+ * A new kind from the database is then a poorer page for a while, never a 500.
  */
 export function parsePublicPage(data: unknown): PublicPage {
   if (!isObject(data)) throw new Error("resolve_public_page: answer is not an object");
@@ -317,6 +328,19 @@ export function parsePublicPage(data: unknown): PublicPage {
         social: partnerSocialOf(data.social),
       };
     }
+
+    const known = data.kind === "minimal";
+    if (!known) console.error(`resolve_public_page: unknown page kind ${String(data.kind)}, shown as minimal`);
+    return {
+      state: "page",
+      kind: "minimal",
+      clientId,
+      name,
+      publishedName: known ? publishedNameOf(data.display_name, name) : null,
+      photoKey: known ? text(data.photo_key) : null,
+      attributes: data.attributes === true,
+      social: partnerSocialOf(data.social),
+    };
   }
 
   throw new Error(`resolve_public_page: unknown answer ${String(data.state)}/${String(data.kind)}`);

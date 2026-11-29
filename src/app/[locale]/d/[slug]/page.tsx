@@ -15,6 +15,7 @@ import {
   recordPageVisit,
   resolvePublicPage,
   type ClientPage,
+  type MinimalPage,
   type PublicPage,
 } from "@/lib/public-page";
 import { requestWelcomeLang } from "@/lib/request-welcome-lang";
@@ -49,6 +50,18 @@ function clientPageOf(page: PublicPage | null, resolved: PartnerSlugResult | nul
   return page.clientId === resolved.partner.id ? page : null;
 }
 
+/**
+ * The minimal page of the partner `/d/` resolved (BR-B2B-067 item 2.d): the
+ * resolver's own `kind: minimal`, or its client page of a person partner. The
+ * same partner only, and never a coupon, as `clientPageOf`.
+ */
+function minimalOf(page: PublicPage | null, resolved: PartnerSlugResult | null): MinimalPage | null {
+  if (resolved?.kind !== "partner" || resolved.coupon) return null;
+  if (page?.state !== "page" || page.clientId !== resolved.partner.id) return null;
+  if (page.kind === "minimal") return page;
+  return page.kind === "client" ? minimalPageOf(page, resolved.partner.clientType) : null;
+}
+
 export async function generateMetadata({
   params,
   searchParams,
@@ -74,9 +87,9 @@ export async function generateMetadata({
     return { robots: { index: false, follow: false } };
   }
 
-  const client = clientPageOf(page, resolved);
-  const minimal = client && minimalPageOf(client, resolved.partner.clientType);
+  const minimal = minimalOf(page, resolved);
   if (minimal) return minimalPageMetadata(locale, minimal);
+  const client = clientPageOf(page, resolved);
   return clientPageMetadata(locale, resolved.partner, slug, client ? `/@${client.name}` : `/d/${slug}`);
 }
 
@@ -194,11 +207,12 @@ export default async function PartnerSlugPage({
   // button counts its taps (2.f). A slug it does not know, and a coupon, keep
   // today's behaviour: no count of either.
   const client = clientPageOf(page, resolved);
-  if (client) await recordPageVisit(client.clientId, "d_slug", queryUtmOf(query), requestHeaders);
-
   // The influencer, the driver and the guide: the minimal page of `/@nome`, never the client name
-  // (BR-B2B-067 item 2.d). A coupon never gets here: `clientPageOf` leaves it out.
-  const minimal = client && minimalPageOf(client, partner.clientType);
+  // (BR-B2B-067 item 2.d). A coupon never gets here: `minimalOf` leaves it out.
+  const minimal = minimalOf(page, resolved);
+  const known = minimal ?? client;
+  if (known) await recordPageVisit(known.clientId, "d_slug", queryUtmOf(query), requestHeaders);
+
   if (minimal) {
     return (
       <DownloadTapScope clientId={minimal.clientId} via="d_slug">
