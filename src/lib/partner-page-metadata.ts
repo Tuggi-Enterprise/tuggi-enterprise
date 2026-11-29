@@ -47,8 +47,9 @@ export async function clientPageMetadata(
     title,
     description,
     alternates: { canonical },
-    // A person partner gets here only when the resolver did not answer: a page
-    // with no name of its own, kept out of the index as the minimal page is.
+    // A person partner gets here only when the resolver did not answer: the
+    // record's fallback, with no @ to stand on, stays out of the index (#1333).
+    // The minimal page, which has the @, is indexed (minimalPageMetadata).
     robots: isPersonPartner(partner.clientType) ? { index: false, follow: false } : defaultRobots,
     openGraph: {
       title,
@@ -91,9 +92,13 @@ export async function creatorPageMetadata(locale: string, page: CreatorPage): Pr
 /**
  * The metadata of the minimal page (BR-B2B-067 item 2.d): the @, never the
  * client name, which for a person partner is the party of the term
- * (BR-USUARIO-050 item 2). Out of the index: a photo, an @ and the stores is a
- * page for the partner to share, with nothing of its own for a search engine,
- * and it keeps a person off the results (decision of #1333).
+ * (BR-USUARIO-050 item 2). The authorized name only by `creatorTitleOf`, the
+ * rule of item 2.d of BR-USUARIO-050.
+ *
+ * Indexed, canonical at `/@nome` (operator, 2026-11-29, #1333: someone should
+ * find their @ on the web), while the contract is on. A contract that ended
+ * keeps the page and stops crediting (BR-B2B-067 item 6), and leaves the index
+ * with the capture: nothing there is the partner's any more.
  */
 export async function minimalPageMetadata(locale: string, page: MinimalPage): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: "PartnerPage" });
@@ -106,7 +111,7 @@ export async function minimalPageMetadata(locale: string, page: MinimalPage): Pr
     title,
     description,
     alternates: { canonical },
-    robots: { index: false, follow: false },
+    robots: page.attributes ? defaultRobots : { index: false, follow: false },
     openGraph: {
       title,
       description,

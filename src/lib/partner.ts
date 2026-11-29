@@ -246,7 +246,7 @@ export interface ApprovedPartner {
   updatedAt: string | null;
 }
 
-type ApprovedPartnerRow = { slug: string | null; updated_at: string | null; client_type: string | null };
+type ApprovedPartnerRow = { slug: string | null; updated_at: string | null };
 
 /**
  * Every partner whose `/d/<slug>` URL the site publishes.
@@ -258,15 +258,17 @@ type ApprovedPartnerRow = { slug: string | null; updated_at: string | null; clie
  * cost this enumeration exists to remove (#687). The filter therefore lives
  * here, once, and not at either call site.
  *
- * Three exclusions, all deliberate:
+ * The exclusions, all deliberate:
  *  - `status = 'approved'` — a partner still in review has no public page;
  *  - a null `slug` has no `/d/` URL at all;
  *  - the Tuggi row itself (`TUGGI_PARTNER_ID`) is the first-party bucket, not a
  *    partner: `/d/tuggi` is where the site's own chrome CTAs point, and it is
- *    deliberately absent from the sitemap;
- *  - a person partner (`isPersonPartner`: influencer, driver, guide): its
- *    slug is its @, its page is the minimal one and out of the index (#1333),
- *    and its client name is the party of the term, which no share card draws.
+ *    deliberately absent from the sitemap.
+ *
+ * A person partner (`isPersonPartner`: influencer, driver, guide) is listed
+ * like any other since 2026-11-29 (#1333): its slug is its @, its minimal page
+ * is indexed at `/@nome`, and its card is the plain one, because
+ * `buildPartnerData` sends no name for it (BR-USUARIO-050 item 2).
  *
  * service_role, for the reason spelled out in `resolvePartner`: the only SELECT
  * policy on `partner.clients` answers zero rows **and no error** to `anon`, so
@@ -286,7 +288,7 @@ export async function listApprovedPartners(): Promise<ApprovedPartner[]> {
     const { data, error } = await supabase
       .schema("partner")
       .from("clients")
-      .select("slug, updated_at, client_type")
+      .select("slug, updated_at")
       .eq("status", "approved")
       .not("slug", "is", null)
       .neq("id", TUGGI_PARTNER_ID);
@@ -298,7 +300,6 @@ export async function listApprovedPartners(): Promise<ApprovedPartner[]> {
 
     return ((data ?? []) as ApprovedPartnerRow[])
       .filter((row): row is ApprovedPartnerRow & { slug: string } => Boolean(row.slug))
-      .filter((row) => !isPersonPartner(row.client_type))
       .map((row) => ({ slug: row.slug, updatedAt: row.updated_at }));
   } catch (err) {
     console.error("Error listing approved partners:", err);

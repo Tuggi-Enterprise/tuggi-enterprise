@@ -96,6 +96,8 @@ async function html(request: APIRequestContext, path: string, ua = PERSON_UA) {
 const mainOf = (body: string) => /<main[^>]*data-partner-page[\s\S]*?<\/main>/.exec(body)?.[0] ?? "";
 const canonicalOf = (body: string) => /<link rel="canonical" href="([^"]+)"/.exec(body)?.[1] ?? null;
 const robotsOf = (body: string) => /<meta name="robots" content="([^"]+)"/.exec(body)?.[1] ?? "";
+const metaOf = (body: string, property: string) =>
+  new RegExp(`<meta property="${property}" content="([^"]*)"`).exec(body)?.[1] ?? null;
 
 /** The page's own content, without the layout around it. */
 async function pageText(page: Page, path: string): Promise<string> {
@@ -382,19 +384,34 @@ test.describe("BR-B2B-067 item 2.d (#1333): the influencer, the driver and the g
     expect(mainOf(body)).toContain("instagram.com/motorista.rio");
   });
 
-  test("out of the index, canonical at /@, titled by the @", async ({ request }) => {
-    for (const door of ["/@", "/d/"]) {
-      const { body } = await html(request, `${door}e2e.influencer`);
-      expect(robotsOf(body)).toContain("noindex");
-      expect(canonicalOf(body)).toBe("http://127.0.0.1:3100/@e2e.influencer");
-      expect(/<title>([^<]*)<\/title>/.exec(body)?.[1] ?? "").toContain("@e2e.influencer");
+  test("in the index by both doors, canonical at /@, and the @ is all that names the person", async ({ request }) => {
+    for (const [name, door] of [["e2e.influencer", "/@"], ["e2e.influencer", "/d/"], ["e2e-motorista", "/@"], ["e2e-guia", "/d/"]]) {
+      const where = `${door}${name}`;
+      const { body } = await html(request, where);
+      expect(robotsOf(body), where).toBe("index, follow");
+      expect(canonicalOf(body), where).toBe(`http://127.0.0.1:3100/@${name}`);
+      expect(/<title>([^<]*)<\/title>/.exec(body)?.[1] ?? "", where).toContain(`@${name}`);
+      expect(metaOf(body, "og:title"), where).toContain(`@${name}`);
+      // `/d/` takes the alt of its card file, the site's own line (d/[slug]/opengraph-image.tsx).
+      if (door === "/@") expect(metaOf(body, "og:image:alt"), where).toBe(`@${name}`);
+      // No structured data of a person: the JSON-LD of the page is the site's own.
+      expect(body, where).not.toContain('"@type":"Person"');
+      for (const civil of CIVIL_NAMES) expect(body, where).not.toContain(civil);
     }
   });
 
-  test("and out of the sitemap, while a place stays in it", async ({ request }) => {
+  test("BR-B2B-067 item 6: a contract that ended keeps the page out of the index", async ({ request }) => {
+    const { body } = await html(request, "/@e2e-influencer-encerrado");
+    expect(robotsOf(body)).toBe("noindex, nofollow");
+  });
+
+  test("and in the sitemap at /@, next to a place", async ({ request }) => {
     const sitemap = await (await request.get("/sitemap.xml")).text();
     expect(sitemap).toContain("/@e2e-sem-logo<");
-    for (const name of ["e2e.influencer", "e2e-motorista", "e2e-guia"]) expect(sitemap, name).not.toContain(`/@${name}<`);
+    for (const name of ["e2e.influencer", "e2e-motorista", "e2e-guia", "e2e-influencer-minima"]) {
+      expect(sitemap, name).toContain(`<loc>https://www.tuggi.app/@${name}</loc>`);
+    }
+    expect(sitemap).not.toContain("/d/e2e.influencer<");
   });
 
   test("BR-B2B-067 item 3: opening credits the partner and counts, by either door", async ({ page, request }) => {
@@ -441,7 +458,7 @@ test.describe("BR-USUARIO-050 item 2 (#1333): the civil name stays off when the 
       expect(main).toContain("instagram.com/clara.viaja");
       expect(main).not.toContain(pt.PartnerPage.report);
       for (const civil of CIVIL_NAMES) expect(body, door).not.toContain(civil);
-      expect(robotsOf(body)).toContain("noindex");
+      expect(robotsOf(body)).toBe("index, follow");
       expect(canonicalOf(body)).toBe("http://127.0.0.1:3100/@e2e-influencer-minima");
     }
   });
