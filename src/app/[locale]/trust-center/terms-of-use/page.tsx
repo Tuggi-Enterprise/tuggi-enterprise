@@ -103,14 +103,18 @@ export default async function TermsOfUsePage({ params }: { params: Promise<{ loc
         </ul>
       </section>
 
-      {/* BR-ROTA-009 item 5: license over itinerary text and photos (#1104). */}
-      <section>
+      {/* BR-ROTA-009 item 5: license over itinerary and suggestion content (#1104, #1322).
+          licenseItem5 and 6: BR-MONETIZACAO-020 item 2, the business stop and the ties clause (#1322).
+          The app links here by the `content-you-submit` anchor. */}
+      <section id="content-you-submit">
         <h2>{t("licenseTitle")}</h2>
         <ul>
           <li>{t.rich("licenseItem1", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
           <li>{t.rich("licenseItem2", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
           <li>{t.rich("licenseItem3", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
           <li>{t.rich("licenseItem4", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
+          <li>{t.rich("licenseItem5", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
+          <li>{t.rich("licenseItem6", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
         </ul>
       </section>
 
