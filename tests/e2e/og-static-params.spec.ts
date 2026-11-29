@@ -7,6 +7,7 @@ import { DIST_DIR, MOCK_SUPABASE_PORT } from "../../playwright.config";
 // ele `next/navigation`, que não resolve fora do bundler do Next.
 import { LOCALES, type SiteLocale } from "../../src/i18n/locales";
 import { TUGGI_PARTNER_ID } from "../../src/lib/app-meta";
+import { PERSON_PARTNER_TYPES } from "../../src/lib/public-page";
 import { listUpdates } from "../../src/lib/updates";
 
 /**
@@ -46,17 +47,19 @@ function prerenderedRoutes(): Set<string> {
 }
 
 /** A mesma pergunta que `listApprovedPartners()` faz, contra o mesmo dublê. */
-async function approvedSlugs(baseURL: string): Promise<string[]> {
+async function approvedSlugs(baseURL: string, { people = false } = {}): Promise<string[]> {
   const query = new URLSearchParams({
-    select: "slug,updated_at",
+    select: "slug,updated_at,client_type",
     status: "eq.approved",
     slug: "not.is.null",
     id: `neq.${TUGGI_PARTNER_ID}`,
   });
   const res = await fetch(`${baseURL}/rest/v1/clients?${query}`);
   expect(res.ok, "o dublê do Supabase não respondeu à enumeração de parceiros").toBe(true);
-  const rows = (await res.json()) as Array<{ slug: string }>;
-  return rows.map((row) => row.slug);
+  const rows = (await res.json()) as Array<{ slug: string; client_type: string | null }>;
+  // #1333: `listApprovedPartners()` leaves the person partners out; `people` asks for them alone.
+  const isPerson = (row: { client_type: string | null }) => !!row.client_type && PERSON_PARTNER_TYPES.has(row.client_type);
+  return rows.filter((row) => isPerson(row) === people).map((row) => row.slug);
 }
 
 const MOCK_BASE = `http://127.0.0.1:${MOCK_SUPABASE_PORT}`;
@@ -88,6 +91,15 @@ test.describe("#687 — os share cards são escritos no build, não por requisi�
     const routes = prerenderedRoutes();
     for (const locale of LOCALES) {
       expect(routes.has(`/${locale}/d/e2e-nao-aprovado/opengraph-image`)).toBe(false);
+    }
+  });
+
+  test("BR-B2B-067 item 2.d, BR-USUARIO-050 item 2 (#1333): a person partner gets no card written at build, which would draw the civil name", async () => {
+    const people = await approvedSlugs(MOCK_BASE, { people: true });
+    expect(people.length, "the double needs a person partner").toBeGreaterThan(0);
+    const routes = prerenderedRoutes();
+    for (const locale of LOCALES) {
+      for (const slug of people) expect(routes.has(`/${locale}/d/${slug}/opengraph-image`), slug).toBe(false);
     }
   });
 

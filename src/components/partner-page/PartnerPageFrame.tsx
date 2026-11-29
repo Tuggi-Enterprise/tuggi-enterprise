@@ -27,7 +27,7 @@ export interface PartnerFact {
 interface PartnerPageFrameProps {
   locale: string;
   /** `data-partner-page`: which partner the page is about. */
-  kind: "creator" | "client";
+  kind: "creator" | "minimal" | "client";
   /** The address the page answers at (`/@nome`, or `/d/{slug}`): the footer prints it. */
   path: string;
   /** The identity band, full width under the header: photo, logo or photo, name, "by Tuggi". */

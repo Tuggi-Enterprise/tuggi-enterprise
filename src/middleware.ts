@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
 import { countryOf } from "./lib/territory";
-import { PUBLIC_NAME_HEADER } from "./lib/public-page-header";
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -60,9 +59,7 @@ export default function middleware(req: NextRequest) {
     const rest = pathname.replace(PUBLIC_PAGE_PREFIX, "");
     const url = req.nextUrl.clone();
     url.pathname = `/${visitorLocale(req)}/at/${rest}`;
-    const headers = new Headers(req.headers);
-    headers.set(PUBLIC_NAME_HEADER, rest.split("/")[0].slice(0, 64));
-    return NextResponse.rewrite(url, { request: { headers } });
+    return NextResponse.rewrite(url);
   }
 
   const internal = PUBLIC_PAGE_INTERNAL.exec(pathname);

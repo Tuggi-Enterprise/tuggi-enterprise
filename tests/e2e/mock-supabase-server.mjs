@@ -45,6 +45,65 @@ const WELCOME_DESCRIPTION =
 // partner-hero.spec.ts (divider present, width constrained, no overflow)
 // check the box model, not the decoded pixels.
 const CLIENTS_BY_SLUG = {
+  // Person partners without a place (#1333, BR-B2B-067 item 2.d): the slug is
+  // the @, and the client name is the civil name of the term's party, which
+  // the page must never show (BR-USUARIO-050 item 2).
+  "e2e.influencer": {
+    id: "8a8a8a8a-8a8a-4a8a-8a8a-8a8a8a8a8a8a",
+    slug: "e2e.influencer",
+    status: "approved",
+    updated_at: "2026-11-29T00:00:00Z",
+    name: "Marina Civil Teixeira",
+    company_name: "Marina Civil Teixeira",
+    welcome_poi_id: null,
+    metadata: null,
+    client_type: "influencer",
+    website: null,
+    social_handle: null,
+    avatar_url: null,
+  },
+  "e2e-motorista": {
+    id: "8b8b8b8b-8b8b-4b8b-8b8b-8b8b8b8b8b8b",
+    slug: "e2e-motorista",
+    status: "approved",
+    updated_at: "2026-11-29T00:00:00Z",
+    name: "Roberto Civil Andrade",
+    company_name: "Roberto Civil Andrade",
+    welcome_poi_id: null,
+    metadata: null,
+    client_type: "driver",
+    website: null,
+    social_handle: null,
+    avatar_url: null,
+  },
+  "e2e-guia": {
+    id: "8c8c8c8c-8c8c-4c8c-8c8c-8c8c8c8c8c8c",
+    slug: "e2e-guia",
+    status: "approved",
+    updated_at: "2026-11-29T00:00:00Z",
+    name: "Joana Civil Prado",
+    company_name: "Joana Civil Prado",
+    welcome_poi_id: null,
+    metadata: null,
+    client_type: "tour_guide",
+    website: null,
+    social_handle: null,
+    avatar_url: null,
+  },
+  "e2e-influencer-encerrado": {
+    id: "8d8d8d8d-8d8d-4d8d-8d8d-8d8d8d8d8d8d",
+    slug: "e2e-influencer-encerrado",
+    status: "approved",
+    updated_at: "2026-11-29T00:00:00Z",
+    name: "Paula Civil Encerrada",
+    company_name: "Paula Civil Encerrada",
+    welcome_poi_id: null,
+    metadata: null,
+    client_type: "influencer",
+    website: null,
+    social_handle: null,
+    avatar_url: null,
+  },
   "e2e-sem-logo": {
     id: "11111111-1111-4111-8111-111111111111",
     slug: "e2e-sem-logo",
@@ -655,6 +714,24 @@ const PUBLIC_PAGE_FIXTURES = {
       instagram: "hotelredes",
     },
   },
+  // A driver with the networks the resolver may send, and an influencer whose contract ended (#1333).
+  "e2e-motorista": {
+    state: "page",
+    kind: "client",
+    client_id: "8b8b8b8b-8b8b-4b8b-8b8b-8b8b8b8b8b8b",
+    name: "e2e-motorista",
+    verified: true,
+    attributes: true,
+    social: { instagram: "motorista.rio" },
+  },
+  "e2e-influencer-encerrado": {
+    state: "page",
+    kind: "client",
+    client_id: "8d8d8d8d-8d8d-4d8d-8d8d-8d8d8d8d8d8d",
+    name: "e2e-influencer-encerrado",
+    verified: true,
+    attributes: false,
+  },
   "e2e-encerrado": {
     state: "page",
     kind: "client",
@@ -1050,7 +1127,7 @@ const server = http.createServer((req, res) => {
       sendJson(
         res,
         200,
-        approved.map((c) => ({ slug: c.slug, updated_at: c.updated_at ?? null })),
+        approved.map((c) => ({ slug: c.slug, updated_at: c.updated_at ?? null, client_type: c.client_type ?? null })),
       );
       return;
     }

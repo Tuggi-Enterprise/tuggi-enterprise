@@ -100,6 +100,56 @@ export type PublicPage =
   | { state: "redirect"; to: string }
   | { state: "not_found" };
 
+/**
+ * The partners without a place whose client record is a person: the
+ * influencer and the driver of the app request (BR-B2B-066), and the guide
+ * (BR-B2B-064). Their client name is the party of the term, with a CPF the
+ * civil name, which a page never shows (BR-USUARIO-050 item 2).
+ */
+export const PERSON_PARTNER_TYPES: ReadonlySet<string> = new Set(["influencer", "driver", "tour_guide"]);
+
+/**
+ * The minimal page, BR-B2B-067 item 2.d: the one partner page with only the
+ * blocks a person partner without routes has, photo, @, networks and the way
+ * to the app (DS-COMPONENTE-110). No seal (BR-USUARIO-050 item 10), bio,
+ * itineraries, POIs or report. It credits and counts as the other pages do
+ * (item 3), and stops crediting when the contract ended (item 6).
+ *
+ * The resolver answers these names as a client page today, without the
+ * account's photo, authorized name or networks: until it sends them (contract
+ * `identidade-publica.md`, "Site"), the page shows the initial, the @ and the
+ * networks the client answer carries.
+ */
+export interface MinimalPage {
+  state: "page";
+  kind: "minimal";
+  clientId: string;
+  /** The @, which is the client's slug (BR-B2B-066, the slug of a person partner is its @). */
+  name: string;
+  publishedName: null;
+  photoKey: null;
+  attributes: boolean;
+  social: PartnerSocial;
+}
+
+/** The minimal page of a client answer whose record is a person partner, or null for a place or a client. */
+export function minimalPageOf(page: ClientPage, clientType: string | null | undefined): MinimalPage | null {
+  if (!clientType || !PERSON_PARTNER_TYPES.has(clientType)) return null;
+  return {
+    state: "page",
+    kind: "minimal",
+    clientId: page.clientId,
+    name: page.name,
+    publishedName: null,
+    photoKey: null,
+    attributes: page.attributes,
+    social: page.social,
+  };
+}
+
+/** A page built from an account (BR-B2B-067 items 2.b and 2.d): photo, @ and the blocks it has. */
+export type AccountPage = CreatorPage | MinimalPage;
+
 export const NOT_FOUND: PublicPage = { state: "not_found" };
 
 /**
@@ -204,7 +254,7 @@ function publishedNameOf(value: unknown, name: string): string | null {
  * The title of a creator: the authorized name, or the @ (BR-B2B-067 item 2.b).
  * The page, its alt text and its share card all say this one.
  */
-export const creatorTitleOf = (page: CreatorPage): string => page.publishedName ?? `@${page.name}`;
+export const creatorTitleOf = (page: AccountPage): string => page.publishedName ?? `@${page.name}`;
 
 /**
  * The answer of the resolver as the page reads it. A missing new field is
@@ -313,7 +363,7 @@ export function pickLang(map: DbLangMap, dbLang: string): { lang: string; value:
  * of waiting for the browser's copy to expire. It is a digest of the key and
  * says nothing about it: the file part is random.
  */
-export function creatorPhotoSrc(page: CreatorPage): string | null {
+export function creatorPhotoSrc(page: AccountPage): string | null {
   if (!page.photoKey) return null;
   const version = createHash("sha256").update(page.photoKey, "utf8").digest("base64url").slice(0, 12);
   return `/@${encodeURIComponent(page.name)}/photo?v=${version}`;

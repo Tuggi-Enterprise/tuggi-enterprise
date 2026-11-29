@@ -4,7 +4,7 @@ import { buildTwitterCard, defaultRobots } from "@/lib/seo";
 import { PRODUCT_FACTS } from "@/lib/product-facts";
 import { SITE_URL } from "@/lib/app-meta";
 import type { PartnerData } from "@/lib/partner";
-import { creatorTitleOf, type CreatorPage } from "@/lib/public-page";
+import { creatorTitleOf, type CreatorPage, type MinimalPage } from "@/lib/public-page";
 
 const OG_IMAGE = "/images/og-image-tuggi.jpg";
 
@@ -87,10 +87,32 @@ export async function creatorPageMetadata(locale: string, page: CreatorPage): Pr
 }
 
 /**
- * Every name without a page gets this, identical in all five cases
- * (BR-B2B-067 item 5): out of the index, and nothing about the name.
+ * The metadata of the minimal page (BR-B2B-067 item 2.d): the @, never the
+ * client name, which for a person partner is the party of the term
+ * (BR-USUARIO-050 item 2). Out of the index: a photo, an @ and the stores is a
+ * page for the partner to share, with nothing of its own for a search engine,
+ * and it keeps a person off the results (decision of #1333).
  */
-export async function notFoundPageMetadata(locale: string): Promise<Metadata> {
-  const t = await getTranslations({ locale, namespace: "Download" });
-  return { title: t("metaTitle"), robots: { index: false, follow: false } };
+export async function minimalPageMetadata(locale: string, page: MinimalPage): Promise<Metadata> {
+  const t = await getTranslations({ locale, namespace: "PartnerPage" });
+  const name = creatorTitleOf(page);
+  const title = t("metaTitlePartner", { partner: name });
+  const description = t("partnerLead");
+  const canonical = `/@${page.name}`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    robots: { index: false, follow: false },
+    openGraph: {
+      title,
+      description,
+      url: `${SITE_URL}${canonical}`,
+      siteName: "TUGGI",
+      type: "profile",
+      images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: name }],
+    },
+    twitter: buildTwitterCard({ title, description, image: OG_IMAGE }),
+  };
 }

@@ -11,7 +11,7 @@ import { PartnerStoreCta } from "@/components/partner-page/PartnerStoreCta";
 import { PARTNER_DOWNLOAD_ID, PartnerIdentity, PartnerLogoPlate, PartnerPageFrame } from "@/components/partner-page/PartnerPageFrame";
 import { lookupPartnerBrand } from "@/lib/partner";
 import { SITE_URL } from "@/lib/app-meta";
-import { creatorPhotoSrc, creatorTitleOf, pickLang, type CreatorPage, type FeaturedRoute, type PublicRoute } from "@/lib/public-page";
+import { creatorPhotoSrc, creatorTitleOf, pickLang, type AccountPage, type FeaturedRoute, type PublicRoute } from "@/lib/public-page";
 import { AUDIO_LANG_LABELS, getAllRoutes, type RouteSnapshot } from "@/lib/routes";
 import { formatDistance, formatDuration } from "@/lib/tourFormat";
 
@@ -22,7 +22,7 @@ const ROUTES_ID = "routes";
 const NO_STOPS: never[] = [];
 
 interface CreatorPageViewProps {
-  page: CreatorPage;
+  page: AccountPage;
   locale: string;
   /** Database language of the request (`pt-br`, `en-us`…), for the featured route and its stop. */
   dbLang: string;
@@ -35,8 +35,11 @@ function audioLabel(lang: string): string {
 }
 
 /**
- * The creator's page, BR-B2B-067 item 2.b, as the mockup w01 draws it
- * (`docs/design/mockup-central-do-criador-2026-11/w01-pagina-criador-*.png`).
+ * The page of a partner built from an account, as the mockup w01 draws it
+ * (`docs/design/mockup-central-do-criador-2026-11/w01-pagina-criador-*.png`):
+ * the creator's (BR-B2B-067 item 2.b) and, with only the blocks it has, the
+ * minimal page of the influencer, the driver and the guide (item 2.d,
+ * DS-COMPONENTE-110: not a page apart, the same page with fewer blocks).
  *
  * Every block is drawn from what the resolver sent and nothing else, and a
  * block without content does not appear, not even empty; a number without a
@@ -54,7 +57,11 @@ export async function CreatorPageView({ page, locale, dbLang }: CreatorPageViewP
   // BR-B2B-067 item 2.b, DS-COMPONENTE-133: the authorized name above the @, or the @ alone.
   const name = creatorTitleOf(page);
   const initial = (Array.from(page.publishedName ?? page.name)[0] ?? "@").toLocaleUpperCase(locale);
-  const hasRoutes = page.routes.length > 0;
+  // Item 2.d: the minimal page has no seal, bio, itineraries, POIs, numbers or report.
+  const creator = page.kind === "creator" ? page : null;
+  const hasRoutes = Boolean(creator?.routes.length);
+  // Item 6: a minimal page whose contract ended keeps the page and credits nobody.
+  const partnerId = page.kind === "creator" || page.attributes ? page.clientId : undefined;
   // The moderated photo by the public @, never a storage address; null draws the initial.
   const photoUrl = creatorPhotoSrc(page);
   // BR-B2B-070 items 2 and 4 (#1303): the creator is a partner, and with an
@@ -63,15 +70,15 @@ export async function CreatorPageView({ page, locale, dbLang }: CreatorPageViewP
   const brand = await lookupPartnerBrand(page.name);
 
   const stats = [
-    hasRoutes && { value: page.routes.length, label: t("statRoutes", { count: page.routes.length }), id: "routes" },
-    page.discoveredPois.length > 0 && {
-      value: page.discoveredPois.length,
-      label: t("statDiscovered", { count: page.discoveredPois.length }),
+    creator && hasRoutes && { value: creator.routes.length, label: t("statRoutes", { count: creator.routes.length }), id: "routes" },
+    creator && creator.discoveredPois.length > 0 && {
+      value: creator.discoveredPois.length,
+      label: t("statDiscovered", { count: creator.discoveredPois.length }),
       id: "discovered",
     },
-    page.listenersTotal !== null && {
-      value: page.listenersTotal,
-      label: t("statListeners", { count: page.listenersTotal }),
+    creator && creator.listenersTotal !== null && {
+      value: creator.listenersTotal,
+      label: t("statListeners", { count: creator.listenersTotal }),
       id: "listeners",
     },
   ].filter((s): s is { value: number; label: string; id: string } => Boolean(s));
@@ -104,7 +111,7 @@ export async function CreatorPageView({ page, locale, dbLang }: CreatorPageViewP
         )
       }
       name={name}
-      verifiedLabel={page.verified ? t("verifiedA11y") : undefined}
+      verifiedLabel={creator?.verified ? t("verifiedA11y") : undefined}
       subline={page.publishedName ? `@${page.name}` : undefined}
       color={brand?.color}
     />
@@ -112,14 +119,14 @@ export async function CreatorPageView({ page, locale, dbLang }: CreatorPageViewP
 
   const hero = (
     <>
-      {page.bio && (
+      {creator?.bio && (
         <p data-testid="creator-bio" className="max-w-xl whitespace-pre-line text-lg leading-relaxed text-tuggi-dark">
-          {page.bio}
+          {creator.bio}
         </p>
       )}
 
       {/* BR-B2B-061 item 6.d: between the bio and the numbers; without a bio, under the name. */}
-      <PartnerSocialLinks locale={locale} partnerId={page.clientId} social={page.social} className="mt-4" />
+      <PartnerSocialLinks locale={locale} partnerId={partnerId} social={page.social} className="mt-4" />
 
       {stats.length > 0 && (
         <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-4">
@@ -134,7 +141,7 @@ export async function CreatorPageView({ page, locale, dbLang }: CreatorPageViewP
 
       <div className="mt-8">
         <PartnerStoreCta
-          partnerId={page.clientId}
+          partnerId={partnerId}
           label={hasRoutes ? t("ctaCreator") : t("download")}
           desktopHref={`#${PARTNER_DOWNLOAD_ID}`}
           placement="partner_page"
@@ -151,20 +158,24 @@ export async function CreatorPageView({ page, locale, dbLang }: CreatorPageViewP
   return (
     <PartnerPageFrame
       locale={locale}
-      kind="creator"
+      kind={page.kind}
       path={`/@${page.name}`}
-      partnerId={page.clientId}
+      partnerId={partnerId}
       identity={identity}
       hero={hero}
       facts={{
         items: [
-          { icon: Download, title: t("step1Title"), text: t("step1TextCreator") },
+          // "Come back and tap an itinerary" only where there are itineraries to tap.
+          { icon: Download, title: t("step1Title"), text: hasRoutes ? t("step1TextCreator") : t("step1Text") },
           { icon: MapIcon, title: t("step2Title"), text: t("step2Text") },
           { icon: Headphones, title: t("step3Title"), text: t("step3Text") },
         ],
       }}
       footerAction={
         // BR-USUARIO-051 item 5: by the name the page showed; the bio is offered only when there is one.
+        // Not on the minimal page: the database takes a report of a creator's page only, and a form that
+        // answers "received" without recording anything is worse than none (contract identidade-publica.md).
+        creator && (
         <PageReport
           action={`/@${encodeURIComponent(page.name)}/report`}
           labels={{
@@ -173,7 +184,7 @@ export async function CreatorPageView({ page, locale, dbLang }: CreatorPageViewP
             options: {
               display_name: t("reportOptionName"),
               nickname: t("reportOptionNickname"),
-              ...(page.bio ? { bio: t("reportOptionBio") } : {}),
+              ...(creator.bio ? { bio: t("reportOptionBio") } : {}),
             },
             send: t("reportSend"),
             received: t("reportReceived"),
@@ -181,10 +192,11 @@ export async function CreatorPageView({ page, locale, dbLang }: CreatorPageViewP
             close: t("reportClose"),
           }}
         />
+        )
       }
       aside={
-        page.featuredRoute && (
-          <FeaturedRouteCard route={page.featuredRoute} locale={locale} dbLang={dbLang} label={t("featuredRoute")} />
+        creator?.featuredRoute && (
+          <FeaturedRouteCard route={creator.featuredRoute} locale={locale} dbLang={dbLang} label={t("featuredRoute")} />
         )
       }
     >
@@ -195,7 +207,7 @@ export async function CreatorPageView({ page, locale, dbLang }: CreatorPageViewP
           </h2>
           <p className="mt-2 text-base text-tuggi-slate">{t("routesSub")}</p>
           <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {page.routes.map((route) => (
+            {creator?.routes.map((route) => (
               <li key={route.id}>
                 <RouteCard route={route} partnerId={page.clientId} locale={locale} openLabel={t("openInApp")} />
               </li>
@@ -204,14 +216,14 @@ export async function CreatorPageView({ page, locale, dbLang }: CreatorPageViewP
         </section>
       )}
 
-      {page.discoveredPois.length > 0 && (
+      {creator && creator.discoveredPois.length > 0 && (
         <section aria-labelledby="creator-discovered-title" className="mx-auto max-w-6xl px-5 pb-12 lg:pb-16">
           <h2 id="creator-discovered-title" className="text-2xl sm:text-3xl font-extrabold">
             {t("discoveredTitle")}
           </h2>
           <p className="mt-2 text-base text-tuggi-slate">{t("discoveredSub")}</p>
           <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {page.discoveredPois.map((poi) => (
+            {creator.discoveredPois.map((poi) => (
               <li key={poi.id} className="rounded-2xl bg-tuggi-bg p-5">
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-tuggi-primary/10">
                   <MapPin aria-hidden="true" className="h-4 w-4 text-tuggi-primary-text" />

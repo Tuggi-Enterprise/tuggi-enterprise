@@ -3,14 +3,17 @@ import { MOCK_SUPABASE_PORT, E2E_PUBLISHABLE_KEY } from "../../playwright.config
 import { visitorHeaders } from "./visitor-headers";
 
 /**
- * The invite page of the referral programme — `/c/@nome` and `/c/<code>`,
- * cards #840 and #1135, BR-MONETIZACAO-085 item 2.
+ * The invite page of the referral programme — `/c/<code>` and, since #1333,
+ * `tuggi.app/@nome` for every name without a page; `/c/@nome` goes there for
+ * good. Cards #840, #1135 and #1333, BR-MONETIZACAO-085 item 2.
  *
  * What is proven:
  *  - the link carries an @ or a code, and both open the same page (item 2.a);
- *  - two states only, valid and inactive, and the inactive one is the same for
- *    an unknown @ and an invalid code (item 2.b); no "exhausted" for the friend
- *    (#836, update of 2026-10-04);
+ *    `/c/@nome` is a permanent hop to `/@nome`, the one resolver (BR-B2B-037
+ *    item 2);
+ *  - a code is valid or inactive; an @ shows the @ of the address, the same
+ *    for every name without a page (BR-B2B-037 item 6.d); no "exhausted" for
+ *    the friend (#836, update of 2026-10-04);
  *  - the inviter is named by @ and nothing else (BR-USUARIO-042), and nothing
  *    on the page promises the friend hours or any gain (ceiling 1);
  *  - the invite reaches the clipboard only inside a tap, Copy or the App Store
@@ -19,8 +22,7 @@ import { visitorHeaders } from "./visitor-headers";
  *  - the page is noindex (#840 item 7) and reads with the publishable key.
  *
  * The data comes from `get_referral_code_public` in mock-supabase-server.mjs:
- * code `7K3MQ2` and the names `@PioneerMystic510` and `@oldpioneer`, all
- * pointing to `PioneerMystic510`.
+ * code `7K3MQ2` pointing to `PioneerMystic510`. The names are not asked about.
  */
 
 const MOCK_BASE = `http://127.0.0.1:${MOCK_SUPABASE_PORT}`;
@@ -101,25 +103,54 @@ test.describe("invite page /c/ — BR-MONETIZACAO-085 item 2, BR-USUARIO-042", (
     );
   });
 
-  test("BR-MONETIZACAO-085 2.a: the @ link opens the same page, showing the @ next to Copy", async ({ page }) => {
+  test("BR-MONETIZACAO-085 2.a, #1333: the @ link opens the same page at /@nome, showing the @ next to Copy", async ({ page }) => {
     await page.goto(`/c/${AT}`);
 
+    expect(new URL(page.url()).pathname).toBe(`/${AT}`);
     await expect(page.getByTestId("referral-valid")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Join ${AT}'s caravan`);
     await expect(page.getByTestId("referral-code")).toHaveText(AT);
-    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", /\/c\/@PioneerMystic510$/);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", /\/@PioneerMystic510$/);
+    const robots = await page.locator('meta[name="robots"]').getAttribute("content");
+    expect(robots).toContain("noindex");
   });
 
-  test("BR-MONETIZACAO-085 2.d: another spelling or an old @ shows the inviter's current @", async ({ page, request }) => {
-    await page.goto("/c/@pioneer.mystic510");
-    await expect(page.getByTestId("referral-code")).toHaveText(AT);
+  test("BR-MONETIZACAO-085 2.a, BR-B2B-037 item 2 (#1333): /c/@nome resolves for good through /@nome, with the query of the visit", async ({
+    request,
+  }) => {
+    const seen = async () => (await (await request.get(`${MOCK_BASE}/__referral-lookups`)).json()) as string[];
+    const before = (await seen()).length;
+    for (const [path, to] of [
+      [`/c/${AT}?utm_campaign=stamps&lang=en`, `/${AT}?utm_campaign=stamps&lang=en`],
+      ["/c/%40oldpioneer", "/@oldpioneer"],
+      // A creator and an old @ of hers: the one resolver of /@ takes it from there.
+      ["/c/@e2e.criadora", "/@e2e.criadora"],
+      ["/c/%40e2e-antiga", "/@e2e-antiga"],
+      ["/c/@ninguem_tem_este_1305", "/@ninguem_tem_este_1305"],
+    ]) {
+      const res = await request.get(path, { maxRedirects: 0 });
+      expect(res.status(), path).toBe(308);
+      expect(res.headers()["location"], path).toBe(to);
+    }
+    // The hop asks nobody about the invite.
+    // Other tests of this file run alongside and look codes up; no name is ever asked.
+    expect((await seen()).slice(before).filter((lookup) => lookup.startsWith("@"))).toEqual([]);
+  });
 
-    await page.goto("/c/%40oldpioneer");
-    await expect(page.getByTestId("referral-code")).toHaveText(AT);
-
-    const lookups = (await (await request.get(`${MOCK_BASE}/__referral-lookups`)).json()) as string[];
-    expect(lookups).toContain("@pioneer.mystic510");
-    expect(lookups).toContain("@oldpioneer");
+  test("BR-B2B-037 item 6.d (#1333): another spelling, an old @ and an @ nobody has show the @ of the address, unasked", async ({
+    page,
+    request,
+  }) => {
+    const seen = async () => (await (await request.get(`${MOCK_BASE}/__referral-lookups`)).json()) as string[];
+    const before = (await seen()).length;
+    for (const name of ["pioneer.mystic510", "oldpioneer", "ninguem_tem_este_1305"]) {
+      const response = await page.goto(`/@${name}`);
+      expect(response?.status(), name).toBe(200);
+      await expect(page.getByTestId("referral-valid")).toBeVisible();
+      await expect(page.getByTestId("referral-code")).toHaveText(`@${name}`);
+    }
+    // Other tests of this file run alongside and look codes up; no name is ever asked.
+    expect((await seen()).slice(before).filter((lookup) => lookup.startsWith("@"))).toEqual([]);
   });
 
   test("a code typed in lower case is the same invite", async ({ page }) => {
@@ -127,63 +158,27 @@ test.describe("invite page /c/ — BR-MONETIZACAO-085 item 2, BR-USUARIO-042", (
     await expect(page.getByTestId("referral-code")).toHaveText(VALID);
   });
 
-  test("BR-MONETIZACAO-085 2.b: an unknown @ and an unknown code render the same inactive page, still with the stores", async ({
-    page,
-  }) => {
-    const inactive = async (path: string) => {
-      await page.goto(path);
-      await expect(page.getByTestId("referral-inactive")).toBeVisible();
-      await expect(page.getByTestId("referral-code")).toHaveCount(0);
-      await expect(page.getByTestId("app-preview")).toHaveCount(0);
-      await expect(page.getByTestId("referral-stores").locator('a[href^="https://apps.apple.com/"]')).toHaveCount(1);
-      await expect(page.getByTestId("referral-stores").locator('a[href^="https://play.google.com/"]')).toBeVisible();
-      // The dead segment is not echoed into the share tags.
-      await expect(page.locator('meta[property="og:url"]')).toHaveCount(0);
-      return page.locator("main").innerText();
-    };
-
-    const byCode = await inactive("/c/ZZZZZZ");
-    const byName = await inactive("/c/@nobody.here");
-    expect(byName).toBe(byCode);
+  test("BR-MONETIZACAO-085 2.b: an unknown code renders the inactive page, still with the stores", async ({ page }) => {
+    await page.goto("/c/ZZZZZZ");
+    await expect(page.getByTestId("referral-inactive")).toBeVisible();
+    await expect(page.getByTestId("referral-code")).toHaveCount(0);
+    await expect(page.getByTestId("app-preview")).toHaveCount(0);
+    await expect(page.getByTestId("referral-stores").locator('a[href^="https://apps.apple.com/"]')).toHaveCount(1);
+    await expect(page.getByTestId("referral-stores").locator('a[href^="https://play.google.com/"]')).toBeVisible();
+    // The dead segment is not echoed into the share tags.
+    await expect(page.locator('meta[property="og:url"]')).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("We couldn't find this invite");
   });
 
-  test("#1305, BR-MONETIZACAO-085 item 15: an @ that is no invite but has a public page goes to that page, temporarily", async ({
-    request,
-  }) => {
-    // A creator's page: the @ she shares lands on `/@nome`, not on "we couldn't find".
-    const creator = await request.get("/c/@e2e.criadora", { maxRedirects: 0 });
-    expect(creator.status()).toBe(307);
-    expect(creator.headers()["location"]).toBe("/@e2e.criadora");
-
-    // An old @ of hers goes straight to the recorded one, in one hop.
-    const old = await request.get("/c/%40e2e-antiga", { maxRedirects: 0 });
-    expect(old.status()).toBe(307);
-    expect(old.headers()["location"]).toBe("/@e2e.criadora");
-  });
-
-  test("#1305, BR-MONETIZACAO-085 2.b: an @ with no invite and no page keeps the inactive page", async ({ page }) => {
-    const response = await page.goto("/c/@ninguem_tem_este_1305");
-    expect(response?.status()).toBe(200);
-    expect(page.url()).toContain("/c/@ninguem_tem_este_1305");
-    await expect(page.getByTestId("referral-inactive")).toBeVisible();
-  });
-
-  test("#1305, BR-MONETIZACAO-085 2.b: a code is never looked up as somebody's page, and a valid @ invite stays", async ({
-    page,
-    request,
-  }) => {
+  test("#1305, BR-MONETIZACAO-085 2.b: a code is never looked up as somebody's page", async ({ page, request }) => {
     await page.goto("/c/ZZZZZZ");
     await expect(page.getByTestId("referral-inactive")).toBeVisible();
     await page.goto(`/c/${VALID}`);
-    await expect(page.getByTestId("referral-valid")).toBeVisible();
-    await page.goto(`/c/${AT}`);
     await expect(page.getByTestId("referral-valid")).toBeVisible();
 
     const asked = (await (await request.get(`${MOCK_BASE}/__public-page-lookups`)).json()) as string[];
     expect(asked.map((name) => name.toUpperCase())).not.toContain("ZZZZZZ");
     expect(asked.map((name) => name.toUpperCase())).not.toContain(VALID);
-    expect(asked).not.toContain(AT);
   });
 
   test("a segment that can never be a code or an @ is not forwarded to the database", async ({
@@ -273,7 +268,7 @@ test.describe("invite page /c/ — BR-MONETIZACAO-085 item 2, BR-USUARIO-042", (
     expect(byCode.toString()).not.toContain("tuggi_click_");
 
     const byName = await referrerOf("/c/@pioneer.mystic510");
-    expect(byName.get("tuggi_invite")).toBe(AT);
+    expect(byName.get("tuggi_invite")).toBe("@pioneer.mystic510");
 
     // No invite, nothing to carry.
     const dead = await referrerOf("/c/ZZZZZZ");
@@ -353,8 +348,8 @@ test.describe("invite page /c/ — on a computer, DS-COMPONENTE-117", () => {
     const qr = page.getByTestId("app-preview-qr");
     await expect(qr).toBeVisible();
     await expect(qr.getByRole("img", { name: "Point your phone's camera here to get Tuggi." })).toBeVisible();
-    // The canonical address, never the spelling that came in the URL.
-    await expect(page.getByTestId("app-preview-qr-url")).toHaveText(`tuggi.app/c/${AT}`);
+    // The one address of the name (#1333), never /c/@nome again.
+    await expect(page.getByTestId("app-preview-qr-url")).toHaveText("tuggi.app/@pioneer.mystic510");
     const qrBox = (await qr.boundingBox())!;
     const badgeBox = (await page.getByTestId("referral-stores").locator("a").first().boundingBox())!;
     expect(qrBox.y).toBeLessThan(badgeBox.y);

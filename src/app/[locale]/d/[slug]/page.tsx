@@ -8,8 +8,10 @@ import { CreatorPageView } from "@/components/partner-page/CreatorPageView";
 import { DownloadTapScope } from "@/components/global/DownloadTapScope";
 import { lookupPartnerSlug, type PartnerSlugResult } from "@/lib/partner";
 import { kitPieceOf, recordActivationScan } from "@/lib/activation-scan";
-import { clientPageMetadata, creatorPageMetadata } from "@/lib/partner-page-metadata";
+import { clientPageMetadata, creatorPageMetadata, minimalPageMetadata } from "@/lib/partner-page-metadata";
+import { forwardedQuery } from "@/lib/forwarded-query";
 import {
+  minimalPageOf,
   recordPageVisit,
   resolvePublicPage,
   type ClientPage,
@@ -73,6 +75,8 @@ export async function generateMetadata({
   }
 
   const client = clientPageOf(page, resolved);
+  const minimal = client && minimalPageOf(client, resolved.partner.clientType);
+  if (minimal) return minimalPageMetadata(locale, minimal);
   return clientPageMetadata(locale, resolved.partner, slug, client ? `/@${client.name}` : `/d/${slug}`);
 }
 
@@ -117,13 +121,7 @@ export default async function PartnerSlugPage({
   // travels: `lang`, and the `utm_*` of the visit, which the store links and
   // the store click of the target page read (#1060).
   if (resolved?.kind === "redirect") {
-    const forwarded = new URLSearchParams();
-    for (const [key, value] of Object.entries(query)) {
-      if (key === "k" || value === undefined) continue;
-      for (const item of Array.isArray(value) ? value : [value]) forwarded.append(key, item);
-    }
-    const search = forwarded.toString();
-    permanentRedirect(`/d/${encodeURIComponent(resolved.slug)}${search ? `?${search}` : ""}`);
+    permanentRedirect(`/d/${encodeURIComponent(resolved.slug)}${forwardedQuery(query)}`);
   }
 
   // One resolver, two doors (BR-B2B-037 item 2): a creator's name after `/d/`
@@ -197,6 +195,17 @@ export default async function PartnerSlugPage({
   // today's behaviour: no count of either.
   const client = clientPageOf(page, resolved);
   if (client) await recordPageVisit(client.clientId, "d_slug", queryUtmOf(query), requestHeaders);
+
+  // The influencer, the driver and the guide: the minimal page of `/@nome`, never the client name
+  // (BR-B2B-067 item 2.d). A coupon never gets here: `clientPageOf` leaves it out.
+  const minimal = client && minimalPageOf(client, partner.clientType);
+  if (minimal) {
+    return (
+      <DownloadTapScope clientId={minimal.clientId} via="d_slug">
+        <CreatorPageView page={minimal} locale={locale} dbLang={dbLang} />
+      </DownloadTapScope>
+    );
+  }
 
   const view = (
     <ClientPartnerPage

@@ -12,7 +12,9 @@ import { visitorHeaders } from "./visitor-headers";
  * the same page and the same attribution.
  * BR-B2B-067: blocks by what the partner has (2.a, 2.b); opening attributes
  * like `/d/{slug}` and nothing else (3); spelling and the old @ redirect for
- * good (4); every name without a page is the same 404, with no capture (5); a
+ * good (4); every name without a page is the invite page, the same for all, with
+ * no capture (5; BR-B2B-037 items 6.b and 6.d, #1333); the minimal page of a
+ * person partner (2.d, #1333); a
  * client whose contract ended stops attributing (6); each opening counts and
  * never for a robot (7); no commission nor registration data (edge cases).
  * DS-COMPONENTE-110: no empty block, no number without a base, content in the
@@ -29,6 +31,11 @@ const CREATOR_ID = "7a7a7a7a-7a7a-4a7a-8a7a-7a7a7a7a7a7a";
 const EMPTY_CREATOR_ID = "7b7b7b7b-7b7b-4b7b-8b7b-7b7b7b7b7b7b";
 const CLIENT_ID = "11111111-1111-4111-8111-111111111111";
 const ENDED_CLIENT_ID = "55555555-5555-4555-8555-555555555555";
+const INFLUENCER_ID = "8a8a8a8a-8a8a-4a8a-8a8a-8a8a8a8a8a8a";
+const DRIVER_ID = "8b8b8b8b-8b8b-4b8b-8b8b-8b8b8b8b8b8b";
+const ENDED_INFLUENCER_ID = "8d8d8d8d-8d8d-4d8d-8d8d-8d8d8d8d8d8d";
+/** The client names of the person partners in the double: civil names, never on a page. */
+const CIVIL_NAMES = ["Marina Civil Teixeira", "Roberto Civil Andrade", "Joana Civil Prado", "Paula Civil Encerrada"];
 /** The account id inside the photo key of the double (PHOTO_OWNER_UID in mock-supabase-server.mjs). */
 const PHOTO_OWNER_UID = "5f0d3e2a-9b1c-4c7e-a6d2-114100c0ffee";
 
@@ -191,8 +198,10 @@ test.describe("BR-B2B-067 item 2.b: the creator's page", () => {
   });
 
   test("BR-B2B-064 item 4.a: the guide shown in Parceiros has its photo at the same address, without a page", async ({ request }) => {
-    // The resolver has no page for this @: the route asks partner.public_photo_key alone.
-    expect((await request.get("/@e2e-guia-listado", { maxRedirects: 0 })).status()).toBe(404);
+    // The resolver has no page for this @ (the invite answers it, #1333): the route asks partner.public_photo_key alone.
+    const at = await request.get("/@e2e-guia-listado", { maxRedirects: 0 });
+    expect(at.status()).toBe(200);
+    expect(await at.text()).toContain('data-testid="referral-valid"');
     const res = await request.get("/@e2e-guia-listado/photo", { maxRedirects: 0 });
     expect(res.status()).toBe(200);
     expect(res.headers()["content-type"]).toBe("image/jpeg");
@@ -282,31 +291,124 @@ test.describe("BR-B2B-067 item 4: spelling and the old @ redirect for good", () 
   });
 });
 
-test.describe("BR-B2B-067 item 5: every name without a page is the same 404", () => {
-  test("an unknown @, a regular user's and one with a dot: 404, noindex, the same page but the name typed", async ({ page, request }) => {
+test.describe("BR-B2B-037 items 6.b and 6.d, BR-B2B-067 item 5 (#1333): every name without a page opens the invite", () => {
+  test("an unknown @, a regular user's and one with a dot: 200, noindex, the same page but the @ of the address", async ({ request }) => {
     const names = ["nao.existe", "e2e-usuario-comum", "e2e-conta-apagada"];
     const bodies: string[] = [];
     for (const name of names) {
       const { status, body } = await html(request, `/@${name}`);
-      expect(status).toBe(404);
+      expect(status, name).toBe(200);
       expect(robotsOf(body)).toContain("noindex");
-      // Next streams a not-found as payload: the page is read once drawn.
-      await page.goto(`/@${name}`);
-      const main = page.locator("main[data-partner-page='not-found']");
-      await expect(main).toContainText(`@${name}`);
-      bodies.push((await main.innerHTML()).replaceAll(name, "NAME"));
+      expect(body).toContain('data-testid="referral-valid"');
+      expect(body).toContain(`@${name}`);
+      // No partner page; the canonical is the address itself, never the locale root of the layout.
+      expect(mainOf(body)).toBe("");
+      expect(canonicalOf(body)).toBe(`http://127.0.0.1:3100/@${name}`);
+      expect(body).not.toContain('hreflang="x-default"');
+      const content = /data-testid="referral-valid"[\s\S]*?data-testid="referral-stores"[\s\S]*?<\/section>/.exec(body)?.[0] ?? "";
+      expect(content, name).not.toBe("");
+      // The QR draws the address, so its modules differ by name: compared without the drawing.
+      bodies.push(content.replace(/<svg role="img"[\s\S]*?<\/svg>/, "QR").replaceAll(name, "NAME"));
     }
     expect(new Set(bodies).size).toBe(1);
+  });
+
+  test("BR-MONETIZACAO-085 item 2.b: the @ comes from the address, and nobody is asked who it is", async ({ request }) => {
+    const before = (await (await fetch(`${MOCK}/__referral-lookups`)).json()) as string[];
+    const { body } = await html(request, "/@e2e-usuario-comum");
+    expect(body).toContain("@e2e-usuario-comum");
+    const after = (await (await fetch(`${MOCK}/__referral-lookups`)).json()) as string[];
+    expect(after.slice(before.length)).toEqual([]);
+  });
+
+  test("a name that can never be an @ gets the same page without the invite, decided by the URL alone", async ({ request }) => {
+    for (const name of ["ab", "-ana", "a..b"]) {
+      const { status, body } = await html(request, `/@${name}`);
+      expect(status, name).toBe(200);
+      expect(body, name).toContain('data-testid="referral-inactive"');
+      expect(robotsOf(body)).toContain("noindex");
+    }
   });
 
   test("it captures nothing and counts nothing", async ({ page }) => {
     const posts = capturesOn(page);
     const before = (await visitsOf(CREATOR_ID)).length;
     const res = await page.goto("/@nao.existe");
-    expect(res?.status()).toBe(404);
+    expect(res?.status()).toBe(200);
+    await expect(page.getByTestId("referral-valid")).toBeVisible();
     await page.waitForLoadState("networkidle");
     expect(posts).toEqual([]);
     expect((await visitsOf(CREATOR_ID)).length).toBe(before);
+  });
+});
+
+test.describe("BR-B2B-067 item 2.d (#1333): the influencer, the driver and the guide get the minimal page", () => {
+  test("photo or initial, the @ and the way to the app, in the server HTML, by both doors", async ({ request }) => {
+    for (const [name, door] of [["e2e.influencer", "/@"], ["e2e-motorista", "/@"], ["e2e-guia", "/@"], ["e2e.influencer", "/d/"]]) {
+      const { status, body } = await html(request, `${door}${name}`);
+      expect(status, `${door}${name}`).toBe(200);
+      const main = mainOf(body);
+      expect(main, `${door}${name}`).toContain('data-partner-page="minimal"');
+      expect(main).toContain(`@${name}`);
+      expect(main).toContain('data-testid="creator-initial"');
+      expect(main).toContain(pt.PartnerPage.download);
+      // No seal, bio, itineraries, POIs, numbers or report (BR-USUARIO-050 item 10).
+      expect(main).not.toContain(pt.PartnerPage.verifiedA11y);
+      expect(main).not.toContain('data-testid="creator-bio"');
+      expect(main).not.toContain('data-testid="creator-route-card"');
+      expect(main).not.toContain('data-testid="creator-stat-');
+      expect(main).not.toContain(pt.PartnerPage.report);
+      expect(main).not.toContain(pt.PartnerPage.step1TextCreator);
+    }
+  });
+
+  test("BR-USUARIO-050 item 2: the civil name of the client record is nowhere, not in the page, the tags nor the payload", async ({ request }) => {
+    for (const path of ["/@e2e.influencer", "/@e2e-motorista", "/@e2e-guia", "/d/e2e.influencer", "/@e2e-influencer-encerrado"]) {
+      const { body } = await html(request, path);
+      for (const civil of CIVIL_NAMES) expect(body, path).not.toContain(civil);
+    }
+  });
+
+  test("the networks the resolver sends are on the page", async ({ request }) => {
+    const { body } = await html(request, "/@e2e-motorista");
+    expect(mainOf(body)).toContain("instagram.com/motorista.rio");
+  });
+
+  test("out of the index, canonical at /@, titled by the @", async ({ request }) => {
+    for (const door of ["/@", "/d/"]) {
+      const { body } = await html(request, `${door}e2e.influencer`);
+      expect(robotsOf(body)).toContain("noindex");
+      expect(canonicalOf(body)).toBe("http://127.0.0.1:3100/@e2e.influencer");
+      expect(/<title>([^<]*)<\/title>/.exec(body)?.[1] ?? "").toContain("@e2e.influencer");
+    }
+  });
+
+  test("and out of the sitemap, while a place stays in it", async ({ request }) => {
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    expect(sitemap).toContain("/@e2e-sem-logo<");
+    for (const name of ["e2e.influencer", "e2e-motorista", "e2e-guia"]) expect(sitemap, name).not.toContain(`/@${name}<`);
+  });
+
+  test("BR-B2B-067 item 3: opening credits the partner and counts, by either door", async ({ page, request }) => {
+    const before = (await visitsOf(DRIVER_ID)).length;
+    await html(request, "/@e2e-motorista");
+    await html(request, "/d/e2e-motorista");
+    expect((await visitsOf(DRIVER_ID)).slice(before).map((r) => r.via)).toEqual(["at_name", "d_slug"]);
+
+    const posts = capturesOn(page);
+    await page.goto("/@e2e.influencer");
+    await expect.poll(() => posts.length).toBe(1);
+    expect(JSON.parse(posts[0]).partner_id).toBe(INFLUENCER_ID);
+  });
+
+  test("BR-B2B-067 item 6: a contract that ended keeps the page and credits nobody", async ({ page }) => {
+    const posts = capturesOn(page);
+    const res = await page.goto("/@e2e-influencer-encerrado");
+    expect(res?.status()).toBe(200);
+    await expect(page.locator("main[data-partner-page='minimal']")).toContainText("@e2e-influencer-encerrado");
+    await page.waitForLoadState("networkidle");
+    expect(posts).toEqual([]);
+    expect(await fingerprintOf(ENDED_INFLUENCER_ID)).toBeNull();
   });
 });
 

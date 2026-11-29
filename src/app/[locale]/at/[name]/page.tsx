@@ -2,23 +2,33 @@ import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
-import { notFound, permanentRedirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 import { PartnerHeroWrapper } from "@/components/blocks/PartnerHeroWrapper";
 import { ClientPartnerPage } from "@/components/partner-page/ClientPartnerPage";
 import { CreatorPageView } from "@/components/partner-page/CreatorPageView";
 import { DownloadTapScope } from "@/components/global/DownloadTapScope";
+import { ReferralInviteView, inviteMetadata } from "@/components/blocks/ReferralInviteView";
 import { kitPieceOf, recordActivationScan } from "@/lib/activation-scan";
 import { lookupPartnerSlug } from "@/lib/partner";
-import { clientPageMetadata, creatorPageMetadata, notFoundPageMetadata } from "@/lib/partner-page-metadata";
-import { recordPageVisit, resolvePublicPage } from "@/lib/public-page";
+import { clientPageMetadata, creatorPageMetadata, minimalPageMetadata } from "@/lib/partner-page-metadata";
+import { minimalPageOf, recordPageVisit, resolvePublicPage } from "@/lib/public-page";
+import { forwardedQuery, type PageQuery } from "@/lib/forwarded-query";
+import { inviteOfAddress } from "@/lib/referral";
 import { requestWelcomeLang } from "@/lib/request-welcome-lang";
 import { queryUtmOf } from "@/lib/store-click";
 
 /**
- * `tuggi.app/@nome` — the partner page, BR-B2B-037 and BR-B2B-067, for a
- * creator, a hotel, a restaurant. The canonical address of every partner; the
- * printed `/d/{slug}` is the other door to the same page, through the same
- * resolver (`resolvePublicPage`).
+ * `tuggi.app/@nome` — the one address of every partner and every account,
+ * BR-B2B-037 items 1, 2 and 6 (#1333). The resolver (`resolvePublicPage`)
+ * picks one side per opening, and an opening does one thing only (item 6.c):
+ *  - a partner with a page: the partner page (BR-B2B-067), which credits and
+ *    counts. The creator's with its blocks (2.b); a hotel's or a restaurant's
+ *    (2.a); the minimal page of the influencer, the driver and the guide (2.d);
+ *  - every other name: the invite page (item 6.b, BR-MONETIZACAO-085 item 2.b),
+ *    the same for all of them but the @ of the address, HTTP 200 and out of the
+ *    index (6.d). It credits no partner and asks nobody about the name.
+ * The printed `/d/{slug}` and the shared `/c/@nome` are the other two doors,
+ * through the same resolver (item 2).
  *
  * The `@` lives in the URL only: `middleware.ts` rewrites `/@nome` here, with
  * the visitor's language, because Next reads a folder named `@x` as a
@@ -36,7 +46,7 @@ import { queryUtmOf } from "@/lib/store-click";
 export const dynamic = "force-dynamic";
 
 type Params = Promise<{ locale: string; name: string }>;
-type Query = Promise<Record<string, string | string[] | undefined>>;
+type Query = PageQuery;
 
 const langOf = (query: Record<string, string | string[] | undefined>) =>
   typeof query.lang === "string" ? query.lang : undefined;
@@ -49,24 +59,13 @@ export async function generateMetadata({ params, searchParams }: { params: Param
     const dbLang = await requestWelcomeLang(locale, langOf(await searchParams));
     const resolved = await lookupPartnerSlug(page.name, dbLang);
     if (resolved?.kind === "partner") {
+      const minimal = minimalPageOf(page, resolved.partner.clientType);
+      if (minimal) return minimalPageMetadata(locale, minimal);
       return clientPageMetadata(locale, resolved.partner, page.name, `/@${page.name}`);
     }
   }
-  return notFoundPageMetadata(locale);
-}
-
-/**
- * The query of the visit, carried through a redirect: `lang` and the `utm_*`
- * the store links read (#1060). Not `k`: the scan was counted before the hop.
- */
-function forwardedQuery(query: Record<string, string | string[] | undefined>): string {
-  const forwarded = new URLSearchParams();
-  for (const [key, value] of Object.entries(query)) {
-    if (key === "k" || value === undefined) continue;
-    for (const item of Array.isArray(value) ? value : [value]) forwarded.append(key, item);
-  }
-  const search = forwarded.toString();
-  return search ? `?${search}` : "";
+  if (page.state === "not_found") return inviteMetadata(locale, inviteOfAddress(name));
+  return { robots: { index: false, follow: false } };
 }
 
 export default async function PublicPartnerPage({ params, searchParams }: { params: Params; searchParams: Query }) {
@@ -84,8 +83,10 @@ export default async function PublicPartnerPage({ params, searchParams }: { para
     piece ? recordActivationScan(name, piece, requestHeaders) : null,
   ]);
 
-  // Every name without a page: the one 404, nothing credited (BR-B2B-067 item 5).
-  if (page.state === "not_found") notFound();
+  // Every name without a page: the invite page, the same for all but the @ of
+  // the address, nothing credited and nothing counted (BR-B2B-037 items 6.b
+  // and 6.d, BR-B2B-067 item 5).
+  if (page.state === "not_found") return <ReferralInviteView invite={inviteOfAddress(name)} />;
 
   // Another spelling, the @ before the change, a place's printed slug: one
   // permanent hop to the recorded name (BR-B2B-067 item 4). The page there
@@ -107,7 +108,7 @@ export default async function PublicPartnerPage({ params, searchParams }: { para
     return counted(<CreatorPageView page={page} locale={locale} dbLang={dbLang} />);
   }
 
-  // A place or a client: the blocks come from the read `/d/{slug}` makes.
+  // A place, a client or a person partner: the record comes from the read `/d/{slug}` makes.
   const [resolved] = await Promise.all([lookupPartnerSlug(page.name, dbLang), visit]);
   // The resolver knows the page and the read of its blocks failed: the plain
   // download page, as `/d/{slug}` does, and never a 404 for a real partner.
@@ -118,6 +119,10 @@ export default async function PublicPartnerPage({ params, searchParams }: { para
       </main>
     );
   }
+  // The influencer, the driver and the guide: the minimal page, never the client name (BR-B2B-067 item 2.d).
+  const minimal = minimalPageOf(page, resolved.partner.clientType);
+  if (minimal) return counted(<CreatorPageView page={minimal} locale={locale} dbLang={dbLang} />);
+
   return counted(
     <ClientPartnerPage
       locale={locale}

@@ -79,26 +79,26 @@ export function parseInviteSegment(raw: string): InviteSegment | null {
 }
 
 /**
- * What the page may know about an invite. Only the nickname of whoever
- * invited — never an id, an e-mail or a count (BR-USUARIO-042).
+ * What the invite page shows. Only the @ of whoever invited, or the code that
+ * came in the link: never an id, an e-mail or a count (BR-USUARIO-042).
  *
- * `shared` is the text the page shows next to Copy and hands to the app: the
- * code when the link carried a code, and the inviter's CURRENT @ when it
- * carried a name (BR-MONETIZACAO-085 item 2.b). The current one and not the
- * one in the URL: an old @ of a common account stops resolving after 14 days
- * (item 2.d), and a spelling variant is the same key but not the same text.
+ * `shown` is the invite with the @ or the code next to Copy, handed to the app
+ * by the Play badge and the App Store tap. It comes from two places, and the
+ * page does not tell them apart:
+ *  - a `/c/<code>` the database vouched for (`getReferralInvite`);
+ *  - the address `tuggi.app/@nome` of every name without a page
+ *    (`inviteOfAddress`): the @ as it came in the URL, never asked about, so
+ *    the page is the same for an account in the programme, one outside it and
+ *    a name nobody has (BR-B2B-037 item 6.d, BR-MONETIZACAO-085 item 2.b).
  *
- * There is no "exhausted" state for the friend: after the inviter's tenth
- * stamp the invite keeps working for whoever pastes it (#836, update of
- * 2026-10-04). The page renders `valid` or the inactive variant, nothing else,
- * and the inactive one is the same for an unknown @, an @ without an owner
- * and an invalid code (item 2.b).
+ * `inactive` is the page without the invite and the preview, still with the
+ * stores: an invalid code, or a segment that can never be an @. There is no
+ * "exhausted" state for the friend (#836, update of 2026-10-04).
  */
-export type ReferralInvite =
-  | { status: "valid"; via: InviteSegment["via"]; shared: string; nickname: string }
-  | { status: "invalid" };
+export type ShownInvite = { status: "shown"; via: InviteSegment["via"]; shared: string; nickname: string };
+export type ReferralInvite = ShownInvite | { status: "inactive" };
 
-const INVALID: ReferralInvite = { status: "invalid" };
+const INACTIVE: ReferralInvite = { status: "inactive" };
 
 /** Longest nickname rendered; a longer value is treated as a broken row, not shown. */
 const NICKNAME_MAX_LENGTH = 40;
@@ -113,17 +113,17 @@ interface PublicReferralRow {
  * one-row array (a `returns table`): the contract names the fields, not the
  * SQL return type. Anything that is not explicitly `valid` with a usable
  * nickname is the inactive page: an invitation we cannot attribute to a name
- * is not one we show.
+ * is not one we show. The database's `valid` is the page's `shown`.
  */
 export function parseReferralRow(data: unknown, segment: InviteSegment): ReferralInvite {
   const row = (Array.isArray(data) ? data[0] : data) as PublicReferralRow | null | undefined;
-  if (!row || typeof row !== "object") return INVALID;
-  if (row.status !== "valid") return INVALID;
-  if (typeof row.nickname !== "string") return INVALID;
+  if (!row || typeof row !== "object") return INACTIVE;
+  if (row.status !== "valid") return INACTIVE;
+  if (typeof row.nickname !== "string") return INACTIVE;
   const nickname = row.nickname.trim();
-  if (!nickname || nickname.length > NICKNAME_MAX_LENGTH) return INVALID;
+  if (!nickname || nickname.length > NICKNAME_MAX_LENGTH) return INACTIVE;
   const shared = segment.via === "code" ? segment.code : `@${nickname}`;
-  return { status: "valid", via: segment.via, shared, nickname };
+  return { status: "shown", via: segment.via, shared, nickname };
 }
 
 /** The argument of `get_referral_code_public`: the code, or the name with its `@` (contract §7.5). */
@@ -141,7 +141,7 @@ function lookupArgument(segment: InviteSegment): string {
  */
 export const getReferralInvite = cache(async (rawSegment: string): Promise<ReferralInvite> => {
   const segment = parseInviteSegment(rawSegment);
-  if (!segment) return INVALID;
+  if (!segment) return INACTIVE;
 
   try {
     const { data, error } = await getSupabaseClient("publishable")
@@ -152,22 +152,34 @@ export const getReferralInvite = cache(async (rawSegment: string): Promise<Refer
       // The invite is not logged: a code or an @ is a per-user identifier, and
       // the error code alone says whether the function is missing or failing.
       console.error("get_referral_code_public failed:", error.code ?? "unknown");
-      return INVALID;
+      return INACTIVE;
     }
     return parseReferralRow(data, segment);
   } catch (err) {
     console.error("get_referral_code_public threw:", (err as Error)?.name ?? "unknown");
-    return INVALID;
+    return INACTIVE;
   }
 });
 
 /**
- * The canonical address of an invite: `/c/@nome` for a name, `/c/<code>` for a
- * code. It is what the desktop QR encodes and what the share tags carry, so a
- * spelling variant or an old @ is never echoed back.
+ * The invite `tuggi.app/@nome` shows when the name has no page (BR-B2B-037
+ * item 6.b): the @ from the address and nothing else, without asking the
+ * database who it is (item 6.d). A segment that can never be an @
+ * (BR-USUARIO-050 item 1.b) is the inactive page, decided by the URL alone.
  */
-export function invitePath(invite: Extract<ReferralInvite, { status: "valid" }>): string {
-  return `/c/${invite.shared}`;
+export function inviteOfAddress(rawName: string): ReferralInvite {
+  const segment = parseInviteSegment(`@${rawName.replace(/^(?:@|%40)/i, "")}`);
+  if (segment?.via !== "name") return INACTIVE;
+  return { status: "shown", via: "name", shared: `@${segment.name}`, nickname: segment.name };
+}
+
+/**
+ * The canonical address of an invite, what the desktop QR encodes and what
+ * the share tags carry: `/@nome` for a name (BR-MONETIZACAO-085 item 2.a,
+ * `/c/@nome` is no longer emitted) and `/c/<code>` for a code.
+ */
+export function invitePath(invite: ShownInvite): string {
+  return invite.via === "name" ? `/${invite.shared}` : `/c/${invite.shared}`;
 }
 
 /**
