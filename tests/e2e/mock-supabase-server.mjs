@@ -463,6 +463,21 @@ const publicPageLookups = [];
  * A slug not listed answers no row; `e2e-sem-funcao` answers PGRST202, the
  * migration not applied yet.
  */
+/**
+ * `core.record_route_link_opening_v1` (#1351, contract link-da-rota.md §5b):
+ * every call is kept, `{ route_id }`, readable at `GET /__route-openings?route_id=`,
+ * the failing ones included. `broken` answers 503 and `slow` answers after
+ * ROUTE_OPENING_SLOW_MS, so a spec can tell the page never waits on it.
+ */
+const ROUTE_OPENING_IDS = {
+  counted: "13510001-5b6c-4d7e-8f90-a1b2c3d4e5f6",
+  broken: "13510002-5b6c-4d7e-8f90-a1b2c3d4e5f6",
+  slow: "13510003-5b6c-4d7e-8f90-a1b2c3d4e5f6",
+  review: "13510004-5b6c-4d7e-8f90-a1b2c3d4e5f6",
+};
+const ROUTE_OPENING_SLOW_MS = 6000;
+const routeOpenings = [];
+
 const ROUTE_ROW = {
   id: "6a1f3c2e-9b7d-4e21-8f00-1c2d3e4f5a6b",
   name: "Litoral Norte",
@@ -517,6 +532,13 @@ const ROUTE_FIXTURES = {
     name: "Capa recusada",
     slug: "capa-recusada-h2j6k0m4q8st",
   },
+  // The opening count of #1351 (ROUTE_OPENING_*): one route per behaviour of
+  // the call, so no other spec opening `litoral-norte` moves these counts.
+  "contador-de-aberturas": { ...ROUTE_ROW, id: ROUTE_OPENING_IDS.counted, slug: "contador-de-aberturas" },
+  "contador-antigo": { ...ROUTE_ROW, id: ROUTE_OPENING_IDS.counted, slug: "contador-de-aberturas" },
+  "contador-quebrado": { ...ROUTE_ROW, id: ROUTE_OPENING_IDS.broken, slug: "contador-quebrado" },
+  "contador-lento": { ...ROUTE_ROW, id: ROUTE_OPENING_IDS.slow, slug: "contador-lento" },
+  "contador-em-revisao": { ...ROUTE_ROW, id: ROUTE_OPENING_IDS.review, name: null, slug: "contador-em-revisao", availability: "pending_review" },
   "em-revisao": { ...ROUTE_ROW, name: null, slug: "em-revisao", availability: "pending_review" },
   "tirado-do-ar": { ...ROUTE_ROW, slug: "tirado-do-ar", availability: "removed_by_author" },
   "removido": { ...ROUTE_ROW, name: null, slug: "removido", availability: "removed_by_moderation" },
@@ -1315,6 +1337,33 @@ const server = http.createServer((req, res) => {
       const row = ROUTE_FIXTURES[slug];
       sendJson(res, 200, row ? [row] : []);
     });
+    return;
+  }
+
+  if (url.pathname === "/rest/v1/rpc/record_route_link_opening_v1" && req.method === "POST") {
+    readBody(req).then((raw) => {
+      let routeId = "";
+      try {
+        routeId = String(JSON.parse(raw || "{}").p_route_id ?? "");
+      } catch {
+        // Malformed body: recorded as-is so the spec sees it.
+      }
+      routeOpenings.push({ route_id: routeId });
+      if (routeId === ROUTE_OPENING_IDS.broken) {
+        sendJson(res, 503, { code: "57P01", message: "terminating connection due to administrator command" });
+        return;
+      }
+      const known = Object.values(ROUTE_FIXTURES).some((row) => row.id === routeId);
+      const answer = () => sendJson(res, 200, known);
+      if (routeId === ROUTE_OPENING_IDS.slow) setTimeout(answer, ROUTE_OPENING_SLOW_MS);
+      else answer();
+    });
+    return;
+  }
+
+  if (url.pathname === "/__route-openings" && req.method === "GET") {
+    const routeId = url.searchParams.get("route_id");
+    sendJson(res, 200, { rows: routeId ? routeOpenings.filter((r) => r.route_id === routeId) : routeOpenings });
     return;
   }
 

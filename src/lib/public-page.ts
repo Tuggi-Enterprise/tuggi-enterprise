@@ -471,13 +471,44 @@ export const DOWNLOAD_TAP_LIMIT_PER_WINDOW = PAGE_VISIT_LIMIT_PER_WINDOW;
 /** What became of one count: `ignored` is a robot or an address above the ceiling. */
 export type PartnerPageCount = "recorded" | "ignored" | "unknown_client" | "failed";
 
+/** Whether one opening may be counted: `ignored` is a robot or an address above the ceiling. */
+export type OpeningAdmission = "admitted" | "ignored" | "failed";
+
 /**
- * The one way the partner page counts something (2.e and 2.f): never a robot,
- * at most the ceiling per address and page in the window, then the function
- * with the UTM of the arrival, raw (the database normalizes it), null when
- * absent. Nothing about the person is sent: the counter keeps only a keyed
- * digest of the address, and the row has no person, address nor agent
- * (BR-B2B-068 item 11).
+ * The one gate every opening the site counts goes through (BR-B2B-068 items
+ * 2.e, 2.f and 13.b): never a declared robot, at most `limit` per address and
+ * page in the window. `page` names what is counted (a client, a route), so
+ * browsing many pages spends nobody's budget. The counter keeps only a keyed
+ * digest of the address (item 11); a counter that cannot be consulted counts
+ * nothing.
+ */
+export async function admitOpening(
+  bucket: string,
+  page: string,
+  limit: number,
+  requestHeaders: Headers
+): Promise<OpeningAdmission> {
+  if (isDeclaredRobot(requestHeaders.get("user-agent"))) return "ignored";
+  try {
+    const decision = await registerAttempt({
+      bucket: `${bucket}:${page}`,
+      clientAddress: clientAddressOf(requestHeaders),
+      windowSeconds: PAGE_VISIT_WINDOW_SECONDS,
+      maxAttempts: limit,
+    });
+    if (decision.allowed) return "admitted";
+    return decision.reason === "limit" ? "ignored" : "failed";
+  } catch (err) {
+    console.error(`${bucket}: the ceiling could not be consulted:`, (err as Error)?.name ?? "unknown");
+    return "failed";
+  }
+}
+
+/**
+ * The one way the partner page counts something (2.e and 2.f): through
+ * `admitOpening`, then the function with the UTM of the arrival, raw (the
+ * database normalizes it), null when absent. Nothing about the person is
+ * sent: the row has no person, address nor agent (BR-B2B-068 item 11).
  */
 async function countOnPartnerPage(
   fn: "record_page_visit_v2" | "record_download_tap_v1",
@@ -486,16 +517,9 @@ async function countOnPartnerPage(
   { clientId, via, utm }: DownloadTap,
   requestHeaders: Headers
 ): Promise<PartnerPageCount> {
-  if (isDeclaredRobot(requestHeaders.get("user-agent"))) return "ignored";
+  const admission = await admitOpening(bucket, clientId, limit, requestHeaders);
+  if (admission !== "admitted") return admission;
   try {
-    const decision = await registerAttempt({
-      bucket: `${bucket}:${clientId}`,
-      clientAddress: clientAddressOf(requestHeaders),
-      windowSeconds: PAGE_VISIT_WINDOW_SECONDS,
-      maxAttempts: limit,
-    });
-    if (!decision.allowed) return decision.reason === "limit" ? "ignored" : "failed";
-
     const { data, error } = await getSupabaseClient("serviceRole")
       .schema("partner")
       .rpc(fn, {

@@ -2,6 +2,7 @@ import { cache } from "react";
 import { getSupabaseClient } from "@/lib/supabase-server";
 import { getDbLang } from "@/lib/partner";
 import { UUID_PATTERN } from "@/lib/attribution";
+import { admitOpening, PAGE_VISIT_LIMIT_PER_WINDOW } from "@/lib/public-page";
 
 /**
  * The route page's one door to the app database — `tuggi.app/r/<slug>`, card
@@ -196,6 +197,42 @@ export const getRouteSlugById = cache(async (rawId: string): Promise<string | nu
     return null;
   }
 });
+
+/** The ceiling bucket of the route's openings, apart from the partner page's. */
+export const ROUTE_OPENING_BUCKET = "route-opening";
+
+/** What became of one opening: `ignored` is a robot or an address above the ceiling. */
+export type RouteOpeningCount = "recorded" | "ignored" | "not_counted" | "failed";
+
+/**
+ * Counts one opening of `/r/<slug>` for "abriram" in the author's Studio
+ * (BR-B2B-068 item 13.b, contract `link-da-rota.md` §5b): every render of the
+ * whole page, through the gate of the `@nome` visit, and without deduplicating
+ * anyone. Only the route's id crosses: no account, address, agent nor UTM
+ * (item 11). The function belongs to `service_role` alone, so the key is the
+ * server's. `not_counted` is the database's `false` (unknown route, or a page
+ * that is not whole), not an error. The page calls this after its answer is
+ * sent: a failure costs one count and never the page.
+ */
+export async function recordRouteLinkOpening(routeId: string, requestHeaders: Headers): Promise<RouteOpeningCount> {
+  if (!UUID_PATTERN.test(routeId)) return "not_counted";
+  const admission = await admitOpening(ROUTE_OPENING_BUCKET, routeId, PAGE_VISIT_LIMIT_PER_WINDOW, requestHeaders);
+  if (admission !== "admitted") return admission;
+  try {
+    const { data, error } = await getSupabaseClient("serviceRole")
+      .schema("core")
+      .rpc("record_route_link_opening_v1", { p_route_id: routeId });
+    if (error) {
+      // The id is not logged either: a `link_only` route is shared with few people.
+      console.error("record_route_link_opening_v1 failed:", error.code ?? "unknown");
+      return "failed";
+    }
+    return data === true ? "recorded" : "not_counted";
+  } catch (err) {
+    console.error("record_route_link_opening_v1 threw:", (err as Error)?.name ?? "unknown");
+    return "failed";
+  }
+}
 
 /**
  * What the link of a route shares besides the page — contract

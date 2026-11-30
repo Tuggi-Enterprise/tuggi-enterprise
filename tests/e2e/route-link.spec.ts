@@ -1,5 +1,5 @@
 import { test, expect, devices, type APIRequestContext, type Page } from "@playwright/test";
-import { MOCK_SUPABASE_PORT, E2E_PUBLISHABLE_KEY } from "../../playwright.config";
+import { MOCK_SUPABASE_PORT, E2E_PUBLISHABLE_KEY, E2E_SERVICE_ROLE_KEY } from "../../playwright.config";
 import { PLAY_STORE_URL, routePlayStoreUrl } from "../../src/lib/app-meta";
 import { ATTRIBUTION_COOKIE, ATTRIBUTION_IP_PATH } from "../../src/lib/attribution";
 import { visitorHeaders } from "./visitor-headers";
@@ -476,5 +476,80 @@ test.describe("BR-USUARIO-033: a creator's route opened where consent comes firs
     const referrer = referrerOf((await page.getByTestId("route-store-play").getAttribute("href")) ?? "");
     expect(new URLSearchParams(referrer).get("tuggi_route")).toBe(GATED_ROUTE);
     expect(referrer).not.toContain("tuggi_click_");
+  });
+});
+
+test.describe("BR-B2B-068 item 13.b: the whole page counts one opening for the author (#1351)", () => {
+  // ROUTE_OPENING_IDS in mock-supabase-server.mjs: one route per behaviour of the call.
+  const COUNTED_ID = "13510001-5b6c-4d7e-8f90-a1b2c3d4e5f6";
+  const BROKEN_ID = "13510002-5b6c-4d7e-8f90-a1b2c3d4e5f6";
+  const SLOW_ID = "13510003-5b6c-4d7e-8f90-a1b2c3d4e5f6";
+  const REVIEW_ID = "13510004-5b6c-4d7e-8f90-a1b2c3d4e5f6";
+  const SLOW_MS = 6000;
+  // An address of its own per run (TEST-NET-3), so the ceiling of a long-lived double never fills.
+  const ADDRESS = `203.0.113.${1 + Math.floor(Math.random() * 250)}`;
+  const GOOGLEBOT_UA = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
+  const WHATSAPP_UA = "WhatsApp/2.23.20.0 A";
+
+  test.describe.configure({ mode: "serial" });
+
+  const openings = async (request: APIRequestContext, routeId: string): Promise<number> => {
+    const res = await request.get(`${MOCK_BASE}/__route-openings?route_id=${routeId}`);
+    return ((await res.json()) as { rows: unknown[] }).rows.length;
+  };
+
+  const open = (request: APIRequestContext, path: string, userAgent = IPHONE_UA) =>
+    request.get(path, {
+      headers: { "user-agent": userAgent, "accept-language": "pt-BR,pt;q=0.9", "x-forwarded-for": ADDRESS },
+      maxRedirects: 0,
+    });
+
+  test("a person's opening reaches the database once, with the route's id and the server's key", async ({ request }) => {
+    const before = await openings(request, COUNTED_ID);
+    const response = await open(request, "/r/contador-de-aberturas");
+    expect(response.status()).toBe(200);
+    await expect.poll(() => openings(request, COUNTED_ID)).toBe(before + 1);
+
+    const keys = (await (await request.get(`${MOCK_BASE}/__apikeys`)).json()) as { byRoute: Record<string, string> };
+    expect(keys.byRoute["POST /rest/v1/rpc/record_route_link_opening_v1"]).toBe(E2E_SERVICE_ROLE_KEY);
+  });
+
+  test("a declared robot, an old slug's redirect and a route in review count nothing", async ({ request }) => {
+    const before = await openings(request, COUNTED_ID);
+    expect((await open(request, "/r/contador-de-aberturas", GOOGLEBOT_UA)).status()).toBe(200);
+    expect((await open(request, "/r/contador-de-aberturas", WHATSAPP_UA)).status()).toBe(200);
+    expect((await open(request, "/r/contador-antigo")).status()).toBe(308);
+    expect((await open(request, "/r/contador-em-revisao")).status()).toBe(200);
+    // The person's opening last: once it lands, any call the others made has landed too.
+    await open(request, "/r/contador-de-aberturas");
+    await expect.poll(() => openings(request, COUNTED_ID)).toBe(before + 1);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(await openings(request, COUNTED_ID)).toBe(before + 1);
+    expect(await openings(request, REVIEW_ID)).toBe(0);
+  });
+
+  test("a call that fails leaves the page exactly as it is when it counts", async ({ request }) => {
+    const brokenBefore = await openings(request, BROKEN_ID);
+    const broken = await open(request, "/r/contador-quebrado");
+    const counted = await open(request, "/r/contador-de-aberturas");
+    expect(broken.status()).toBe(200);
+    await expect.poll(() => openings(request, BROKEN_ID)).toBe(brokenBefore + 1);
+
+    const same = (body: string, slug: string, id: string) => body.replaceAll(slug, "<slug>").replaceAll(id, "<id>");
+    expect(same(await broken.text(), "contador-quebrado", BROKEN_ID)).toBe(
+      same(await counted.text(), "contador-de-aberturas", COUNTED_ID)
+    );
+  });
+
+  test("the page answers before a slow call does: the opening never holds the HTML", async ({ request }) => {
+    const before = await openings(request, SLOW_ID);
+    const started = Date.now();
+    const response = await open(request, "/r/contador-lento");
+    const body = await response.text();
+    const elapsed = Date.now() - started;
+    expect(response.status()).toBe(200);
+    expect(body).toContain('data-testid="route-store-app"');
+    expect(elapsed).toBeLessThan(SLOW_MS / 2);
+    await expect.poll(() => openings(request, SLOW_ID)).toBe(before + 1);
   });
 });

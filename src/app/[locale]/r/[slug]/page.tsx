@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { headers } from "next/headers";
 import { permanentRedirect } from "next/navigation";
-import { getRouteLink, getRouteShareMeta, routeLinkOf } from "@/lib/route-link";
+import { after } from "next/server";
+import { getRouteLink, getRouteShareMeta, recordRouteLinkOpening, routeLinkOf } from "@/lib/route-link";
 import { APP_STORE_ID } from "@/lib/app-meta";
 import { RouteLinkView } from "@/components/blocks/RouteLinkView";
 
@@ -84,5 +85,14 @@ export default async function RouteLinkPage({ params }: { params: Params }) {
   const partnerId =
     route.status === "available" && meta?.slug === route.slug ? (meta.authorPartnerId ?? undefined) : undefined;
 
-  return <RouteLinkView route={route} userAgent={(await headers()).get("user-agent")} partnerId={partnerId} />;
+  const requestHeaders = await headers();
+  // BR-B2B-068 item 13.b, contract §5b: the whole page counts one opening for
+  // the author, after the answer is sent, so the call never holds the HTML.
+  // A redirect above never gets here: the page it leads to counts.
+  if (route.status === "available" && route.id) {
+    const routeId = route.id;
+    after(() => recordRouteLinkOpening(routeId, requestHeaders));
+  }
+
+  return <RouteLinkView route={route} userAgent={requestHeaders.get("user-agent")} partnerId={partnerId} />;
 }
