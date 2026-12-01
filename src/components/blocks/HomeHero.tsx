@@ -53,7 +53,7 @@ export function HomeHero() {
   // first touch both are the bare store URL and nothing is written.
   const clickId = useAttributionClickId();
   const writeClipboardToken = useAttributionClipboardWrite();
-  const { appStoreUrl, origin, trackStoreClick } = useStoreCampaign();
+  const { appStoreUrl, playOrigin, trackStoreClick } = useStoreCampaign();
 
   return (
     <section className="bg-tuggi-bg pt-28 pb-20 lg:pt-32 lg:pb-28 overflow-hidden">
@@ -89,7 +89,7 @@ export function HomeHero() {
               </a>
 
               <a
-                href={buildPlayStoreUrl(clickId, origin)}
+                href={buildPlayStoreUrl(clickId, playOrigin)}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackStoreClick("play_store", "home_hero")}

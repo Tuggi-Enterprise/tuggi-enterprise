@@ -54,7 +54,11 @@ import { isDeclaredRobot } from "@/lib/public-page";
  * from (`origin_source`, `origin_medium`, `landing_page` and the raw UTM), for
  * the install origin the app records. Same gate, same budget, same `201 {
  * click_id }`, and it neither reads nor writes `tuggi_attr`. See
- * `captureVisit`. Every row, of any owner, carries the origin since then.
+ * `captureVisit`. Every row, of any owner, carries the origin since then,
+ * except in a gated territory: there the visit is refused and a consented
+ * partner's row goes without the origin, whatever the visitor answered,
+ * while the banner names only the partner attribution (BR-USUARIO-033 items
+ * 5 and 8, `AttributionGate.originAllowed`).
  *
  * service_role, deliberately — not the publishable key `/api/leads` uses.
  *
@@ -134,6 +138,11 @@ function tooManyRequests(error: string, retryAfterSeconds: number): NextResponse
  * typed 200 and not an error, because refusing is the correct outcome and the
  * page has nothing to retry (a 4xx would earn a second attempt from
  * `postCapture`, which retries once on a non-OK status).
+ *
+ * The visit in a gated territory gets this same answer even with consent
+ * (BR-USUARIO-033 item 8): the consent it needs, one that names the install
+ * origin, is one the banner does not ask for yet, so `consent_required` is
+ * still the truth.
  *
  * Not even the rate-limit counter is written on a refusal: the visitor who is
  * not being captured also does not need a hashed record of their address, and
@@ -281,8 +290,9 @@ async function captureInvite(data: Record<string, unknown>, address: string): Pr
  * install came from when no partner and no invite brought it, matched by the
  * IPv4 the page completes afterwards (contract §4a).
  *
- * Reached only after the consent gate, and it spends the same write budget
- * before anything in the body is trusted. A declared robot is answered
+ * Reached only when the origin's own verdict allows it (`originAllowed`:
+ * never in a gated territory, BR-USUARIO-033 items 5 and 8), and it spends
+ * the same write budget before anything in the body is trusted. A declared robot is answered
  * without a row and without spending it: a crawler that runs the page's script
  * is not a visit anyone installs from. A body without a usable origin is a
  * 400: the row would say nothing.
@@ -358,8 +368,13 @@ export async function POST(req: Request) {
     if (data.invite !== undefined) return await captureInvite(data, address);
 
     // A visit (#1370): no owner named at all. Its own branch, before the
-    // cookie is read, for the same reason as the invite.
-    if (data.partner_id === undefined) return await captureVisit(req, data, address);
+    // cookie is read, for the same reason as the invite. In a gated territory
+    // it is refused even with consent, with the same typed 200 as a refusal
+    // without it (BR-USUARIO-033 items 5 and 8): the page has nothing to
+    // retry, and nothing is counted nor written.
+    if (data.partner_id === undefined) {
+      return gate.originAllowed ? await captureVisit(req, data, address) : refuseWithoutConsent();
+    }
 
     // FIRST TOUCH, ENFORCED ON THE SERVER (BR-B2B-002). The browser also skips
     // the call when it already holds a cookie, but that check is a page away
@@ -410,10 +425,14 @@ export async function POST(req: Request) {
     }
 
     // The origin of the partner's row is the page's, when it is usable; a
-    // malformed one is dropped, never the click.
+    // malformed one is dropped, never the click. In a gated territory it is
+    // dropped too: the consent there names the partner attribution, not the
+    // install origin (BR-USUARIO-033 item 8), and the row stays what it was
+    // before #1370, partner and campaign.
+    const origin = gate.originAllowed ? originColumnsOf(data) : null;
     const clickId = await writeClick({ partner_id: partnerId }, data, {
       ...utmColumnsOf(data),
-      ...(originColumnsOf(data) ?? {}),
+      ...(origin ?? {}),
     });
 
     const response = NextResponse.json(

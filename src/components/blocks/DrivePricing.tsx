@@ -69,8 +69,8 @@ function PassCta({
   // nobody for a visitor who left from the pricing page.
   const clickId = useAttributionClickId();
   const writeClipboardToken = useAttributionClipboardWrite();
-  const { appStoreUrl, origin, trackStoreClick } = useStoreCampaign();
-  const playHref = buildPlayStoreUrl(clickId, origin);
+  const { appStoreUrl, playOrigin, trackStoreClick } = useStoreCampaign();
+  const playHref = buildPlayStoreUrl(clickId, playOrigin);
   const primaryStore = platform === "android" ? "play_store" : "app_store";
   const primaryHref = platform === "android" ? playHref : appStoreUrl;
   const fire = (store: "app_store" | "play_store") => {

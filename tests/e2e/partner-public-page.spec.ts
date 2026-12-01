@@ -2,6 +2,7 @@ import { test, expect, type APIRequestContext, type Page } from "@playwright/tes
 import { MOCK_SUPABASE_PORT } from "../../playwright.config";
 import { DOWNLOAD_TAP_LIMIT_PER_WINDOW, PAGE_VISIT_LIMIT_PER_WINDOW, parsePublicPage } from "../../src/lib/public-page";
 import { CONSENT_KEY } from "../../src/lib/consent";
+import { ATTRIBUTION_IP_PATH, UUID_PATTERN } from "../../src/lib/attribution";
 import pt from "../../src/messages/pt.json";
 import { visitorHeaders } from "./visitor-headers";
 
@@ -114,6 +115,28 @@ function capturesOn(page: Page): string[] {
     if (req.method() === "POST" && new URL(req.url()).pathname === "/api/attribution") posts.push(req.postData() ?? "");
   });
   return posts;
+}
+
+/**
+ * A page with no partner to credit still writes the visit of a load from
+ * outside since #1370, a row with no owner, then its IPv4 complement. Answered
+ * here so the complement does not keep the network busy against the app
+ * itself, and waited a beat so a capture that must not come has time to.
+ */
+async function openWithoutCredit(page: Page, path: string) {
+  await page.route(`**${ATTRIBUTION_IP_PATH}`, (route) => route.fulfill({ status: 204 }));
+  return page.goto(path);
+}
+
+/** At most that visit: never a partner's capture nor an invite's click. */
+async function expectNobodyCredited(page: Page, posts: string[]) {
+  await page.waitForTimeout(2000);
+  expect(posts.length).toBeLessThanOrEqual(1);
+  for (const post of posts) {
+    const sent = JSON.parse(post) as Record<string, unknown>;
+    expect(sent).not.toHaveProperty("partner_id");
+    expect(sent).not.toHaveProperty("invite");
+  }
 }
 
 test.describe("BR-B2B-067 item 2.b: the creator's page", () => {
@@ -340,14 +363,36 @@ test.describe("BR-B2B-037 items 6.b and 6.d, BR-B2B-067 item 5 (#1333): every na
     }
   });
 
-  test("it captures nothing and counts nothing", async ({ page }) => {
+  test("BR-MONETIZACAO-085 item 2.g.i: it sends the invite click like any invite, the click writes no row, and nothing is counted", async ({
+    page,
+  }) => {
     const posts = capturesOn(page);
+    // The IPv4 complement the page sends after the click is answered here: it
+    // would keep the network busy against the app itself.
+    await page.route(`**${ATTRIBUTION_IP_PATH}`, (route) => route.fulfill({ status: 204 }));
+    const capture = page.waitForResponse(
+      (r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/api/attribution"
+    );
     const before = (await visitsOf(CREATOR_ID)).length;
     const res = await page.goto("/@nao.existe");
     expect(res?.status()).toBe(200);
     await expect(page.getByTestId("referral-valid")).toBeVisible();
-    await page.waitForLoadState("networkidle");
-    expect(posts).toEqual([]);
+
+    // The same answer as an invite with an owner (BR-B2B-037 item 6.d), and
+    // the id it carries names no row.
+    const answer = await capture;
+    expect(answer.status()).toBe(201);
+    const { click_id: clickId } = (await answer.json()) as { click_id: string };
+    expect(clickId).toMatch(UUID_PATTERN);
+    expect(((await (await fetch(`${MOCK}/__fingerprints?id=${clickId}`)).json()) as { row: unknown }).row).toBeNull();
+
+    // The page cannot know the name is nobody's, so it sends the invite click,
+    // one, and never a visit nor a partner's capture.
+    await page.waitForTimeout(1500);
+    expect(posts).toHaveLength(1);
+    const sent = JSON.parse(posts[0]) as Record<string, unknown>;
+    expect(sent.invite).toBe("@nao.existe");
+    expect(sent).not.toHaveProperty("partner_id");
     expect((await visitsOf(CREATOR_ID)).length).toBe(before);
   });
 });
@@ -428,11 +473,10 @@ test.describe("BR-B2B-067 item 2.d (#1333): the influencer, the driver and the g
 
   test("BR-B2B-067 item 6: a contract that ended keeps the page and credits nobody", async ({ page }) => {
     const posts = capturesOn(page);
-    const res = await page.goto("/@e2e-influencer-encerrado");
+    const res = await openWithoutCredit(page, "/@e2e-influencer-encerrado");
     expect(res?.status()).toBe(200);
     await expect(page.locator("main[data-partner-page='minimal']")).toContainText("@e2e-influencer-encerrado");
-    await page.waitForLoadState("networkidle");
-    expect(posts).toEqual([]);
+    await expectNobodyCredited(page, posts);
     expect(await fingerprintOf(ENDED_INFLUENCER_ID)).toBeNull();
   });
 });
@@ -506,13 +550,12 @@ test.describe("BR-B2B-067 item 3: opening attributes like /d/{slug}, only when t
     await expect.poll(() => fingerprintOf(CREATOR_ID)).not.toBeNull();
   });
 
-  test("BR-B2B-067 item 6: a client whose contract ended keeps its page and captures nothing", async ({ page }) => {
+  test("BR-B2B-067 item 6: a client whose contract ended keeps its page and credits nobody", async ({ page }) => {
     const posts = capturesOn(page);
-    const res = await page.goto("/@e2e-encerrado");
+    const res = await openWithoutCredit(page, "/@e2e-encerrado");
     expect(res?.status()).toBe(200);
     await expect(page.locator("main[data-partner-page='client']")).toContainText("Pousada Encerrada");
-    await page.waitForLoadState("networkidle");
-    expect(posts).toEqual([]);
+    await expectNobodyCredited(page, posts);
     expect(await fingerprintOf(ENDED_CLIENT_ID)).toBeNull();
   });
 });
@@ -617,8 +660,15 @@ test.describe("BR-B2B-068 item 2.f: a tap on the download button counts on the s
       "/@e2e-criador-vazio?utm_source=tuggi&utm_medium=partner_message&utm_campaign=teste-1292",
       '[data-testid="partner-page-play-store"]'
     );
-    // The link is the one it was: the Play referrer carries the first touch (BR-B2B-002).
-    expect(storeUrl).toMatch(/^https:\/\/play\.google\.com\/store\/apps\/details\?id=[^&]+&referrer=tuggi_click_[0-9a-f-]{36}$/);
+    // The Play referrer carries the first touch (BR-B2B-002) and, outside a
+    // gated territory, the visit's origin next to it (#1370, BR-USUARIO-033
+    // items 5 and 8).
+    expect(storeUrl).toMatch(/^https:\/\/play\.google\.com\/store\/apps\/details\?id=[^&]+&referrer=/);
+    const referrer = new URL(storeUrl).searchParams.get("referrer") ?? "";
+    expect(referrer.split("&").filter((segment) => segment.startsWith("tuggi_click_"))).toHaveLength(1);
+    expect(referrer).toMatch(/(^|&)tuggi_click_[0-9a-f-]{36}($|&)/);
+    expect(new URLSearchParams(referrer).get("utm_source")).toBe("tuggi");
+    expect(new URLSearchParams(referrer).get("utm_content")).toBe("partner");
     await expect.poll(async () => (await tapsOf(EMPTY_CREATOR_ID)).length).toBe(before + 1);
     expect((await tapsOf(EMPTY_CREATOR_ID)).slice(before)).toEqual([
       { client_id: EMPTY_CREATOR_ID, via: "at_name", utm_source: "tuggi", utm_medium: "partner_message", utm_campaign: "teste-1292" },

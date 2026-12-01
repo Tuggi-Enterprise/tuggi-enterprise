@@ -21,9 +21,9 @@ import {
 } from "../../src/lib/arrival-origin";
 import { ATTRIBUTION_COOKIE, ATTRIBUTION_IP_PATH, UUID_PATTERN, serializeAttribution } from "../../src/lib/attribution";
 import { CAPTURE_LIMIT_PER_WINDOW } from "../../src/lib/attribution-limits";
-import { CONSENT_GRANTED, CONSENT_KEY } from "../../src/lib/consent";
+import { ATTRIBUTION_GATE_ENDPOINT, CONSENT_GRANTED, CONSENT_KEY } from "../../src/lib/consent";
 import { invitePlayStoreUrl } from "../../src/lib/referral";
-import { visitorHeaders } from "./visitor-headers";
+import { appCookieDomain, visitorHeaders } from "./visitor-headers";
 
 /**
  * Where each visit came from, card #1370 (epic #1367).
@@ -33,12 +33,14 @@ import { visitorHeaders } from "./visitor-headers";
  *    the invite page is always `tuggi_invite/referral`; the landing page comes
  *    from a closed list.
  *  - Every load from outside the site writes one row with no owner through
- *    `POST /api/attribution` (`captureVisit`), behind the same consent gate
- *    (BR-USUARIO-033) and the same write budget, completed with its IPv4, and
+ *    `POST /api/attribution` (`captureVisit`), only outside a gated
+ *    territory, with or without consent there (BR-USUARIO-033 items 5 and
+ *    8), and the same write budget, completed with its IPv4, and
  *    never touching `tuggi_attr`. A soft navigation writes nothing, and the
  *    partner's and the invite's pages keep their own row, never two.
  *  - The store links carry the origin: Play in `referrer` next to the token,
- *    App Store in `pt`/`ct`/`mt`.
+ *    only outside a gated territory (the invite's fixed label always), and
+ *    App Store in `pt`/`ct`/`mt` everywhere.
  */
 
 const MOCK_BASE = `http://127.0.0.1:${MOCK_SUPABASE_PORT}`;
@@ -331,7 +333,9 @@ test.describe("POST /api/attribution, the visit — #1370", () => {
     expect((await storedRow(request, body.click_id))?.partner_id ?? null).toBeNull();
   });
 
-  test("BR-USUARIO-033: without consent in a gated territory nothing is written; with it, the visit is", async ({ request }) => {
+  test("BR-USUARIO-033 items 5 and 8: in a gated territory the visit writes nothing, with or without consent; outside it, it does", async ({
+    request,
+  }) => {
     const userAgent = uniqueUserAgent("gate");
     const refused = await postVisit(request, { user_agent: userAgent }, { country: "PT" });
     expect(refused.status()).toBe(200);
@@ -342,13 +346,40 @@ test.describe("POST /api/attribution, the visit — #1370", () => {
     expect(await undetermined.json()).toMatchObject({ click_id: null, consent_required: true });
     expect(await rowsWrittenBy(request, userAgent)).toEqual([]);
 
-    const consented = await postVisit(
+    // The banner names the partner attribution only, not the install origin:
+    // its yes does not open the visit.
+    for (const country of ["PT", ""]) {
+      const consented = await postVisit(
+        request,
+        { user_agent: userAgent },
+        { country, cookie: `${CONSENT_KEY}=${CONSENT_GRANTED}` }
+      );
+      expect(consented.status(), country || "undetermined").toBe(200);
+      expect(await consented.json()).toMatchObject({ click_id: null, consent_required: true });
+    }
+    expect(await rowsWrittenBy(request, userAgent)).toEqual([]);
+
+    // The control: the same body outside the gate is written, with no consent asked.
+    const open = await postVisit(request, { user_agent: userAgent }, { country: "BR" });
+    expect(open.status()).toBe(201);
+    expect(await rowsWrittenBy(request, userAgent)).toHaveLength(1);
+  });
+
+  test("BR-USUARIO-033 item 8: a consented partner's row in a gated territory is written without the origin, and keeps its campaign", async ({
+    request,
+  }) => {
+    const partnerId = `13701370-1370-4370-8370-${Math.floor(Math.random() * 0xffffffffffff).toString(16).padStart(12, "0")}`;
+    const res = await postVisit(
       request,
-      { user_agent: userAgent },
+      { partner_id: partnerId, landing_page: "partner", utm_source: "instagram", utm_campaign: "bio" },
       { country: "PT", cookie: `${CONSENT_KEY}=${CONSENT_GRANTED}` }
     );
-    expect(consented.status()).toBe(201);
-    expect(await rowsWrittenBy(request, userAgent)).toHaveLength(1);
+    expect(res.status()).toBe(201);
+    const row = await storedRow(request, (await res.json()).click_id);
+    expect(row).toMatchObject({ partner_id: partnerId, utm_source: "instagram", utm_campaign: "bio" });
+    expect(row?.origin_source ?? null).toBeNull();
+    expect(row?.origin_medium ?? null).toBeNull();
+    expect(row?.landing_page ?? null).toBeNull();
   });
 
   test("a visit without a usable origin is a 400 and writes nothing; a declared robot writes nothing either", async ({ request }) => {
@@ -564,14 +595,49 @@ test.describe("the page captures its visit — #1370", () => {
     expect(new URL(appStore!).searchParams.get("ct")).toBe("tuggi_invite_invite");
   });
 
-  test("BR-USUARIO-033: in a gated territory without consent the page posts and nothing is written", async ({ page }) => {
-    const { captures, complements } = await watch(page, "PT");
-    await page.goto("/pt", { referer: "https://www.google.com/" });
-    await expect.poll(() => captures.length).toBe(1);
-    const answer = await (await captures[0].response())!.json();
-    expect(answer).toMatchObject({ click_id: null, consent_required: true });
+  for (const consented of [false, true]) {
+    test(`BR-USUARIO-033 items 5 and 8: in a gated territory ${consented ? "with" : "without"} consent the page sends no visit, the Play link goes without origin and the ct stays`, async ({
+      page,
+    }) => {
+      if (consented) {
+        await page.context().addCookies([{ name: CONSENT_KEY, value: CONSENT_GRANTED, domain: appCookieDomain(), path: "/" }]);
+      }
+      const { captures, complements } = await watch(page, "PT");
+      const verdict = page.waitForResponse((res) => new URL(res.url()).pathname === ATTRIBUTION_GATE_ENDPOINT);
+      await page.goto("/pt", { referer: "https://www.google.com/" });
+      expect(await (await verdict).json()).toEqual({ allowed: consented, originAllowed: false });
+      await settle(page);
+      expect(captures).toHaveLength(0);
+      expect(complements).toHaveLength(0);
+
+      const play = await playReferrer(page, "footer");
+      for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content"]) expect(play.get(key), key).toBeNull();
+      const appStore = await page.locator('footer a[href^="https://apps.apple.com/"]').first().getAttribute("href");
+      expect(new URL(appStore!).searchParams.get("ct")).toBe("google_home");
+    });
+  }
+
+  test("BR-USUARIO-033 item 5: in a gated territory with consent the invite page keeps its fixed label in every Play link, and its ct", async ({
+    page,
+  }) => {
+    await page.context().addCookies([{ name: CONSENT_KEY, value: CONSENT_GRANTED, domain: appCookieDomain(), path: "/" }]);
+    const { captures } = await watch(page, "PT");
+    const verdict = page.waitForResponse((res) => new URL(res.url()).pathname === ATTRIBUTION_GATE_ENDPOINT);
+    await page.goto(`/${AT}`, { referer: "https://www.google.com/" });
+    expect(await (await verdict).json()).toEqual({ allowed: true, originAllowed: false });
     await settle(page);
+    // The invite's own click, the one capture of the page: never a visit.
     expect(captures).toHaveLength(1);
-    expect(complements).toHaveLength(0);
+    expect(captures[0].postDataJSON().invite).toBe(AT);
+
+    for (const scope of ['[data-testid="referral-stores"]', "footer"]) {
+      const play = await playReferrer(page, scope);
+      expect(play.get("utm_source"), scope).toBe("tuggi_invite");
+      expect(play.get("utm_medium"), scope).toBe("referral");
+      expect(play.get("utm_content"), scope).toBe("invite");
+    }
+    expect((await playReferrer(page, '[data-testid="referral-stores"]')).get("tuggi_invite")).toBe(AT);
+    const appStore = await page.getByTestId("referral-stores").locator('a[href^="https://apps.apple.com/"]').first().getAttribute("href");
+    expect(new URL(appStore!).searchParams.get("ct")).toBe("tuggi_invite_invite");
   });
 });

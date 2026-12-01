@@ -20,9 +20,11 @@
  * truth about territory anywhere on this site — `src/lib/territory.ts` is it.
  *
  * WHAT IT DOES NOT ANSWER, ON PURPOSE. Not the country, not the consent flag,
- * not why. One boolean, so the client has one thing to read and no room to
- * recombine the parts into a decision of its own — a gate decided on the
- * client is a gate the client edits.
+ * not why. Two verdicts, each decided here, so the client has nothing to
+ * recombine into a decision of its own — a gate decided on the client is a
+ * gate the client edits. `allowed` is the partner's capture and the read of
+ * its first touch; `originAllowed` is the visit row and the origin pairs of
+ * the Play link (BR-USUARIO-033 items 5 and 8, `AttributionGate`).
  */
 import { NextResponse } from "next/server";
 import { attributionGateOf } from "@/lib/consent";
@@ -56,7 +58,7 @@ export function GET(req: Request): Response {
   }
 
   return NextResponse.json(
-    { allowed: gate.allowed },
+    { allowed: gate.allowed, originAllowed: gate.originAllowed },
     // Every page of this site is CDN-cached; this answer is the one thing on
     // it that is per-visitor, and a cached verdict would hand one tourist's
     // permission to the next one behind the same PoP.

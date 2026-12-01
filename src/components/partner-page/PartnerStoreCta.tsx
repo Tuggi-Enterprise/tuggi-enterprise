@@ -52,8 +52,8 @@ export function PartnerStoreCta({ partnerId, label, desktopHref, placement, seco
   const tHero = useTranslations("Home.Hero");
   const clickId = usePartnerFirstTouch(partnerId);
   const platform = usePlatform();
-  const { appStoreUrl, origin, trackStoreClick } = useStoreCampaign();
-  const playStoreUrl = buildPlayStoreUrl(clickId, origin);
+  const { appStoreUrl, playOrigin, trackStoreClick } = useStoreCampaign();
+  const playStoreUrl = buildPlayStoreUrl(clickId, playOrigin);
   const extra = partnerId ? { partner_id: partnerId } : undefined;
 
   const onStore = (store: StoreId) => {

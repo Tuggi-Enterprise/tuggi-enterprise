@@ -92,8 +92,17 @@ export interface AttributionGate {
   gated: boolean;
   /** Whether this browser has granted it. */
   consented: boolean;
-  /** The only field the caller has to read: may the capture happen at all? */
+  /** May the partner's and the invite's capture happen at all? */
   allowed: boolean;
+  /**
+   * May the visit row and the origin pairs of the Play link happen? —
+   * BR-USUARIO-033 items 5 and 8 (#1368). The install origin has a purpose of
+   * its own (BR-USUARIO-032 item 2.f), and in a gated territory only an
+   * acceptance that names it opens it. `CookieBanner` names the partner
+   * attribution only, so there it stays shut whatever the visitor answered:
+   * the day the banner names the origin, this becomes `!gated || consented`.
+   */
+  originAllowed: boolean;
 }
 
 /**
@@ -114,5 +123,5 @@ export function attributionGateOf(headers: Headers, edgeProven: boolean): Attrib
   const country = countryOf(headers, edgeProven);
   const gated = requiresPriorConsent(country);
   const consented = consentFromHeaders(headers);
-  return { country, gated, consented, allowed: !gated || consented };
+  return { country, gated, consented, allowed: !gated || consented, originAllowed: !gated };
 }

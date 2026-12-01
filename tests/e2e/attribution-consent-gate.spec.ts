@@ -1,8 +1,6 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
 import { E2E_EDGE_SHARED_SECRET, MOCK_SUPABASE_PORT } from "../../playwright.config";
 import { PLAY_STORE_URL } from "../../src/lib/app-meta";
-
-const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 import {
   ATTRIBUTION_COOKIE,
   UUID_PATTERN,
@@ -281,7 +279,7 @@ test.describe("the partner page in a gated territory", () => {
     },
   });
 
-  test("BR-USUARIO-033, BR-B2B-002: nothing is captured before the answer, and everything after it", async ({
+  test("BR-USUARIO-033 items 5 and 8, BR-B2B-002: nothing is captured before the answer, the click after it, and the Play link never carries the origin", async ({
     page,
   }) => {
     // `?lang=en` because the territory this describe declares is also what
@@ -301,9 +299,9 @@ test.describe("the partner page in a gated territory", () => {
     expect(await attributionCookie()).toBeUndefined();
     const playLink = page.locator('a[href*="play.google.com"]:visible');
     await expect(playLink).toHaveCount(1);
-    // Since #1370 the link carries the visit's origin (utm_* pairs), never a click.
-    expect(await playLink.getAttribute("href")).toMatch(new RegExp(`^${escapeRegExp(PLAY_STORE_URL)}`));
-    expect(await playLink.getAttribute("href")).not.toContain("tuggi_click_");
+    // No click and no origin either: the origin pairs of #1370 stay off in a
+    // gated territory (BR-USUARIO-033 items 5 and 8).
+    expect(await playLink.getAttribute("href")).toBe(PLAY_STORE_URL);
 
     await page.getByRole("button", { name: /^accept$/i }).click();
 
@@ -313,9 +311,12 @@ test.describe("the partner page in a gated territory", () => {
     await expect
       .poll(async () => playLink.getAttribute("href"))
       .toContain("tuggi_click_");
+    // BR-USUARIO-033 item 8: the yes names the partner attribution, not the
+    // install origin, so the token goes alone.
+    expect(await playLink.getAttribute("href")).not.toContain("utm_");
   });
 
-  test("BR-USUARIO-033: declining leaves the page working and the capture off", async ({
+  test("BR-USUARIO-033 items 5 and 8: declining leaves the page working, the capture off and the Play link bare", async ({
     page,
   }) => {
     await page.goto("/d/e2e-com-logo?lang=en");
@@ -325,9 +326,8 @@ test.describe("the partner page in a gated territory", () => {
     // The tourist still gets the app: the install is organic, the partner earns
     // nothing from it, and that price was decided knowing what it is (item 5).
     expect((await page.context().cookies()).find((c) => c.name === ATTRIBUTION_COOKIE)).toBeUndefined();
-    const href = await page.locator('a[href*="play.google.com"]:visible').getAttribute("href");
-    expect(href).toMatch(new RegExp(`^${escapeRegExp(PLAY_STORE_URL)}`));
-    expect(href).not.toContain("tuggi_click_");
+    // BR-USUARIO-033 items 5 and 8: no click and no origin pairs.
+    await expect(page.locator('a[href*="play.google.com"]:visible')).toHaveAttribute("href", PLAY_STORE_URL);
   });
 });
 
@@ -394,7 +394,7 @@ async function everyPlayExitCarriesTheToken(page: import("@playwright/test").Pag
 test.describe("GET /api/attribution/gate answers the same question the capture asks", () => {
   test.use({ extraHTTPHeaders: visitorHeaders({ address: "198.51.100.223" }) });
 
-  test("BR-USUARIO-033: the verdict follows territory and consent, and nothing else", async ({
+  test("BR-USUARIO-033 items 5 and 8: the verdict follows territory and consent, and the origin verdict only territory", async ({
     request,
   }) => {
     const verdict = async (headers: Record<string, string>) => {
@@ -403,20 +403,22 @@ test.describe("GET /api/attribution/gate answers the same question the capture a
       // `no-store` is not decoration: every page of this site is CDN-cached and
       // this is the one per-visitor answer on it.
       expect(res.headers()["cache-control"]).toContain("no-store");
-      return (await res.json()).allowed;
+      return (await res.json()) as { allowed: boolean; originAllowed: boolean };
     };
 
-    expect(await verdict({ ...visitorHeaders({ country: OPEN_TERRITORY }) })).toBe(true);
-    expect(await verdict({ ...visitorHeaders({ country: GATED_TERRITORY }) })).toBe(false);
-    expect(
-      await verdict({
-        ...visitorHeaders({ country: GATED_TERRITORY }),
-        cookie: `${CONSENT_KEY}=${CONSENT_GRANTED}`,
-      })
-    ).toBe(true);
+    // `originAllowed` is the visit and the origin of the Play link (items 5
+    // and 8): only outside the gate, and the banner's yes does not open it.
+    const consent = { cookie: `${CONSENT_KEY}=${CONSENT_GRANTED}` };
+    expect(await verdict({ ...visitorHeaders({ country: OPEN_TERRITORY }) })).toEqual({ allowed: true, originAllowed: true });
+    expect(await verdict({ ...visitorHeaders({ country: GATED_TERRITORY }) })).toEqual({ allowed: false, originAllowed: false });
+    expect(await verdict({ ...visitorHeaders({ country: GATED_TERRITORY }), ...consent })).toEqual({
+      allowed: true,
+      originAllowed: false,
+    });
 
     // Item 2: no signal is not a guess at Brazil.
-    expect(await verdict({})).toBe(false);
+    expect(await verdict({})).toEqual({ allowed: false, originAllowed: false });
+    expect(await verdict(consent)).toEqual({ allowed: true, originAllowed: false });
 
     // And the territory is not the visitor's to choose: without `x-tuggi-edge`
     // a Cloudflare header is an ordinary client header. This is the reason the
@@ -424,7 +426,7 @@ test.describe("GET /api/attribution/gate answers the same question the capture a
     // cannot verify the proof, and therefore reads the permissive side.
     expect(
       await verdict({ "cf-ipcountry": OPEN_TERRITORY, ...visitorHeaders({ country: GATED_TERRITORY }) })
-    ).toBe(false);
+    ).toEqual({ allowed: false, originAllowed: false });
   });
 });
 
@@ -448,7 +450,8 @@ test.describe("a first touch the browser already carries", () => {
     const hrefs = await playHrefs(page);
     expect(hrefs.length, "the page under test has no Play exit to prove anything with").toBeGreaterThan(0);
     for (const href of hrefs) {
-      expect(href, "a Play exit carried the token in a gated territory").not.toContain("tuggi_click_");
+      // Neither the token nor the origin pairs (BR-USUARIO-033 items 5 and 8).
+      expect(href, "a Play exit carried the token or the origin in a gated territory").toBe(PLAY_STORE_URL);
     }
   });
 
@@ -466,7 +469,7 @@ test.describe("a first touch the browser already carries", () => {
     await expect.poll(() => everyPlayExitCarriesTheToken(page)).toBe(true);
   });
 
-  test("BR-USUARIO-033: consent reopens the door in the gated territory", async ({ page }) => {
+  test("BR-USUARIO-033 items 5 and 8: consent reopens the door to the token in the gated territory, never to the origin", async ({ page }) => {
     await page.setExtraHTTPHeaders({
       ...visitorHeaders({ address: "198.51.100.226", country: GATED_TERRITORY }),
     });
@@ -477,5 +480,7 @@ test.describe("a first touch the browser already carries", () => {
     await page.goto("/en");
 
     await expect.poll(() => everyPlayExitCarriesTheToken(page)).toBe(true);
+    // The token only: the yes does not name the install origin (BR-USUARIO-033 item 8).
+    for (const href of await playHrefs(page)) expect(href).not.toContain("utm_");
   });
 });

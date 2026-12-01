@@ -9,6 +9,8 @@ import {
 } from "../../src/lib/app-meta";
 import { sendStoreClick, storeClickParams, visitUtmOf } from "../../src/lib/store-click";
 import type { ArrivalOrigin } from "../../src/lib/arrival-origin";
+import { ATTRIBUTION_GATE_ENDPOINT, CONSENT_GRANTED, CONSENT_KEY } from "../../src/lib/consent";
+import { appCookieDomain, visitorHeaders } from "./visitor-headers";
 
 /**
  * #1060: the App Store campaign of a visit and the single `click_store` event.
@@ -19,7 +21,9 @@ import type { ArrivalOrigin } from "../../src/lib/arrival-origin";
  *   `visit-origin.spec.ts`.
  * - `ct` is sanitized: lower case, `[a-z0-9-_]`, 40 characters.
  * - The Play link is the partner attribution channel (BR-B2B-002, contract §2)
- *   and does not change with the campaign.
+ *   and does not change with the campaign. Its origin pairs (#1370) go only
+ *   outside a gated territory, while the `ct` goes everywhere
+ *   (BR-USUARIO-033 items 5 and 8).
  * - Every store button sends `click_store` with `store`, `placement` and the
  *   visit's `utm_*`.
  */
@@ -174,6 +178,35 @@ test.describe("/d/ in the browser", () => {
       `${APP_STORE_URL}?pt=${APP_STORE_PROVIDER_TOKEN}&ct=direct_partner&mt=8`
     );
   });
+
+  for (const { country, consented, playOrigin } of [
+    { country: "PT", consented: true, playOrigin: false },
+    { country: "BR", consented: false, playOrigin: true },
+  ]) {
+    test(`BR-USUARIO-033 items 5 and 8: in ${country}${consented ? " with consent" : ""} the ct stays and the Play link ${playOrigin ? "carries" : "goes without"} the origin`, async ({
+      page,
+    }) => {
+      await page.setExtraHTTPHeaders(visitorHeaders({ country }));
+      if (consented) {
+        await page.context().addCookies([{ name: CONSENT_KEY, value: CONSENT_GRANTED, domain: appCookieDomain(), path: "/" }]);
+      }
+      const verdict = page.waitForResponse((res) => new URL(res.url()).pathname === ATTRIBUTION_GATE_ENDPOINT);
+      await page.goto("/d/e2e-com-logo?lang=en&utm_source=instagram&utm_medium=social&utm_campaign=Bio");
+      await verdict;
+
+      await expect(page.locator('section a[href^="https://apps.apple.com/"]').first()).toHaveAttribute(
+        "href",
+        `${APP_STORE_URL}?pt=${APP_STORE_PROVIDER_TOKEN}&ct=instagram_partner&mt=8`
+      );
+      const play = page.locator('section a[href^="https://play.google.com/"]').first();
+      if (playOrigin) {
+        await expect.poll(async () => (await play.getAttribute("href")) ?? "").toContain("utm_source%3Dinstagram");
+      } else {
+        await page.waitForTimeout(1000);
+        expect(await play.getAttribute("href")).not.toContain("utm_");
+      }
+    });
+  }
 
   test("BR-B2B-037 item 4: the slug redirect keeps the utm tags and drops k", async ({ request }) => {
     const res = await request.get(

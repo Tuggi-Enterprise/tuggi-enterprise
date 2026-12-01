@@ -20,7 +20,7 @@ import {
 export function FooterStoreBadges() {
   const clickId = useAttributionClickId();
   const writeClipboardToken = useAttributionClipboardWrite();
-  const { appStoreUrl, origin, trackStoreClick } = useStoreCampaign();
+  const { appStoreUrl, playOrigin, trackStoreClick } = useStoreCampaign();
 
   return (
     <div className="flex flex-col gap-3 mt-6">
@@ -43,7 +43,7 @@ export function FooterStoreBadges() {
         />
       </a>
       <a
-        href={buildPlayStoreUrl(clickId, origin)}
+        href={buildPlayStoreUrl(clickId, playOrigin)}
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => trackStoreClick("play_store", "footer")}

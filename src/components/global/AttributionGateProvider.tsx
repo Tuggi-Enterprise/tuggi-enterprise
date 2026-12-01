@@ -37,7 +37,16 @@ import { ATTRIBUTION_GATE_ENDPOINT } from "@/lib/consent";
  * lands on: fetch rejected, non-2xx, body that is not JSON, `allowed` that is
  * not literally `true`.
  */
-const AttributionGateContext = createContext(false);
+interface GateVerdict {
+  /** The partner's capture and the read of its first touch. */
+  allowed: boolean;
+  /** The visit row and the origin pairs of the Play link (BR-USUARIO-033 items 5 and 8). */
+  originAllowed: boolean;
+}
+
+const CLOSED: GateVerdict = Object.freeze({ allowed: false, originAllowed: false });
+
+const AttributionGateContext = createContext<GateVerdict>(CLOSED);
 
 /**
  * Asks once per page load, on mount — NEVER from inside a click handler.
@@ -51,7 +60,7 @@ const AttributionGateContext = createContext(false);
  * be in hand before the tap, not fetched during it.
  */
 export function AttributionGateProvider({ children }: { children: ReactNode }) {
-  const [allowed, setAllowed] = useState(false);
+  const [verdict, setVerdict] = useState<GateVerdict>(CLOSED);
 
   useEffect(() => {
     let alive = true;
@@ -59,11 +68,15 @@ export function AttributionGateProvider({ children }: { children: ReactNode }) {
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error("gate failed"))))
       .then((data: unknown) => {
         // Shape-checked, not trusted: a 200 carrying HTML (a CDN error page,
-        // an offline shell) must land on "no", not on a truthy object.
-        if (alive) setAllowed((data as { allowed?: unknown } | null)?.allowed === true);
+        // an offline shell) must land on "no", not on a truthy object. Each
+        // verdict opens only on a literal `true` of its own.
+        const answer = data as { allowed?: unknown; originAllowed?: unknown } | null;
+        if (alive) {
+          setVerdict({ allowed: answer?.allowed === true, originAllowed: answer?.originAllowed === true });
+        }
       })
       .catch(() => {
-        if (alive) setAllowed(false);
+        if (alive) setVerdict(CLOSED);
       });
     return () => {
       alive = false;
@@ -71,7 +84,7 @@ export function AttributionGateProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <AttributionGateContext.Provider value={allowed}>{children}</AttributionGateContext.Provider>
+    <AttributionGateContext.Provider value={verdict}>{children}</AttributionGateContext.Provider>
   );
 }
 
@@ -83,5 +96,15 @@ export function AttributionGateProvider({ children }: { children: ReactNode }) {
  * forgetting to mount it costs commissions rather than compliance.
  */
 export function useAttributionAllowed(): boolean {
-  return useContext(AttributionGateContext);
+  return useContext(AttributionGateContext).allowed;
+}
+
+/**
+ * May this visit write its own row and put its origin in the Play link? —
+ * BR-USUARIO-033 items 5 and 8 (#1368). In a gated territory the answer is no
+ * even with consent, while the banner names only the partner attribution.
+ * `false` until the server says otherwise, like `useAttributionAllowed`.
+ */
+export function useOriginAllowed(): boolean {
+  return useContext(AttributionGateContext).originAllowed;
 }

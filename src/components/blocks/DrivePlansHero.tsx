@@ -26,7 +26,7 @@ export function DrivePlansHero() {
   // iOS has no install-referrer equivalent (BR-B2B-002, contract §5).
   const clickId = useAttributionClickId();
   const writeClipboardToken = useAttributionClipboardWrite();
-  const { appStoreUrl, origin, trackStoreClick } = useStoreCampaign();
+  const { appStoreUrl, playOrigin, trackStoreClick } = useStoreCampaign();
 
   return (
     <section id="drive-hero" className="bg-tuggi-bg pt-28 pb-16 lg:pt-32 lg:pb-20">
@@ -58,7 +58,7 @@ export function DrivePlansHero() {
             />
           </a>
           <a
-            href={buildPlayStoreUrl(clickId, origin)}
+            href={buildPlayStoreUrl(clickId, playOrigin)}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => trackStoreClick("play_store", "hero")}

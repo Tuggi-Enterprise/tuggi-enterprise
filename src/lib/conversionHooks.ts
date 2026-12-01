@@ -16,7 +16,7 @@ import {
   INVITE_ORIGIN,
   type ArrivalOrigin,
 } from "@/lib/arrival-origin";
-import { useAttributionAllowed } from "@/components/global/AttributionGateProvider";
+import { useAttributionAllowed, useOriginAllowed } from "@/components/global/AttributionGateProvider";
 import { useDownloadTapTarget } from "@/components/global/DownloadTapScope";
 import { sendDownloadTap } from "@/lib/download-tap";
 
@@ -139,10 +139,18 @@ export function useArrivalOrigin(): ArrivalOrigin | null {
  * The store links and the store click of this visit (#1060, #1370).
  *
  * `appStoreUrl` carries the App Store campaign (`pt`, `ct`, `mt`) of the
- * visit's origin, and `origin` is what every Play link of the CTA passes to
- * `buildPlayStoreUrl` or `routePlayStoreUrl`, next to the click id. A page
+ * visit's origin, and `playOrigin` is what every Play link of the CTA passes
+ * to `buildPlayStoreUrl` or `routePlayStoreUrl`, next to the click id. A page
  * that knows its origin better than the address bar passes it (the invite
- * page, `INVITE_ORIGIN`). `trackStoreClick` sends the single `click_store`
+ * page, `INVITE_ORIGIN`).
+ *
+ * THE PLAY LINK'S ORIGIN IS GATED, THE `ct` IS NOT — BR-USUARIO-033 items 5
+ * and 8. In a gated territory `playOrigin` is null, with or without consent,
+ * while the banner names only the partner attribution (`useOriginAllowed`),
+ * so the Play link goes with the click token alone, or bare. Two labels stay
+ * outside the gate by the same item 5: the invite's fixed one, which says
+ * nothing the `tuggi_invite` of that link does not say (BR-MONETIZACAO-085
+ * item 2.e.i), and the App Store `ct`, which never reaches the account. `trackStoreClick` sends the single `click_store`
  * event with the visit's UTM tags. Every store CTA of the site takes all of
  * it from here, so the rule lives in one place.
  *
@@ -157,24 +165,26 @@ export function useArrivalOrigin(): ArrivalOrigin | null {
  */
 export function useStoreCampaign(fixedOrigin?: ArrivalOrigin): {
   appStoreUrl: string;
-  origin: ArrivalOrigin | null;
+  playOrigin: ArrivalOrigin | null;
   trackStoreClick: (store: StoreId, placement: string, extra?: Record<string, string>) => void;
 } {
   const search = useSyncExternalStore(noopSubscribe, clientSearch, serverSearch);
   const arrival = useArrivalOrigin();
   const origin = fixedOrigin ?? arrival;
+  const originAllowed = useOriginAllowed();
+  const playOrigin = origin === INVITE_ORIGIN || originAllowed ? origin : null;
   const tapTarget = useDownloadTapTarget();
   return useMemo(() => {
     const utm = visitUtmOf(search);
     return {
       appStoreUrl: buildAppStoreUrl(origin),
-      origin,
+      playOrigin,
       trackStoreClick: (store: StoreId, placement: string, extra?: Record<string, string>) => {
         sendStoreClick({ store, placement, utm, extra });
         if (tapTarget) sendDownloadTap(tapTarget, utm);
       },
     };
-  }, [search, origin, tapTarget]);
+  }, [search, origin, playOrigin, tapTarget]);
 }
 
 /**
@@ -406,9 +416,14 @@ const postCapture = async (owner: CaptureOwner): Promise<string | null> => {
 /**
  * The visit of this load, when it came from outside the site (#1370, epic
  * #1367): one row with no owner, its origin and its UTM, then its IPv4
- * complement (contract §4a). The consent gate is the route's, as for every
- * capture. `claimVisitCapture` answers true once per load, on the first page
- * only, so a soft navigation never writes a row and no load writes two.
+ * complement (contract §4a). `claimVisitCapture` answers true once per load,
+ * on the first page only, so a soft navigation never writes a row and no load
+ * writes two.
+ *
+ * Called only once `useOriginAllowed` says yes, so in a gated territory the
+ * page does not even ask (BR-USUARIO-033 items 5 and 8); the route refuses it
+ * on its own as well, because a gate the client keeps is a gate the client
+ * edits.
  */
 function captureVisitOnce(): void {
   if (!claimVisitCapture()) return;
@@ -423,9 +438,10 @@ function captureVisitOnce(): void {
  * `useInviteClick` runs). Mounted once, in the layout.
  */
 export function useVisitCapture(): void {
+  const originAllowed = useOriginAllowed();
   useEffect(() => {
-    if (!pageOwnsItsCapture(window.location.pathname)) captureVisitOnce();
-  }, []);
+    if (originAllowed && !pageOwnsItsCapture(window.location.pathname)) captureVisitOnce();
+  }, [originAllowed]);
 }
 
 /**
@@ -475,8 +491,14 @@ export function usePartnerFirstTouch(partnerId: string | undefined): string | nu
    * the store link this page builds still names the first partner. Without
    * this the site implemented last touch, which is the opposite of the rule.
    */
+  const originAllowed = useOriginAllowed();
+
   useEffect(() => {
     if (storedClickId) return;
+    // The internal Tuggi client refers nobody, and a malformed id can never
+    // match an install: neither is worth a partner's row. The load writes its
+    // visit instead, in the effect below.
+    if (!isAttributablePartnerId(partnerId)) return;
     // AND IT DOES NOT WAIT FOR THE CONSENT VERDICT — BR-USUARIO-033. Since
     // that verdict gates the READ of `tuggi_attr` (`useAttributionClickId`),
     // `storedClickId` is null for one same-origin round trip on every load,
@@ -491,16 +513,19 @@ export function usePartnerFirstTouch(partnerId: string | undefined): string | nu
     // cookie and no click id.
     if (captureStartedRef.current) return;
     captureStartedRef.current = true;
-    // The internal Tuggi client refers nobody, and a malformed id can never
-    // match an install: neither is worth a partner's row, and the load writes
-    // its visit instead, when it came from outside.
-    if (!isAttributablePartnerId(partnerId)) {
-      captureVisitOnce();
-      return;
-    }
     spendPageLoadCapture();
     postCapture({ partner_id: partnerId }).then(setCapturedClickId);
   }, [partnerId, storedClickId]);
+
+  // The visit of a page with no partner to credit, when it came from outside.
+  // Unlike the partner's capture it WAITS for the verdict: in a gated
+  // territory there is no visit row, with or without consent (BR-USUARIO-033
+  // items 5 and 8), and the partner's commission is not at stake here. The
+  // verdict that opens it is the one that already read `tuggi_attr`, so a
+  // visitor carrying a first touch writes no visit, as before.
+  useEffect(() => {
+    if (originAllowed && !storedClickId && !isAttributablePartnerId(partnerId)) captureVisitOnce();
+  }, [originAllowed, partnerId, storedClickId]);
 
   return storedClickId ?? capturedClickId;
 }
