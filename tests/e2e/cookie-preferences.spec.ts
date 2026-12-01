@@ -70,10 +70,18 @@ test.describe("the closed notice", () => {
     await visit(page, "PT");
     const decline = notice(page).getByRole("button", { name: pt.CookieBanner.decline, exact: true });
     const accept = notice(page).getByRole("button", { name: pt.CookieBanner.accept, exact: true });
-    const [a, b] = [await decline.boundingBox(), await accept.boundingBox()];
-    expect(a!.width).toBeCloseTo(b!.width, 0);
-    expect(a!.height).toBeCloseTo(b!.height, 0);
-    expect(a!.y).toBeCloseTo(b!.y, 0);
+    await expect(decline).toBeVisible();
+    await expect(accept).toBeVisible();
+    // Both boxes in the same frame: the notice slides in, and two reads a frame
+    // apart would compare one button mid-slide with the other.
+    const [a, b] = await page.evaluate(() =>
+      [...document.querySelectorAll("section[aria-label] button")]
+        .filter((el) => !el.hasAttribute("aria-expanded") && !el.closest("fieldset"))
+        .map((el) => el.getBoundingClientRect().toJSON() as DOMRect)
+    );
+    expect(a.width).toBeCloseTo(b.width, 0);
+    expect(a.height).toBeCloseTo(b.height, 0);
+    expect(a.y).toBeCloseTo(b.y, 0);
     const style = (el: Element) => {
       const s = getComputedStyle(el);
       return [s.backgroundColor, s.color, s.fontSize, s.fontWeight, s.borderRadius].join("|");
