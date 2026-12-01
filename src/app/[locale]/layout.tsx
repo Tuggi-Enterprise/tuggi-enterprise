@@ -108,7 +108,9 @@ export default async function RootLayout({
                 its origin, through the same gate as every capture. */}
             <VisitCapture />
             <GlobalHeader currentLocale={locale} />
-            <main id="main-content" className="min-h-screen bg-tuggi-bg">
+            {/* tabIndex -1: also where the cookie notice puts the focus after
+                an answer that does not reload (spec of #1374, §3). */}
+            <main id="main-content" tabIndex={-1} className="min-h-screen bg-tuggi-bg outline-none">
               {children}
             </main>
             <FatFooter />

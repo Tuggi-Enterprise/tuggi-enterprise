@@ -1,4 +1,4 @@
-import { consentGranted, storedConsent } from "@/lib/consent";
+import { isGranted, storedConsent } from "@/lib/consent";
 
 /**
  * The GA4 events of the partner page (the page view, the welcome audio, the
@@ -47,7 +47,8 @@ export function sendPartnerPageEvent(
     send(ready);
     return;
   }
-  if (!consentGranted(storedConsent())) return;
+  // The audience switch is what mounts gtag.js; without it there is nothing to wait for.
+  if (!isGranted(storedConsent(), "audience")) return;
   const startedAt = Date.now();
   const timer = window.setInterval(() => {
     const gtag = gtagOf();

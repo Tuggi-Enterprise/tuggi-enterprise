@@ -145,9 +145,11 @@ export function useArrivalOrigin(): ArrivalOrigin | null {
  * page, `INVITE_ORIGIN`).
  *
  * THE PLAY LINK'S ORIGIN IS GATED, THE `ct` IS NOT — BR-USUARIO-033 items 5
- * and 8. In a gated territory `playOrigin` is null, with or without consent,
- * while the banner names only the partner attribution (`useOriginAllowed`),
- * so the Play link goes with the click token alone, or bare. Two labels stay
+ * and 8. In a gated territory `playOrigin` is null unless the origin switch of
+ * the cookie notice is on (`useOriginAllowed`, #1374), so the Play link goes
+ * with the click token alone, or bare. The token has its own switch, the
+ * attribution's (`useAttributionClickId`): with only the origin on, the link
+ * carries the label and no token (item 8.c.iii). Two labels stay
  * outside the gate by the same item 5: the invite's fixed one, which says
  * nothing the `tuggi_invite` of that link does not say (BR-MONETIZACAO-085
  * item 2.e.i), and the App Store `ct`, which never reaches the account. `trackStoreClick` sends the single `click_store`
@@ -347,6 +349,20 @@ export function useAttributionClipboardWrite(): () => Promise<void> {
 type CaptureOwner = { partner_id: string } | { invite: string } | Record<string, never>;
 
 /**
+ * What a capture answered: `clickId` is the click of the owner the body named
+ * (or the visit's own id, for a body that named none); `visitId` is the row
+ * the route wrote with no owner INSTEAD of the click, in a gated territory
+ * with only the origin switch on (BR-USUARIO-033 item 8.c.iii). A `visitId`
+ * is never a token: it only gets its IPv4 complement.
+ */
+interface CaptureAnswer {
+  clickId: string | null;
+  visitId: string | null;
+}
+
+const NOTHING_CAPTURED: CaptureAnswer = Object.freeze({ clickId: null, visitId: null });
+
+/**
  * Records a click and returns its id, or null when it could not be recorded
  * or the route chose not to (consent refused, an invite that is nobody's).
  * `owner` is what the route resolves on the server: the partner of a partner
@@ -372,7 +388,7 @@ type CaptureOwner = { partner_id: string } | { invite: string } | Record<string,
  * which is not forgeable by a caller and does not hand every visitor's
  * address to a third party before they consent to anything.
  */
-const postCapture = async (owner: CaptureOwner): Promise<string | null> => {
+const postCapture = async (owner: CaptureOwner): Promise<CaptureAnswer> => {
   const body = JSON.stringify({
     ...owner,
     user_agent: navigator.userAgent,
@@ -396,21 +412,30 @@ const postCapture = async (owner: CaptureOwner): Promise<string | null> => {
         keepalive: true,
       });
 
-      if (response.status === 429) return null;
+      if (response.status === 429) return NOTHING_CAPTURED;
       if (!response.ok) {
         if (attempt === 0) continue;
         console.warn("Attribution capture refused", response.status);
-        return null;
+        return NOTHING_CAPTURED;
       }
 
-      const payload = (await response.json()) as { click_id?: unknown };
-      return typeof payload?.click_id === "string" ? payload.click_id : null;
+      const payload = (await response.json()) as { click_id?: unknown; visit_id?: unknown };
+      return {
+        clickId: typeof payload?.click_id === "string" ? payload.click_id : null,
+        visitId: typeof payload?.visit_id === "string" ? payload.visit_id : null,
+      };
     } catch (err) {
       if (attempt === 0) continue;
       console.warn("Attribution capture failed", err);
     }
   }
-  return null;
+  return NOTHING_CAPTURED;
+}
+
+/** The IPv4 complement of whatever row a capture wrote, owned or not. */
+function completeCapturedRow({ clickId, visitId }: CaptureAnswer): void {
+  const rowId = clickId ?? visitId;
+  if (rowId) sendIpComplementOnce(rowId);
 }
 
 /**
@@ -420,16 +445,14 @@ const postCapture = async (owner: CaptureOwner): Promise<string | null> => {
  * on the first page only, so a soft navigation never writes a row and no load
  * writes two.
  *
- * Called only once `useOriginAllowed` says yes, so in a gated territory the
- * page does not even ask (BR-USUARIO-033 items 5 and 8); the route refuses it
- * on its own as well, because a gate the client keeps is a gate the client
- * edits.
+ * Called only once `useOriginAllowed` says yes, so in a gated territory
+ * without the origin switch the page does not even ask (BR-USUARIO-033 items
+ * 5 and 8); the route refuses it on its own as well, because a gate the client
+ * keeps is a gate the client edits.
  */
 function captureVisitOnce(): void {
   if (!claimVisitCapture()) return;
-  void postCapture({}).then((clickId) => {
-    if (clickId) sendIpComplementOnce(clickId);
-  });
+  void postCapture({}).then(completeCapturedRow);
 }
 
 /**
@@ -511,15 +534,23 @@ export function usePartnerFirstTouch(partnerId: string | undefined): string | nu
     // this — the server refuses the POST on its own (`attributionGateOf`, and
     // it runs before anything else), so a refused visit still gets no row, no
     // cookie and no click id.
+    //
+    // With only the origin switch on (BR-USUARIO-033 item 8.c.iii) the route
+    // writes a visit with no owner instead and answers its id as `visitId`,
+    // never as the click: it gets its IPv4 and nothing else, so no token
+    // reaches the Play link nor the clipboard.
     if (captureStartedRef.current) return;
     captureStartedRef.current = true;
     spendPageLoadCapture();
-    postCapture({ partner_id: partnerId }).then(setCapturedClickId);
+    postCapture({ partner_id: partnerId }).then((answer) => {
+      setCapturedClickId(answer.clickId);
+      if (answer.visitId) sendIpComplementOnce(answer.visitId);
+    });
   }, [partnerId, storedClickId]);
 
   // The visit of a page with no partner to credit, when it came from outside.
   // Unlike the partner's capture it WAITS for the verdict: in a gated
-  // territory there is no visit row, with or without consent (BR-USUARIO-033
+  // territory there is no visit row without the origin switch (BR-USUARIO-033
   // items 5 and 8), and the partner's commission is not at stake here. The
   // verdict that opens it is the one that already read `tuggi_attr`, so a
   // visitor carrying a first touch writes no visit, as before.
@@ -540,7 +571,10 @@ export function usePartnerFirstTouch(partnerId: string | undefined): string | nu
  * the invite neither reads nor writes `tuggi_attr`, and a visitor who already
  * carries a partner's first touch still gets the invite's click, because one
  * opening does one thing (item 6.c). The consent gate is the route's, decided
- * on the server before anything else, as for the partner.
+ * on the server before anything else, as for the partner: with only the
+ * origin switch on, in a gated territory, the route writes a visit with no
+ * owner instead (BR-USUARIO-033 item 8.c.iii), and its id gets the same IPv4
+ * complement.
  *
  * Mount it ONCE per page: the guard is a ref.
  */
@@ -553,8 +587,6 @@ export function useInviteClick(invite: string | undefined): void {
     if (!invite || startedRef.current) return;
     startedRef.current = true;
     spendPageLoadCapture();
-    void postCapture({ invite }).then((clickId) => {
-      if (clickId) sendIpComplementOnce(clickId);
-    });
+    void postCapture({ invite }).then(completeCapturedRow);
   }, [invite]);
 }

@@ -35,6 +35,13 @@ body {
   color: var(--color-tuggi-slate);
 }
 
+/* The cookie notice never hides what has focus (WCAG 2.2 SC 2.4.11): the
+   browser scrolls a focused element clear of the fixed strip, open or closed.
+   The height is the one CookieBanner publishes, "0px" when it is not up. */
+html {
+  scroll-padding-bottom: var(--cookie-banner-height, 0px);
+}
+
 /* The page grid — one rail for the whole site.
    The global header sets it (it is the element always on screen), so every
    section below lines up with the logo instead of each page inventing its own

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { CONSENT_GRANTED, CONSENT_KEY } from "../../src/lib/consent";
+import { LEGACY_CONSENT_GRANTED, CONSENT_KEY } from "../../src/lib/consent";
 import { sendPartnerPageEvent } from "../../src/lib/partner-page-events";
 import { visitorHeaders } from "./visitor-headers";
 
@@ -38,7 +38,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 test.describe("sendPartnerPageEvent, in Node", () => {
   test("with gtag already mounted, the event goes through it at once, in the gtag form", () => {
-    const fake = fakeWindow(CONSENT_GRANTED);
+    const fake = fakeWindow(LEGACY_CONSENT_GRANTED);
     try {
       fake.mountGtag();
       sendPartnerPageEvent("partner_download_page_view", { partner_id: "p1", platform: "ios" });
@@ -49,7 +49,7 @@ test.describe("sendPartnerPageEvent, in Node", () => {
   });
 
   test("with consent and gtag mounted later, the event waits for it and is sent once", async () => {
-    const fake = fakeWindow(CONSENT_GRANTED);
+    const fake = fakeWindow(LEGACY_CONSENT_GRANTED);
     try {
       sendPartnerPageEvent("partner_download_page_view", { partner_id: "p1", platform: "android" }, 2000);
       await wait(250);
@@ -75,7 +75,7 @@ test.describe("sendPartnerPageEvent, in Node", () => {
   });
 
   test("a gtag that never comes is given up after the wait", async () => {
-    const fake = fakeWindow(CONSENT_GRANTED);
+    const fake = fakeWindow(LEGACY_CONSENT_GRANTED);
     try {
       sendPartnerPageEvent("partner_download_page_view", { partner_id: "p1" }, 200);
       await wait(400);

@@ -8,7 +8,7 @@ import {
 } from "../../src/lib/attribution";
 import {
   ATTRIBUTION_GATE_ENDPOINT,
-  CONSENT_GRANTED,
+  LEGACY_CONSENT_GRANTED,
   CONSENT_KEY,
   attributionGateOf,
 } from "../../src/lib/consent";
@@ -158,8 +158,8 @@ test.describe("which territory the visitor is in", () => {
 
     expect(gate(OPEN_TERRITORY).allowed).toBe(true);
     expect(gate(GATED_TERRITORY).allowed).toBe(false);
-    expect(gate(GATED_TERRITORY, CONSENT_GRANTED).allowed).toBe(true);
-    expect(gate(null, CONSENT_GRANTED).allowed).toBe(true);
+    expect(gate(GATED_TERRITORY, LEGACY_CONSENT_GRANTED).allowed).toBe(true);
+    expect(gate(null, LEGACY_CONSENT_GRANTED).allowed).toBe(true);
 
     // "false" is an answer and it is not a yes; so is a flag holding anything
     // else, which is what a stale or hand-edited value looks like.
@@ -222,7 +222,7 @@ test.describe("POST /api/attribution honours the gate", () => {
     const res = await request.post("/api/attribution", {
       headers: {
         ...visitorHeaders({ country: GATED_TERRITORY }),
-        cookie: `${CONSENT_KEY}=${CONSENT_GRANTED}`,
+        cookie: `${CONSENT_KEY}=${LEGACY_CONSENT_GRANTED}`,
       },
       data: { partner_id: partnerId, user_agent: "e2e-gate" },
     });
@@ -311,9 +311,9 @@ test.describe("the partner page in a gated territory", () => {
     await expect
       .poll(async () => playLink.getAttribute("href"))
       .toContain("tuggi_click_");
-    // BR-USUARIO-033 item 8: the yes names the partner attribution, not the
-    // install origin, so the token goes alone.
-    expect(await playLink.getAttribute("href")).not.toContain("utm_");
+    // BR-USUARIO-033 item 8.b and 8.c.iv: Accept switches the three on, so the
+    // origin label goes next to the token, as in Brazil.
+    expect(await playLink.getAttribute("href")).toContain("utm_source");
   });
 
   test("BR-USUARIO-033 items 5 and 8: declining leaves the page working, the capture off and the Play link bare", async ({
@@ -403,22 +403,24 @@ test.describe("GET /api/attribution/gate answers the same question the capture a
       // `no-store` is not decoration: every page of this site is CDN-cached and
       // this is the one per-visitor answer on it.
       expect(res.headers()["cache-control"]).toContain("no-store");
-      return (await res.json()) as { allowed: boolean; originAllowed: boolean };
+      return (await res.json()) as { allowed: boolean; originAllowed: boolean; gated: boolean };
     };
 
     // `originAllowed` is the visit and the origin of the Play link (items 5
-    // and 8): only outside the gate, and the banner's yes does not open it.
-    const consent = { cookie: `${CONSENT_KEY}=${CONSENT_GRANTED}` };
-    expect(await verdict({ ...visitorHeaders({ country: OPEN_TERRITORY }) })).toEqual({ allowed: true, originAllowed: true });
-    expect(await verdict({ ...visitorHeaders({ country: GATED_TERRITORY }) })).toEqual({ allowed: false, originAllowed: false });
+    // and 8): outside the gate, or with the origin switch on. The single flag
+    // of before #1374 never named it (item 8.d).
+    const consent = { cookie: `${CONSENT_KEY}=${LEGACY_CONSENT_GRANTED}` };
+    expect(await verdict({ ...visitorHeaders({ country: OPEN_TERRITORY }) })).toEqual({ allowed: true, originAllowed: true, gated: false });
+    expect(await verdict({ ...visitorHeaders({ country: GATED_TERRITORY }) })).toEqual({ allowed: false, originAllowed: false, gated: true });
     expect(await verdict({ ...visitorHeaders({ country: GATED_TERRITORY }), ...consent })).toEqual({
       allowed: true,
       originAllowed: false,
+      gated: true,
     });
 
     // Item 2: no signal is not a guess at Brazil.
-    expect(await verdict({})).toEqual({ allowed: false, originAllowed: false });
-    expect(await verdict(consent)).toEqual({ allowed: true, originAllowed: false });
+    expect(await verdict({})).toEqual({ allowed: false, originAllowed: false, gated: true });
+    expect(await verdict(consent)).toEqual({ allowed: true, originAllowed: false, gated: true });
 
     // And the territory is not the visitor's to choose: without `x-tuggi-edge`
     // a Cloudflare header is an ordinary client header. This is the reason the
@@ -426,7 +428,7 @@ test.describe("GET /api/attribution/gate answers the same question the capture a
     // cannot verify the proof, and therefore reads the permissive side.
     expect(
       await verdict({ "cf-ipcountry": OPEN_TERRITORY, ...visitorHeaders({ country: GATED_TERRITORY }) })
-    ).toEqual({ allowed: false, originAllowed: false });
+    ).toEqual({ allowed: false, originAllowed: false, gated: true });
   });
 });
 
@@ -475,7 +477,7 @@ test.describe("a first touch the browser already carries", () => {
     });
     await seedFirstTouch(page);
     await page.context().addCookies([
-      { name: CONSENT_KEY, value: CONSENT_GRANTED, domain: appCookieDomain(), path: "/" },
+      { name: CONSENT_KEY, value: LEGACY_CONSENT_GRANTED, domain: appCookieDomain(), path: "/" },
     ]);
     await page.goto("/en");
 

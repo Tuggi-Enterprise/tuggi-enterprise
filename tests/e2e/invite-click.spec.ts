@@ -7,7 +7,7 @@ import {
   serializeAttribution,
 } from "../../src/lib/attribution";
 import { CAPTURE_LIMIT_PER_WINDOW } from "../../src/lib/attribution-limits";
-import { CONSENT_GRANTED, CONSENT_KEY } from "../../src/lib/consent";
+import { LEGACY_CONSENT_GRANTED, CONSENT_KEY } from "../../src/lib/consent";
 import { visitorHeaders } from "./visitor-headers";
 
 /**
@@ -253,7 +253,7 @@ test.describe("POST /api/attribution with an invite — #1365", () => {
     expect(await refused.json()).toMatchObject({ click_id: null, consent_required: true });
     expect(await inviteOwnerLookups(request)).not.toContain(invite);
 
-    const consented = await postClick(request, { invite }, { country: "PT", cookie: `${CONSENT_KEY}=${CONSENT_GRANTED}` });
+    const consented = await postClick(request, { invite }, { country: "PT", cookie: `${CONSENT_KEY}=${LEGACY_CONSENT_GRANTED}` });
     expect(consented.status()).toBe(201);
     const { click_id } = await consented.json();
     expect((await storedRow(request, click_id))?.inviter_profile_id).toBe(INVITER_ID);

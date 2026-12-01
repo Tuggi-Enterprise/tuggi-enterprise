@@ -1,22 +1,20 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { forgetConsent } from "@/lib/consent";
+import { openCookiePreferences } from "@/components/global/CookieBanner";
 
 /**
- * "Cookie preferences" in the footer — the revocation BR-USUARIO-028 item 1
- * requires before the trackers run (card #818), and the door `s5ItemCookies`
- * of the privacy policy points at. Forgets the answer and reloads: on the way
- * back up the banner asks again and no tracker mounts until a new yes.
+ * "Cookie preferences" in the footer: the permanent way back to the choice,
+ * BR-USUARIO-033 item 9 and BR-USUARIO-028 item 1, and the door the privacy
+ * policy points at (`s5ItemCookies`). It opens the cookie notice on its
+ * switches, each in the stored state, with the focus on the first one;
+ * switching one off costs the same gesture that switched it on, and leaves the
+ * others alone. No reload and nothing forgotten until the visitor saves.
  */
 export const CookiePreferencesButton = ({ className }: { className: string }) => {
   const t = useTranslations("Footer");
-  const reopen = () => {
-    forgetConsent();
-    window.location.reload();
-  };
   return (
-    <button type="button" onClick={reopen} className={className}>
+    <button type="button" onClick={(event) => openCookiePreferences(event.currentTarget)} className={className}>
       {t("cookiePreferences")}
     </button>
   );

@@ -1,7 +1,7 @@
 import { test, expect, devices, type Page } from "@playwright/test";
 import { APP_STORE_URL } from "../../src/lib/app-meta";
 import { ATTRIBUTION_COOKIE, UUID_PATTERN, serializeAttribution } from "../../src/lib/attribution";
-import { ATTRIBUTION_GATE_ENDPOINT, CONSENT_GRANTED, CONSENT_KEY } from "../../src/lib/consent";
+import { ATTRIBUTION_GATE_ENDPOINT, CONSENT_KEY, isGranted, parseConsent } from "../../src/lib/consent";
 import { writeClickTokenToClipboard } from "../../src/lib/conversionHooks";
 import { appCookieDomain, visitorHeaders } from "./visitor-headers";
 
@@ -428,9 +428,8 @@ test.describe("in a territory that requires consent", () => {
     const clickId = (await storedClickId(page))!;
 
     // The consent flag is what changed, and it is the one both halves read.
-    expect((await page.context().cookies()).find((c) => c.name === CONSENT_KEY)?.value).toBe(
-      CONSENT_GRANTED
-    );
+    const answer = parseConsent((await page.context().cookies()).find((c) => c.name === CONSENT_KEY)?.value);
+    expect(isGranted(answer, "attribution")).toBe(true);
 
     await page.goto("/en");
     const tapped = await tapEveryAppStoreLink(page);

@@ -38,13 +38,22 @@ import { ATTRIBUTION_GATE_ENDPOINT } from "@/lib/consent";
  * not literally `true`.
  */
 interface GateVerdict {
-  /** The partner's capture and the read of its first touch. */
+  /** The partner's capture and the read of its first touch (the attribution switch). */
   allowed: boolean;
-  /** The visit row and the origin pairs of the Play link (BR-USUARIO-033 items 5 and 8). */
+  /** The visit row and the origin label of the Play link (the origin switch, BR-USUARIO-033 items 5 and 8). */
   originAllowed: boolean;
+  /**
+   * Whether this territory asks before capturing. Only the cookie notice reads
+   * it, to pick its switches (item 8.e); `true` until the server says
+   * otherwise, because an undetermined territory is gated (item 2).
+   */
+  gated: boolean;
+  /** Whether the server answered, or failed to: the notice waits for this. */
+  settled: boolean;
 }
 
-const CLOSED: GateVerdict = Object.freeze({ allowed: false, originAllowed: false });
+const CLOSED: GateVerdict = Object.freeze({ allowed: false, originAllowed: false, gated: true, settled: false });
+const FAILED: GateVerdict = Object.freeze({ ...CLOSED, settled: true });
 
 const AttributionGateContext = createContext<GateVerdict>(CLOSED);
 
@@ -69,14 +78,20 @@ export function AttributionGateProvider({ children }: { children: ReactNode }) {
       .then((data: unknown) => {
         // Shape-checked, not trusted: a 200 carrying HTML (a CDN error page,
         // an offline shell) must land on "no", not on a truthy object. Each
-        // verdict opens only on a literal `true` of its own.
-        const answer = data as { allowed?: unknown; originAllowed?: unknown } | null;
+        // verdict opens only on a literal `true` of its own, and the
+        // territory is ungated only on a literal `false`.
+        const answer = data as { allowed?: unknown; originAllowed?: unknown; gated?: unknown } | null;
         if (alive) {
-          setVerdict({ allowed: answer?.allowed === true, originAllowed: answer?.originAllowed === true });
+          setVerdict({
+            allowed: answer?.allowed === true,
+            originAllowed: answer?.originAllowed === true,
+            gated: answer?.gated !== false,
+            settled: true,
+          });
         }
       })
       .catch(() => {
-        if (alive) setVerdict(CLOSED);
+        if (alive) setVerdict(FAILED);
       });
     return () => {
       alive = false;
@@ -101,10 +116,20 @@ export function useAttributionAllowed(): boolean {
 
 /**
  * May this visit write its own row and put its origin in the Play link? —
- * BR-USUARIO-033 items 5 and 8 (#1368). In a gated territory the answer is no
- * even with consent, while the banner names only the partner attribution.
- * `false` until the server says otherwise, like `useAttributionAllowed`.
+ * BR-USUARIO-033 items 5 and 8. In a gated territory only the origin switch
+ * of the cookie notice opens it (#1374). `false` until the server says
+ * otherwise, like `useAttributionAllowed`.
  */
 export function useOriginAllowed(): boolean {
   return useContext(AttributionGateContext).originAllowed;
+}
+
+/**
+ * What the cookie notice needs to pick its variant (item 8.e, spec of #1374
+ * §6): whether the server has answered, and whether this territory is gated.
+ * A failure is settled and gated, so the notice opens with the three switches.
+ */
+export function useNoticeTerritory(): { settled: boolean; gated: boolean } {
+  const { settled, gated } = useContext(AttributionGateContext);
+  return { settled, gated };
 }

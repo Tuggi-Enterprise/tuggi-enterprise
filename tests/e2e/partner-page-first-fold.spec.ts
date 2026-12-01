@@ -132,13 +132,19 @@ test.describe("iPhone, 390 x 664, cookie notice open", () => {
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("@e2e-com-logo");
   });
 
-  test("§6 item 6, DS-COR-002: the store button and the notice's Accept are Tuggi blue with white ink", async ({ page }) => {
+  test("§6 item 6, DS-COR-002: the store button is Tuggi blue with white ink; the notice's Accept and Decline are one white pair", async ({ page }) => {
     await page.goto(WITH_PHOTO);
-    for (const el of [page.getByTestId("partner-page-cta"), page.getByRole("button", { name: pt.CookieBanner.accept })]) {
-      await expect(el).toHaveCSS("background-color", "rgb(0, 168, 232)");
-      await expect(el).toHaveCSS("color", "rgb(255, 255, 255)");
+    const cta = page.getByTestId("partner-page-cta");
+    await expect(cta).toHaveCSS("background-color", "rgb(0, 168, 232)");
+    await expect(cta).toHaveCSS("color", "rgb(255, 255, 255)");
+    // BR-USUARIO-033 8.b and the spec of #1374 §1: Accept and Decline identical,
+    // white with tuggi-dark ink (the blue only takes white ink, 2.70:1 at 14 px).
+    for (const name of [pt.CookieBanner.accept, pt.CookieBanner.decline]) {
+      const button = page.getByRole("button", { name, exact: true });
+      await expect(button).toHaveCSS("background-color", "rgb(255, 255, 255)");
+      await expect(button).toHaveCSS("color", "rgb(11, 18, 32)");
     }
-    expect((await page.getByTestId("partner-page-cta").boundingBox())!.height).toBe(52);
+    expect((await cta.boundingBox())!.height).toBe(52);
   });
 
   test("§6 item 7: the sticky bar does not appear while the cookie notice is open", async ({ page }) => {

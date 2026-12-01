@@ -22,7 +22,7 @@ import {
 } from "../../src/lib/arrival-origin";
 import { ATTRIBUTION_COOKIE, ATTRIBUTION_IP_PATH, UUID_PATTERN, serializeAttribution } from "../../src/lib/attribution";
 import { CAPTURE_LIMIT_PER_WINDOW } from "../../src/lib/attribution-limits";
-import { ATTRIBUTION_GATE_ENDPOINT, CONSENT_GRANTED, CONSENT_KEY } from "../../src/lib/consent";
+import { ATTRIBUTION_GATE_ENDPOINT, LEGACY_CONSENT_GRANTED, CONSENT_KEY } from "../../src/lib/consent";
 import { invitePlayStoreUrl } from "../../src/lib/referral";
 import { appCookieDomain, visitorHeaders } from "./visitor-headers";
 
@@ -388,13 +388,13 @@ test.describe("POST /api/attribution, the visit — #1370", () => {
     expect(await undetermined.json()).toMatchObject({ click_id: null, consent_required: true });
     expect(await rowsWrittenBy(request, userAgent)).toEqual([]);
 
-    // The banner names the partner attribution only, not the install origin:
-    // its yes does not open the visit.
+    // The single flag of before #1374 named the partner attribution, not the
+    // install origin: it does not open the visit (BR-USUARIO-033 item 8.d).
     for (const country of ["PT", ""]) {
       const consented = await postVisit(
         request,
         { user_agent: userAgent },
-        { country, cookie: `${CONSENT_KEY}=${CONSENT_GRANTED}` }
+        { country, cookie: `${CONSENT_KEY}=${LEGACY_CONSENT_GRANTED}` }
       );
       expect(consented.status(), country || "undetermined").toBe(200);
       expect(await consented.json()).toMatchObject({ click_id: null, consent_required: true });
@@ -414,7 +414,7 @@ test.describe("POST /api/attribution, the visit — #1370", () => {
     const res = await postVisit(
       request,
       { partner_id: partnerId, landing_page: "partner", utm_source: "instagram", utm_campaign: "bio" },
-      { country: "PT", cookie: `${CONSENT_KEY}=${CONSENT_GRANTED}` }
+      { country: "PT", cookie: `${CONSENT_KEY}=${LEGACY_CONSENT_GRANTED}` }
     );
     expect(res.status()).toBe(201);
     const row = await storedRow(request, (await res.json()).click_id);
@@ -642,12 +642,12 @@ test.describe("the page captures its visit — #1370", () => {
       page,
     }) => {
       if (consented) {
-        await page.context().addCookies([{ name: CONSENT_KEY, value: CONSENT_GRANTED, domain: appCookieDomain(), path: "/" }]);
+        await page.context().addCookies([{ name: CONSENT_KEY, value: LEGACY_CONSENT_GRANTED, domain: appCookieDomain(), path: "/" }]);
       }
       const { captures, complements } = await watch(page, "PT");
       const verdict = page.waitForResponse((res) => new URL(res.url()).pathname === ATTRIBUTION_GATE_ENDPOINT);
       await page.goto("/pt", { referer: "https://www.google.com/" });
-      expect(await (await verdict).json()).toEqual({ allowed: consented, originAllowed: false });
+      expect(await (await verdict).json()).toEqual({ allowed: consented, originAllowed: false, gated: true });
       await settle(page);
       expect(captures).toHaveLength(0);
       expect(complements).toHaveLength(0);
@@ -662,11 +662,11 @@ test.describe("the page captures its visit — #1370", () => {
   test("BR-USUARIO-033 item 5: in a gated territory with consent the invite page keeps its fixed label in every Play link, and its ct", async ({
     page,
   }) => {
-    await page.context().addCookies([{ name: CONSENT_KEY, value: CONSENT_GRANTED, domain: appCookieDomain(), path: "/" }]);
+    await page.context().addCookies([{ name: CONSENT_KEY, value: LEGACY_CONSENT_GRANTED, domain: appCookieDomain(), path: "/" }]);
     const { captures } = await watch(page, "PT");
     const verdict = page.waitForResponse((res) => new URL(res.url()).pathname === ATTRIBUTION_GATE_ENDPOINT);
     await page.goto(`/${AT}`, { referer: "https://www.google.com/" });
-    expect(await (await verdict).json()).toEqual({ allowed: true, originAllowed: false });
+    expect(await (await verdict).json()).toEqual({ allowed: true, originAllowed: false, gated: true });
     await settle(page);
     // The invite's own click, the one capture of the page: never a visit.
     expect(captures).toHaveLength(1);

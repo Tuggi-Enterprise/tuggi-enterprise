@@ -1,20 +1,16 @@
 "use client";
 
 import Script from "next/script";
-import { useEffect, useState } from "react";
-import { consentGranted, storedConsent } from "@/lib/consent";
+import { useAudienceConsent } from "@/lib/useAudienceConsent";
 
 export default function MicrosoftClarity({ id }: { id: string }) {
-  // Only load Clarity AFTER the user accepts cookies — same gate as GA/Apollo.
-  // Clarity sets third-party cookies (clarity.ms / bing.com); loading it before
-  // consent both fails Lighthouse Best Practices and is non-compliant (LGPD/GDPR).
-  const [hasConsent, setHasConsent] = useState(false);
-
-  useEffect(() => {
-    if (consentGranted(storedConsent())) {
-      setHasConsent(true);
-    }
-  }, []);
+  // Only load Clarity once the audience switch of the cookie notice is on,
+  // same as GA and Apollo, in every territory (BR-USUARIO-033, edge case of
+  // the three trackers). Clarity sets third-party cookies (clarity.ms /
+  // bing.com); loading it before consent both fails Lighthouse Best Practices
+  // and is non-compliant (LGPD/GDPR). The attribution and origin switches do
+  // not load it.
+  const hasConsent = useAudienceConsent();
 
   if (!hasConsent) return null;
 

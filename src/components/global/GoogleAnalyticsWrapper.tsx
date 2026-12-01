@@ -1,17 +1,15 @@
 "use client";
 
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { useState, useEffect } from "react";
-import { consentGranted, storedConsent } from "@/lib/consent";
+import { useAudienceConsent } from "@/lib/useAudienceConsent";
 
+/**
+ * gtag.js, only with the audience switch of the cookie notice on, in every
+ * territory (BR-USUARIO-033, edge case of the three trackers). The attribution
+ * and origin switches do not load it, and this switch opens nothing of theirs.
+ */
 export default function GoogleAnalyticsWrapper({ gaId }: { gaId: string }) {
-  const [hasConsent, setHasConsent] = useState(false);
-
-  useEffect(() => {
-    if (consentGranted(storedConsent())) {
-      setHasConsent(true);
-    }
-  }, []);
+  const hasConsent = useAudienceConsent();
 
   if (!hasConsent) return null;
 

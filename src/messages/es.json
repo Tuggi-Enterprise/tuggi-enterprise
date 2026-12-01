@@ -600,7 +600,6 @@
   },
   "CookieBanner": {
     "regionLabel": "Aviso de cookies",
-    "text": "Usamos cookies para medir el público del sitio y saber qué aliado lo llevó a la app.",
     "textGated": "Usamos cookies para medir el público, saber de dónde llegó y quién lo trajo.",
     "textUngated": "Si acepta, usamos cookies para medir el público del sitio.",
     "policyLink": "Política de Privacidad",

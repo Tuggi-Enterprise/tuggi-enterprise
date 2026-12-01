@@ -54,11 +54,18 @@ import { isDeclaredRobot } from "@/lib/public-page";
  * from (`origin_source`, `origin_medium`, `landing_page` and the raw UTM), for
  * the install origin the app records. Same gate, same budget, same `201 {
  * click_id }`, and it neither reads nor writes `tuggi_attr`. See
- * `captureVisit`. Every row, of any owner, carries the origin since then,
- * except in a gated territory: there the visit is refused and a consented
- * partner's row goes without the origin, whatever the visitor answered,
- * while the banner names only the partner attribution (BR-USUARIO-033 items
- * 5 and 8, `AttributionGate.originAllowed`).
+ * `captureVisit`. Every row, of any owner, carries the origin since then.
+ *
+ * IN A GATED TERRITORY, EACH SWITCH OF THE COOKIE NOTICE CUTS ITS OWN PART
+ * (BR-USUARIO-033 item 8.c, #1374), and this handler is where the four
+ * combinations are applied:
+ *   i.   neither: nothing at all (`refuseWithoutConsent`);
+ *   ii.  attribution only: the owned row without the three origin columns,
+ *        `tuggi_attr` as before; no visit row;
+ *   iii. origin only: the page of a partner, of a creator's route or of an
+ *        invite is written as a visit with no owner (`captureVisit`), with no
+ *        partner, no inviter, no `tuggi_attr` and no `click_id` in the answer;
+ *   iv.  both: as in Brazil.
  *
  * service_role, deliberately — not the publishable key `/api/leads` uses.
  *
@@ -139,10 +146,9 @@ function tooManyRequests(error: string, retryAfterSeconds: number): NextResponse
  * page has nothing to retry (a 4xx would earn a second attempt from
  * `postCapture`, which retries once on a non-OK status).
  *
- * The visit in a gated territory gets this same answer even with consent
- * (BR-USUARIO-033 item 8): the consent it needs, one that names the install
- * origin, is one the banner does not ask for yet, so `consent_required` is
- * still the truth.
+ * The visit in a gated territory gets this same answer when only the
+ * attribution switch is on (BR-USUARIO-033 item 8.c.ii): the switch it needs
+ * is the origin's, so `consent_required` is still the truth.
  *
  * Not even the rate-limit counter is written on a refusal: the visitor who is
  * not being captured also does not need a hashed record of their address, and
@@ -257,7 +263,7 @@ async function writeClick(owner: ClickOwner, data: Record<string, unknown>, desc
  * `tuggi_attr` is neither read nor written, and the answer carries no partner
  * and no account id (BR-B2B-037 item 6.c, BR-USUARIO-042).
  */
-async function captureInvite(data: Record<string, unknown>, address: string): Promise<NextResponse> {
+async function captureInvite(data: Record<string, unknown>, address: string, originAllowed: boolean): Promise<NextResponse> {
   const limit = await registerCaptureAttempt(address);
   if (!limit.allowed) return tooManyRequests("too_many_captures", limit.retryAfterSeconds);
 
@@ -275,7 +281,15 @@ async function captureInvite(data: Record<string, unknown>, address: string): Pr
     // @. Not the partner's rule: there a lost write is a lost commission and
     // has to surface. The code only: no address, no @, no account.
     try {
-      clickId = await writeClick({ inviter_profile_id: inviter }, data, originFieldsOf(INVITE_ORIGIN));
+      // The invite's fixed origin is an origin column like any other: without
+      // the origin switch, in a gated territory, the row goes without it
+      // (BR-USUARIO-033 item 8.c.ii). The fixed label of the Play link is a
+      // different thing and stays outside the gate (item 5).
+      clickId = await writeClick(
+        { inviter_profile_id: inviter },
+        data,
+        originAllowed ? originFieldsOf(INVITE_ORIGIN) : {}
+      );
     } catch (error: unknown) {
       const code = error && typeof error === "object" && "code" in error ? error.code : undefined;
       console.warn("[attribution] invite click not written", { code: typeof code === "string" ? code : "none" });
@@ -290,14 +304,24 @@ async function captureInvite(data: Record<string, unknown>, address: string): Pr
  * install came from when no partner and no invite brought it, matched by the
  * IPv4 the page completes afterwards (contract §4a).
  *
- * Reached only when the origin's own verdict allows it (`originAllowed`:
- * never in a gated territory, BR-USUARIO-033 items 5 and 8), and it spends
- * the same write budget before anything in the body is trusted. A declared robot is answered
- * without a row and without spending it: a crawler that runs the page's script
- * is not a visit anyone installs from. A body without a usable origin is a
- * 400: the row would say nothing.
+ * Reached only when the origin's own verdict allows it (`originAllowed`), and
+ * it spends the same write budget before anything in the body is trusted. A
+ * declared robot is answered without a row and without spending it: a crawler
+ * that runs the page's script is not a visit anyone installs from. A body
+ * without a usable origin is a 400: the row would say nothing.
  *
  * `tuggi_attr` is neither read nor written: a visit is nobody's first touch.
+ *
+ * THE OWNED PAGES COME HERE TOO, in a gated territory with only the origin
+ * switch on (BR-USUARIO-033 item 8.c.iii, #1374). A body naming a partner or
+ * an invite is then written as a visit with no owner: the origin, the UTM and
+ * the landing page the body carries (`partner` or `route`), or for an invite
+ * its fixed origin and no UTM (BR-MONETIZACAO-085 item 2.g.i). The partner id
+ * and the invite are ignored, never resolved, so no row is ever anybody's and
+ * no @ is ever suggested from it, even when the UTM names the partner. The id
+ * goes back as `visit_id` and `click_id` stays null: the page completes the
+ * row's IPv4 with it, and has no token to put in the Play link nor in the
+ * clipboard.
  */
 async function captureVisit(req: Request, data: Record<string, unknown>, address: string): Promise<NextResponse> {
   if (isDeclaredRobot(req.headers.get("user-agent"))) {
@@ -306,11 +330,15 @@ async function captureVisit(req: Request, data: Record<string, unknown>, address
   const limit = await registerCaptureAttempt(address);
   if (!limit.allowed) return tooManyRequests("too_many_captures", limit.retryAfterSeconds);
 
-  const origin = originColumnsOf(data);
+  const invite = data.invite !== undefined;
+  const owned = invite || data.partner_id !== undefined;
+  const origin = invite ? originColumnsOf(originFieldsOf(INVITE_ORIGIN)) : originColumnsOf(data);
   if (!origin) return NextResponse.json({ error: "Invalid origin" }, { status: 400 });
 
-  const clickId = await writeClick({}, data, { ...utmColumnsOf(data), ...origin });
-  return NextResponse.json({ click_id: clickId }, { status: 201 });
+  const clickId = await writeClick({}, data, invite ? origin : { ...utmColumnsOf(data), ...origin });
+  return owned
+    ? NextResponse.json({ click_id: null, visit_id: clickId }, { status: 201 })
+    : NextResponse.json({ click_id: clickId }, { status: 201 });
 }
 
 export async function POST(req: Request) {
@@ -331,7 +359,8 @@ export async function POST(req: Request) {
         { edgeProven }
       );
     }
-    if (!gate.allowed) return refuseWithoutConsent();
+    // Item 8.c.i: neither switch, nothing at all.
+    if (!gate.allowed && !gate.originAllowed) return refuseWithoutConsent();
 
     // THE ADDRESS IS STILL READ, AND IT NO LONGER REACHES THE ROW — 2026-09-03,
     // card #682. It is the key of the rate limiter, which is the only barrier
@@ -363,15 +392,20 @@ export async function POST(req: Request) {
         ? (parsed as Record<string, unknown>)
         : {};
 
+    // Item 8.c.iii: only the origin switch. Whatever the page, at most a visit
+    // with no owner, decided before the cookie is read: the read of
+    // `tuggi_attr` is the attribution's, and it is off.
+    if (!gate.allowed) return await captureVisit(req, data, address);
+
     // An invite page's click (#1365): its own branch, before the cookie is
     // read, because the invite never touches `tuggi_attr` (BR-B2B-037 item 6.c).
-    if (data.invite !== undefined) return await captureInvite(data, address);
+    if (data.invite !== undefined) return await captureInvite(data, address, gate.originAllowed);
 
     // A visit (#1370): no owner named at all. Its own branch, before the
-    // cookie is read, for the same reason as the invite. In a gated territory
-    // it is refused even with consent, with the same typed 200 as a refusal
-    // without it (BR-USUARIO-033 items 5 and 8): the page has nothing to
-    // retry, and nothing is counted nor written.
+    // cookie is read, for the same reason as the invite. With only the
+    // attribution switch on it is refused with the same typed 200 as a
+    // refusal without any (BR-USUARIO-033 item 8.c.ii): the page has nothing
+    // to retry, and nothing is counted nor written.
     if (data.partner_id === undefined) {
       return gate.originAllowed ? await captureVisit(req, data, address) : refuseWithoutConsent();
     }
@@ -425,10 +459,9 @@ export async function POST(req: Request) {
     }
 
     // The origin of the partner's row is the page's, when it is usable; a
-    // malformed one is dropped, never the click. In a gated territory it is
-    // dropped too: the consent there names the partner attribution, not the
-    // install origin (BR-USUARIO-033 item 8), and the row stays what it was
-    // before #1370, partner and campaign.
+    // malformed one is dropped, never the click. Without the origin switch,
+    // in a gated territory, it is dropped too (BR-USUARIO-033 item 8.c.ii),
+    // and the row stays what it was before #1370, partner and campaign.
     const origin = gate.originAllowed ? originColumnsOf(data) : null;
     const clickId = await writeClick({ partner_id: partnerId }, data, {
       ...utmColumnsOf(data),

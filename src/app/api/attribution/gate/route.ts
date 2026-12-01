@@ -19,12 +19,18 @@
  * the very same `attributionGateOf` the capture asks. There is no second source of
  * truth about territory anywhere on this site — `src/lib/territory.ts` is it.
  *
- * WHAT IT DOES NOT ANSWER, ON PURPOSE. Not the country, not the consent flag,
- * not why. Two verdicts, each decided here, so the client has nothing to
- * recombine into a decision of its own — a gate decided on the client is a
+ * WHAT IT DOES NOT ANSWER, ON PURPOSE. Not the country and not the stored
+ * answer. Two verdicts, each decided here, so the client has nothing to
+ * recombine into a decision of its own: a gate decided on the client is a
  * gate the client edits. `allowed` is the partner's capture and the read of
- * its first touch; `originAllowed` is the visit row and the origin pairs of
+ * its first touch; `originAllowed` is the visit row and the origin label of
  * the Play link (BR-USUARIO-033 items 5 and 8, `AttributionGate`).
+ *
+ * AND ONE FACT THAT DECIDES NOTHING: `gated`, whether this territory asks
+ * before capturing. Only the cookie notice reads it, to pick which switches it
+ * shows (item 8.e, spec of #1374 §6). Editing it on the client changes what
+ * the notice shows and nothing the capture does, which the server decides
+ * again on every request.
  */
 import { NextResponse } from "next/server";
 import { attributionGateOf } from "@/lib/consent";
@@ -58,7 +64,7 @@ export function GET(req: Request): Response {
   }
 
   return NextResponse.json(
-    { allowed: gate.allowed, originAllowed: gate.originAllowed },
+    { allowed: gate.allowed, originAllowed: gate.originAllowed, gated: gate.gated },
     // Every page of this site is CDN-cached; this answer is the one thing on
     // it that is per-visitor, and a cached verdict would hand one tourist's
     // permission to the next one behind the same PoP.

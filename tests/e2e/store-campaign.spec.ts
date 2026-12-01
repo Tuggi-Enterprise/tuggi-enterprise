@@ -9,7 +9,7 @@ import {
 } from "../../src/lib/app-meta";
 import { sendStoreClick, storeClickParams, visitUtmOf } from "../../src/lib/store-click";
 import type { ArrivalOrigin } from "../../src/lib/arrival-origin";
-import { ATTRIBUTION_GATE_ENDPOINT, CONSENT_GRANTED, CONSENT_KEY } from "../../src/lib/consent";
+import { ATTRIBUTION_GATE_ENDPOINT, LEGACY_CONSENT_GRANTED, CONSENT_KEY } from "../../src/lib/consent";
 import { appCookieDomain, visitorHeaders } from "./visitor-headers";
 
 /**
@@ -188,7 +188,7 @@ test.describe("/d/ in the browser", () => {
     }) => {
       await page.setExtraHTTPHeaders(visitorHeaders({ country }));
       if (consented) {
-        await page.context().addCookies([{ name: CONSENT_KEY, value: CONSENT_GRANTED, domain: appCookieDomain(), path: "/" }]);
+        await page.context().addCookies([{ name: CONSENT_KEY, value: LEGACY_CONSENT_GRANTED, domain: appCookieDomain(), path: "/" }]);
       }
       const verdict = page.waitForResponse((res) => new URL(res.url()).pathname === ATTRIBUTION_GATE_ENDPOINT);
       await page.goto("/d/e2e-com-logo?lang=en&utm_source=instagram&utm_medium=social&utm_campaign=Bio");

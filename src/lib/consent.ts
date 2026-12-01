@@ -1,87 +1,198 @@
 /**
- * The visitor's consent flag, and the gate the attribution capture owes to it.
+ * The visitor's answer to the cookie notice, by purpose and with a version,
+ * and the gate the attribution capture owes to it — BR-USUARIO-033 items 8
+ * and 9 (#1374).
  *
- * ONE FLAG, NOT A SECOND ONE. The site already had a consent mechanism —
- * `CookieBanner` writes it, `MicrosoftClarity`, `GoogleAnalyticsWrapper` and
- * `ApolloTracker` read it — and each of those four spelled the key as a string
- * literal of its own. The attribution gate is the fifth reader and the first
- * one on the server, so the name became a constant here instead of a fifth
- * copy: a second flag would mean a visitor who declined once being tracked by
- * whichever surface asked the other question.
+ * ONE ANSWER, ONE PARSER. `CookieBanner` writes it; the three trackers, the
+ * partner page events, the banner itself and the attribution gate on the
+ * server read it. Every reader goes through `parseConsent`, so the browser and
+ * the server can never disagree about what a stored value means: a second
+ * reading would be a visitor who declined once being tracked by whichever
+ * surface asked the other question.
  *
- * WHAT THIS FLAG STILL HAS TO SAY, AND WHO SAYS IT. BR-USUARIO-033, item 8:
- * consent is specific, so a banner that only covers audience measurement is
- * not a basis for the attribution capture. While the banner names only the
- * three trackers above, this gate is honest about the mechanism and dishonest
- * about the scope, and the release is not complete until the banner copy names
- * the attribution purpose in the four locales. THE COPY IS `design`'s — the
- * fact is here, and the rule is the one to cite.
+ * THREE PURPOSES, EACH WITH ITS OWN SWITCH (item 8.a and the edge case of the
+ * three trackers). `attribution` is the partner's, the route author's and the
+ * inviter's capture; `origin` is the visit row, the three origin columns and
+ * the origin label of the Play link; `audience` is Clarity, GA and Apollo.
+ * None of them opens another. Outside a gated territory only `audience` is
+ * shown, because there the capture does not depend on the answer (item 8.e).
  */
 
-import { readCookie } from "@/lib/attribution";
+import { ATTRIBUTION_COOKIE, readCookie } from "@/lib/attribution";
 import { countryOf, requiresPriorConsent } from "@/lib/territory";
 
 /**
- * The one name of the consent flag. It is BOTH a `localStorage` key (read by
- * the three tracker components, which run only in the browser) and a cookie
- * (which is how the server can see it at all) — `CookieBanner` writes the two
- * together, and neither is authoritative over the other.
+ * The one name of the answer. It is BOTH a `localStorage` key (what the
+ * browser reads) and a cookie (the only way the server sees it at all), and
+ * `writeConsent` writes the two together.
  */
 export const CONSENT_KEY = "tuggi_cookie_consent";
 
-/** The only stored value that means yes. Anything else — including a missing
- *  flag and the literal `"false"` — is "not yet", which is not consent. */
-export const CONSENT_GRANTED = "true";
-
 /**
- * The one door where a browser asks whether it may READ its own first touch —
- * `src/app/api/attribution/gate/route.ts`, and BR-USUARIO-033 items 1, 2 and 5.
- *
- * Named here rather than typed at each end because the two ends are a route
- * handler and a React provider that never meet, and a path that drifts fails
- * as a 404 — which the provider treats as "not allowed", so the drift would
- * cost every partner every commission and nothing would go red.
+ * The version of the notice this code asks, BR-USUARIO-033 item 8.d. It moves
+ * when the notice adds a purpose or changes what a switch covers; never for a
+ * rewrite of the text, and never when a purpose leaves. Version 1 is the
+ * single flag of before 2026-12-01 (`"true"` / `"false"`), which has no
+ * number of its own in the stored value.
  */
-export const ATTRIBUTION_GATE_ENDPOINT = "/api/attribution/gate";
+export const CONSENT_VERSION = 2;
 
-/** A year, the lifetime `CookieBanner` gives the answer in both stores. */
+/** The yes of the single flag, version 1. Read, never written any more. */
+export const LEGACY_CONSENT_GRANTED = "true";
+/** The no of the single flag, version 1. Read, never written any more. */
+export const LEGACY_CONSENT_DECLINED = "false";
+
+/** A year, the lifetime of an answer in both stores (item 8.d: until it expires). */
 export const CONSENT_MAX_AGE_SECONDS = 31536000;
 
 /**
- * The way back, BR-USUARIO-028 item 1 and card #818: forget the answer in BOTH
- * stores, so the banner asks again and the trackers stop loading until a new
- * yes. Clearing only `localStorage` would leave the cookie saying "true" to the
- * attribution gate on the server — a revocation the browser shows and the
- * server ignores.
- *
- * The cookie is cleared with the same attributes `CookieBanner` writes it with
- * — `path=/` and NO `domain`, i.e. a host-only cookie — because a cookie is only
- * overwritten by one that matches its name, path and domain.
+ * The one door where a browser asks the gate's verdict —
+ * `src/app/api/attribution/gate/route.ts`. Named here rather than typed at
+ * each end because the two ends never meet, and a path that drifts fails as a
+ * 404, which the provider treats as "not allowed": every partner would lose
+ * every commission and nothing would go red.
  */
-export function forgetConsent(): void {
-  localStorage.removeItem(CONSENT_KEY);
-  document.cookie = `${CONSENT_KEY}=; path=/; max-age=0; samesite=lax`;
+export const ATTRIBUTION_GATE_ENDPOINT = "/api/attribution/gate";
+
+/** In the order the notice shows them (spec of #1374, §2). */
+export const CONSENT_PURPOSES = ["attribution", "origin", "audience"] as const;
+export type ConsentPurpose = (typeof CONSENT_PURPOSES)[number];
+
+export type PurposeAnswer = "granted" | "denied" | "unanswered";
+
+export interface StoredConsent {
+  /** The version of the notice that was answered. */
+  version: number;
+  answers: Record<ConsentPurpose, PurposeAnswer>;
 }
 
-/** Whether a raw stored value (cookie or `localStorage`) is a yes. */
-export function consentGranted(raw: string | null | undefined): boolean {
-  return raw === CONSENT_GRANTED;
+/**
+ * The switches the notice shows in this territory, item 8.e. An undetermined
+ * territory is gated for the notice too (item 2), so the caller passes `true`
+ * when it does not know.
+ */
+export function purposesShown(gated: boolean): readonly ConsentPurpose[] {
+  return gated ? CONSENT_PURPOSES : ["audience"];
 }
 
-/** Whether this browser has already answered, either way. Drives the banner. */
-export function consentAnswered(raw: string | null | undefined): boolean {
-  return raw !== null && raw !== undefined;
+/**
+ * THE STORED FORMAT, version 2: `2.<a><o><m>.<answered at, unix seconds>`,
+ * one character per purpose in `CONSENT_PURPOSES` order: `1` granted, `0`
+ * denied, `-` unanswered. Dots and digits only, so the value is a valid
+ * cookie octet string with no quoting (RFC 6265 §4.1.1). The time is there so
+ * the `localStorage` copy expires with the cookie: `localStorage` has no
+ * expiry of its own, and an answer that never expires is a refusal that never
+ * gets asked again and a yes nobody renewed.
+ */
+const CURRENT_FORMAT = /^(\d{1,3})\.([01-]{3})\.(\d{1,12})$/;
+const ANSWER_OF: Record<string, PurposeAnswer> = { "1": "granted", "0": "denied", "-": "unanswered" };
+const CHAR_OF: Record<PurposeAnswer, string> = { granted: "1", denied: "0", unanswered: "-" };
+
+/**
+ * What a stored value means, or null when it means nothing: absent, unknown,
+ * expired, or a version this code does not know. Null is "not answered",
+ * which is not consent (item 8.b: not answering is not consenting).
+ *
+ * The single flag of version 1, item 8.d: `"true"` named the partner
+ * attribution and the audience measurement, so it still counts for those two
+ * and the install origin is unanswered; `"false"` is a refusal of all three.
+ */
+export function parseConsent(raw: string | null | undefined, nowMs: number = Date.now()): StoredConsent | null {
+  if (raw === LEGACY_CONSENT_GRANTED) {
+    return { version: 1, answers: { attribution: "granted", origin: "unanswered", audience: "granted" } };
+  }
+  if (raw === LEGACY_CONSENT_DECLINED) {
+    return { version: 1, answers: { attribution: "denied", origin: "denied", audience: "denied" } };
+  }
+  const match = raw ? CURRENT_FORMAT.exec(raw) : null;
+  if (!match || Number(match[1]) !== CONSENT_VERSION) return null;
+  const answeredAtMs = Number(match[3]) * 1000;
+  if (nowMs - answeredAtMs > CONSENT_MAX_AGE_SECONDS * 1000) return null;
+  const [a, o, m] = match[2];
+  return { version: CONSENT_VERSION, answers: { attribution: ANSWER_OF[a], origin: ANSWER_OF[o], audience: ANSWER_OF[m] } };
 }
 
-/** The answer this browser is carrying, read where the components read it. */
-export function storedConsent(): string | null {
+/** The stored value of an answer, stamped with the time it was given. */
+export function serializeConsent(consent: StoredConsent, nowMs: number = Date.now()): string {
+  const answers = CONSENT_PURPOSES.map((purpose) => CHAR_OF[consent.answers[purpose]]).join("");
+  return `${CONSENT_VERSION}.${answers}.${Math.floor(nowMs / 1000)}`;
+}
+
+/** Whether this purpose has a yes. Unanswered, denied and no answer at all are all no. */
+export function isGranted(consent: StoredConsent | null, purpose: ConsentPurpose): boolean {
+  return consent?.answers[purpose] === "granted";
+}
+
+/**
+ * Whether the notice has to ask, here and now — item 8.d and the edge case of
+ * an answer given outside the gate.
+ *
+ *  - No answer: ask.
+ *  - An answer to an older notice asks once more, because the new purpose is
+ *    unanswered, EXCEPT an old refusal: insisting with someone who refused is
+ *    what the refusal exists to prevent, so it waits for the answer to expire.
+ *  - An answer to this notice asks again only for a switch that was never
+ *    answered and is shown here: a visitor who answered in Brazil saw only the
+ *    audience switch, so in a gated territory the other two are unanswered and
+ *    the notice comes back with the three.
+ */
+export function consentPromptNeeded(consent: StoredConsent | null, gated: boolean): boolean {
+  if (!consent) return true;
+  if (consent.version < CONSENT_VERSION) return CONSENT_PURPOSES.some((purpose) => isGranted(consent, purpose));
+  return purposesShown(gated).some((purpose) => consent.answers[purpose] === "unanswered");
+}
+
+/**
+ * The answer after the visitor chose on the switches shown in this territory.
+ * A switch that was not shown keeps what it had: an answer given in Brazil
+ * does not answer for the attribution and the origin, which did not appear,
+ * and an older yes keeps counting for what it named (item 8.d).
+ */
+export function answerConsent(
+  previous: StoredConsent | null,
+  gated: boolean,
+  choice: Partial<Record<ConsentPurpose, boolean>>
+): StoredConsent {
+  const answers = { ...(previous?.answers ?? { attribution: "unanswered", origin: "unanswered", audience: "unanswered" }) };
+  for (const purpose of purposesShown(gated)) answers[purpose] = choice[purpose] ? "granted" : "denied";
+  return { version: CONSENT_VERSION, answers };
+}
+
+/** The answer this browser carries, from `localStorage`. Null on the server. */
+export function storedConsent(): StoredConsent | null {
   if (typeof localStorage === "undefined") return null;
-  return localStorage.getItem(CONSENT_KEY);
+  return parseConsent(localStorage.getItem(CONSENT_KEY));
 }
 
 /** The answer as the SERVER sees it, from the request's cookie jar. */
-export function consentFromHeaders(headers: Headers): boolean {
-  return consentGranted(readCookie(headers.get("cookie"), CONSENT_KEY));
+export function consentFromHeaders(headers: Pick<Headers, "get">): StoredConsent | null {
+  return parseConsent(readCookie(headers.get("cookie"), CONSENT_KEY));
+}
+
+/**
+ * Both stores, always together. The browser reads `localStorage`; the gate of
+ * BR-USUARIO-033 is decided on the server, which only sees the cookie. Writing
+ * one without the other makes half the site believe something else.
+ *
+ * Host-only (`path=/`, no `domain`), which is also what the single flag was:
+ * a cookie is only overwritten by one with the same name, path and domain, so
+ * this replaces the old value instead of sitting next to it.
+ */
+export function writeConsent(consent: StoredConsent): void {
+  const value = serializeConsent(consent);
+  localStorage.setItem(CONSENT_KEY, value);
+  document.cookie = `${CONSENT_KEY}=${value}; path=/; max-age=${CONSENT_MAX_AGE_SECONDS}; samesite=lax`;
+}
+
+/**
+ * The partner attribution was withdrawn, item 9: `tuggi_attr` goes. The route
+ * plants it host-only on `path=/` (`src/app/api/attribution/route.ts`) and not
+ * HttpOnly, so this expires the very same cookie. Nothing else is erased: the
+ * row already written lives out its clocks (BR-USUARIO-032 item 3), and the
+ * origin has nothing in the browser to erase.
+ */
+export function forgetAttribution(): void {
+  document.cookie = `${ATTRIBUTION_COOKIE}=; path=/; max-age=0; samesite=lax`;
 }
 
 /** Everything the capture route has to know before it writes anything. */
@@ -90,38 +201,41 @@ export interface AttributionGate {
   country: string | null;
   /** Whether BR-USUARIO-033 requires consent before capturing here. */
   gated: boolean;
-  /** Whether this browser has granted it. */
-  consented: boolean;
-  /** May the partner's and the invite's capture happen at all? */
+  /**
+   * May the partner's, the route author's and the invite's capture happen,
+   * and the first touch in `tuggi_attr` be read? The `attribution` switch,
+   * item 8.a.
+   */
   allowed: boolean;
   /**
-   * May the visit row and the origin pairs of the Play link happen? —
-   * BR-USUARIO-033 items 5 and 8 (#1368). The install origin has a purpose of
-   * its own (BR-USUARIO-032 item 2.f), and in a gated territory only an
-   * acceptance that names it opens it. `CookieBanner` names the partner
-   * attribution only, so there it stays shut whatever the visitor answered:
-   * the day the banner names the origin, this becomes `!gated || consented`.
+   * May the visit row, the three origin columns and the origin label of the
+   * Play link happen? The `origin` switch, item 8.a. Only an answer to the
+   * notice of version 2 can grant it: the single flag never named it.
    */
   originAllowed: boolean;
 }
 
 /**
- * May this request be captured? — BR-USUARIO-033, items 1, 2 and 5.
+ * May this request be captured, and how? — BR-USUARIO-033 items 1, 2, 5 and 8.
  *
- * Refused means refused everywhere: no row in `drive.click_fingerprints`, no
- * `tuggi_attr` cookie, no `click_id` in the Play link and nothing in the
- * clipboard. The last two follow from the first without a second decision —
- * the site has no click id to put anywhere — which is deliberate: item 6 says
- * a refusal is not to be rebuilt through another door, and the cheapest way to
- * honour that is for there to BE no other door.
+ * Each purpose cuts only what is its own (item 5): without `allowed` there is
+ * no owned row, no `tuggi_attr`, no token in the Play link and nothing in the
+ * clipboard; without `originAllowed` there is no visit row, no origin column
+ * in any row and no origin label in the Play link. The four combinations are
+ * item 8.c, and the capture route applies them.
  *
- * The install that comes out of a refusal is organic for every purpose and the
- * partner earns nothing from it. That price was decided by the operator on
- * 2026-08-18, knowing what it is (item 5).
+ * The audience switch is not read here: it opens nothing of this rule, and
+ * this rule's switches open nothing of the trackers (edge case of the three
+ * trackers).
  */
-export function attributionGateOf(headers: Headers, edgeProven: boolean): AttributionGate {
+export function attributionGateOf(headers: Pick<Headers, "get">, edgeProven: boolean): AttributionGate {
   const country = countryOf(headers, edgeProven);
   const gated = requiresPriorConsent(country);
-  const consented = consentFromHeaders(headers);
-  return { country, gated, consented, allowed: !gated || consented, originAllowed: !gated };
+  const consent = consentFromHeaders(headers);
+  return {
+    country,
+    gated,
+    allowed: !gated || isGranted(consent, "attribution"),
+    originAllowed: !gated || isGranted(consent, "origin"),
+  };
 }
