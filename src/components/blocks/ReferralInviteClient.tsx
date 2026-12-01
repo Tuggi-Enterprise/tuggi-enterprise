@@ -5,17 +5,20 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { sendGAEvent } from "@next/third-parties/google";
 import { Check, Copy } from "lucide-react";
-import { useStoreCampaign } from "@/lib/conversionHooks";
+import { useInviteClick, useStoreCampaign } from "@/lib/conversionHooks";
 
 /**
- * The two interactive pieces of the invite page (`/c/<code>` and `/c/@nome`,
- * cards #840 and #1135).
+ * The two interactive pieces of the invite page (`/@nome` without a page,
+ * `/c/<code>`; cards #840, #1135, #1333 and #1365).
  *
- * NEITHER TOUCHES THE PARTNER ATTRIBUTION PIPELINE. No `/api/attribution`, no
- * `useAttributionClipboardWrite`, no `buildPlayStoreUrl(clickId)`: the App
- * Store leg of that pipeline writes `tuggi_click_<uuid>` to the pasteboard,
- * and on this page the pasteboard holds the invite (#840 item 5). The two
- * programmes are independent (#836 item 11).
+ * THE PAGE RECORDS ITS CLICK, AND IT IS THE INVITE'S, NEVER A PARTNER'S
+ * (#1365, BR-B2B-037 items 6.b and 6.c). `useInviteClick` posts the invite as
+ * the page shows it to `/api/attribution`, which resolves the account on the
+ * server and writes a row the app uses to suggest the @ (epic #1362). It does
+ * not read or write `tuggi_attr`, and nothing here uses
+ * `useAttributionClipboardWrite` or `buildPlayStoreUrl(clickId)`: the App
+ * Store leg of the partner pipeline writes `tuggi_click_<uuid>` to the
+ * pasteboard, and on this page the pasteboard holds the invite (#840 item 5).
  *
  * What reaches the pasteboard is the invite as the page shows it, the code or
  * the @, and only inside a tap: Copy, or the App Store badge
@@ -109,7 +112,9 @@ const BADGE_LINK =
  * Store badges of the invite page, tagged `stamps` for measurement (#840).
  *
  * Play: the link is built on the server (`invitePlayStoreUrl`) and carries the
- * invite in `referrer` (BR-MONETIZACAO-085 item 2.e.i). App Store: the tap
+ * invite in `referrer` (BR-MONETIZACAO-085 item 2.e.i), without the click:
+ * the app in the field reads a `tuggi_click_` in the referrer before
+ * `tuggi_invite` and would lose the @ (#1365). App Store: the tap
  * copies the invite, inside the gesture (item 2.e.ii); it follows the
  * destination of the badge, never the user agent. The App Store link carries
  * the visit's own campaign, when it has one (`useStoreCampaign`), and the tap
@@ -117,6 +122,10 @@ const BADGE_LINK =
  *
  * `compact` is the desktop layout, where the QR is the main way to the phone
  * and the badges are the secondary one (DS-COMPONENTE-117).
+ *
+ * It also mounts the page's click (`useInviteClick`), once, when there is an
+ * invite: the badges render once per page, and the inactive page has nothing
+ * to record.
  */
 export function ReferralStoreBadges({
   shared,
@@ -129,6 +138,7 @@ export function ReferralStoreBadges({
 }) {
   const t = useTranslations("Home.Hero");
   const { appStoreUrl, trackStoreClick } = useStoreCampaign();
+  useInviteClick(shared);
   const track = (store: "app_store" | "play_store") =>
     trackStoreClick(store, "referral_invite", { campaign: "stamps" });
   const badgeClass = compact ? "h-9 w-auto" : "h-11 w-auto";

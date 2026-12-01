@@ -14,6 +14,7 @@ import {
 import { clientAddressOf, requestCameThroughOurEdge } from "@/lib/rate-limit";
 import { registerCaptureAttempt, registerEchoAttempt } from "@/lib/attribution-limits";
 import { attributionGateOf } from "@/lib/consent";
+import { inviterOfInvite } from "@/lib/referral";
 import { queryUtmOf, VISIT_UTM_KEYS } from "@/lib/store-click";
 
 /**
@@ -33,6 +34,15 @@ import { queryUtmOf, VISIT_UTM_KEYS } from "@/lib/store-click";
  *      partner's UUID (contract §1);
  *   4. keeps that first touch in a cookie and NEVER overwrites it, which is
  *      what makes the rule first touch instead of last touch (contract §9).
+ *
+ * THE SAME DOOR TAKES THE CLICK OF AN INVITE PAGE (#1365, epic #1362), and it
+ * does a different, smaller thing: a body with `invite` (the @ or the code as
+ * the page shows it) writes a row whose owner is the account that invited
+ * (`inviter_profile_id`, `partner_id` null), resolved here and never taken from
+ * the body. It passes the same consent gate and spends the same write budget,
+ * and it neither reads nor writes `tuggi_attr`: an opening does one thing
+ * (BR-B2B-037 item 6.c), so the invite never echoes nor plants a partner's
+ * first touch. See `captureInvite`.
  *
  * service_role, deliberately — not the publishable key `/api/leads` uses.
  *
@@ -88,7 +98,7 @@ function isHttps(req: Request): boolean {
 }
 
 /**
- * The refusal of a caller over its budget, in the shape `captureFirstTouch`
+ * The refusal of a caller over its budget, in the shape `postCapture`
  * already understands: a 429 is never retried by it, which is exactly what a
  * limit is for. The `error` names WHICH budget ran out — the two are counted
  * apart, so an answer that could not say which one would make the log unable to
@@ -108,7 +118,7 @@ function tooManyRequests(error: string, retryAfterSeconds: number): NextResponse
  * the caller to put in the Play referrer or in the clipboard. The answer is a
  * typed 200 and not an error, because refusing is the correct outcome and the
  * page has nothing to retry (a 4xx would earn a second attempt from
- * `captureFirstTouch`, which retries once on a non-OK status).
+ * `postCapture`, which retries once on a non-OK status).
  *
  * Not even the rate-limit counter is written on a refusal: the visitor who is
  * not being captured also does not need a hashed record of their address, and
@@ -119,6 +129,94 @@ function refuseWithoutConsent(): NextResponse {
     { click_id: null, partner_id: null, first_touch: false, consent_required: true },
     { status: 200 }
   );
+}
+
+/** Who a click row belongs to: a partner, or the account behind an invite. Never both (CHECK `click_fingerprints_one_owner_ck`). */
+type ClickOwner = { partner_id: string } | { inviter_profile_id: string };
+
+/**
+ * Writes one row in `drive.click_fingerprints` and answers its id, the
+ * `click_id` (contract §1). Throws when no id came back: the caller answers
+ * 500 and the page retries once.
+ */
+async function writeClick(owner: ClickOwner, data: Record<string, unknown>): Promise<string> {
+  const row = {
+    ...owner,
+    // NO ADDRESS COLUMN AT ALL — see the reading in POST. `ip_address` was
+    // written here until 2026-09-03 and is left untouched from now on;
+    // it stays in the database only until the Edge Function has moved
+    // onto `ip_address_v4`, and it is `data`'s to drop after that.
+    user_agent: readText(data.user_agent, "Unknown"),
+    // Normalised on the way in, both fields, because the match compares
+    // stored values: `pt-BR` here against `pt` from the app never fired,
+    // and a literal "Unknown" timezone matched every other unknown.
+    language: normalizeLanguage(data.language),
+    timezone: normalizeTimezone(data.timezone),
+  };
+  // The id IS the deliverable: without it the site has nothing to put in
+  // the store link, and the download goes out unattributed.
+  const insertClick = (values: typeof row | (typeof row & ClickUtm)) =>
+    supabase.schema("drive").from("click_fingerprints").insert([values]).select("id").single();
+
+  let { data: inserted, error } = await insertClick({ ...row, ...utmColumnsOf(data) });
+
+  // THE CAMPAIGN NEVER COSTS THE CLICK. The click is the commission
+  // (BR-B2B-002); the campaign only describes it (BR-USUARIO-032 item 2).
+  // A statement the database refused carries a code and wrote nothing, so
+  // writing it again without the three columns is safe, and it is what keeps
+  // a rollback of `20261125160000` (PGRST204, an unknown column) or a value
+  // the column cannot take from silently ending every partner's attribution
+  // (contract `metricas-do-parceiro.md` §8). A failure without a code may
+  // have reached the database, and it is not repeated: that would be a
+  // second row for one visit.
+  if (error?.code) {
+    console.warn("[attribution] click refused with its campaign, written without it", {
+      code: error.code,
+    });
+    ({ data: inserted, error } = await insertClick(row));
+  }
+
+  if (error || !inserted?.id || !UUID_PATTERN.test(inserted.id)) {
+    // No IP, no user agent: this log is read on an ordinary support
+    // question, and the row it describes is personal data.
+    console.error("Attribution Database Error:", error?.message ?? "insert returned no id");
+    throw error ?? new Error("insert returned no id");
+  }
+  return inserted.id as string;
+}
+
+/**
+ * The click of an invite page, BR-B2B-037 item 6.b and BR-MONETIZACAO-085
+ * item 2 (#1365). The row is what lets the app suggest the @ to a friend who
+ * installed without pasting it (epic #1362): the person confirms, the row only
+ * suggests.
+ *
+ * Reached only after the consent gate, like the partner capture, and it counts
+ * against the same write budget before anything in the body is trusted.
+ *
+ * THE OWNER IS RESOLVED HERE, from the text the page showed, never from an id
+ * in the body: `inviterOfInvite` asks the same resolver the page asked, and an
+ * invite whose name has a partner page, that points to nobody, or whose owner
+ * left the programme answers null. Null writes nothing and answers 200 with no
+ * click: the page has nothing to retry, and the answer does not say why.
+ *
+ * `tuggi_attr` is neither read nor written, and the answer carries no partner
+ * and no account id (BR-B2B-037 item 6.c, BR-USUARIO-042).
+ */
+async function captureInvite(data: Record<string, unknown>, address: string): Promise<NextResponse> {
+  const limit = await registerCaptureAttempt(address);
+  if (!limit.allowed) return tooManyRequests("too_many_captures", limit.retryAfterSeconds);
+
+  // One opening, one thing (BR-B2B-037 item 6.c): a body naming both owners is malformed.
+  if (data.partner_id !== undefined) {
+    return NextResponse.json({ error: "invite and partner_id together" }, { status: 400 });
+  }
+
+  const inviter = typeof data.invite === "string" ? await inviterOfInvite(data.invite) : null;
+  if (!inviter) return NextResponse.json({ click_id: null }, { status: 200 });
+
+  const clickId = await writeClick({ inviter_profile_id: inviter }, data);
+  return NextResponse.json({ click_id: clickId }, { status: 201 });
 }
 
 export async function POST(req: Request) {
@@ -160,6 +258,21 @@ export async function POST(req: Request) {
     // NULL, and there is no column.
     const address = clientAddressOf(req.headers);
 
+    // THE BODY DECIDES WHICH OF THE TWO CAPTURES THIS IS, so it is read before
+    // the cookie, and nothing in it is trusted yet: each branch counts the
+    // attempt against its budget before it validates a field, so a flood of
+    // junk is still counted like any other attempt. A body that is not JSON is
+    // an empty one, and fails the partner check below as a 400.
+    const parsed: unknown = await req.json().catch(() => null);
+    const data: Record<string, unknown> =
+      typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)
+        ? (parsed as Record<string, unknown>)
+        : {};
+
+    // An invite page's click (#1365): its own branch, before the cookie is
+    // read, because the invite never touches `tuggi_attr` (BR-B2B-037 item 6.c).
+    if (data.invite !== undefined) return await captureInvite(data, address);
+
     // FIRST TOUCH, ENFORCED ON THE SERVER (BR-B2B-002). The browser also skips
     // the call when it already holds a cookie, but that check is a page away
     // from the write and this one is not: a visitor who scanned a second QR
@@ -197,10 +310,7 @@ export async function POST(req: Request) {
     const limit = await registerCaptureAttempt(address);
     if (!limit.allowed) return tooManyRequests("too_many_captures", limit.retryAfterSeconds);
 
-    // The body is read AFTER the write is counted, so a flood of malformed
-    // bodies is counted like any other attempt.
-    const data = await req.json();
-    const partnerId = typeof data?.partner_id === "string" ? data.partner_id.trim() : "";
+    const partnerId = typeof data.partner_id === "string" ? data.partner_id.trim() : "";
 
     // Rejected before the write, not after: a malformed id can never match an
     // install, so the row would only ever be noise in the match window. The
@@ -211,50 +321,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid partner_id" }, { status: 400 });
     }
 
-    const row = {
-      partner_id: partnerId,
-      // NO ADDRESS COLUMN AT ALL — see the reading above. `ip_address` was
-      // written here until 2026-09-03 and is left untouched from now on;
-      // it stays in the database only until the Edge Function has moved
-      // onto `ip_address_v4`, and it is `data`'s to drop after that.
-      user_agent: readText(data?.user_agent, "Unknown"),
-      // Normalised on the way in, both fields, because the match compares
-      // stored values: `pt-BR` here against `pt` from the app never fired,
-      // and a literal "Unknown" timezone matched every other unknown.
-      language: normalizeLanguage(data?.language),
-      timezone: normalizeTimezone(data?.timezone),
-    };
-    // The id IS the deliverable: without it the site has nothing to put in
-    // the store link, and the download goes out unattributed.
-    const insertClick = (values: typeof row | (typeof row & ClickUtm)) =>
-      supabase.schema("drive").from("click_fingerprints").insert([values]).select("id").single();
-
-    let { data: inserted, error } = await insertClick({ ...row, ...utmColumnsOf(data) });
-
-    // THE CAMPAIGN NEVER COSTS THE CLICK. The click is the commission
-    // (BR-B2B-002); the campaign only describes it (BR-USUARIO-032 item 2).
-    // A statement the database refused carries a code and wrote nothing, so
-    // writing it again without the three columns is safe, and it is what keeps
-    // a rollback of `20261125160000` (PGRST204, an unknown column) or a value
-    // the column cannot take from silently ending every partner's attribution
-    // (contract `metricas-do-parceiro.md` §8). A failure without a code may
-    // have reached the database, and it is not repeated: that would be a
-    // second row for one visit.
-    if (error?.code) {
-      console.warn("[attribution] click refused with its campaign, written without it", {
-        code: error.code,
-      });
-      ({ data: inserted, error } = await insertClick(row));
-    }
-
-    if (error || !inserted?.id || !UUID_PATTERN.test(inserted.id)) {
-      // No IP, no user agent: this log is read on an ordinary support
-      // question, and the row it describes is personal data.
-      console.error("Attribution Database Error:", error?.message ?? "insert returned no id");
-      throw error ?? new Error("insert returned no id");
-    }
-
-    const clickId = inserted.id as string;
+    const clickId = await writeClick({ partner_id: partnerId }, data);
 
     const response = NextResponse.json(
       { click_id: clickId, partner_id: partnerId, first_touch: true },

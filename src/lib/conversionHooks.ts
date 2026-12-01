@@ -150,14 +150,24 @@ export function useStoreCampaign(): {
 }
 
 /**
- * Once per page LOAD, not once per mount — a module flag and not a ref.
+ * Once per click per page LOAD, not once per mount — module state and not a ref.
  *
  * The complement is fired from two call sites on purpose (see the hook below),
  * and a remount of either would otherwise send it again. It is the same defect
  * `captureStartedRef` guards against in `PartnerHero`, one level up: there a
  * piece of state was resetting on every remount and opening a second row.
+ *
+ * Kept per click id since #1365: an invite page can carry two rows, the
+ * partner's earlier first touch the layout completes and the invite's own
+ * click, and a single flag let the first one silence the second.
  */
-let ipComplementSent = false;
+const ipComplementSent = new Set<string>();
+
+function sendIpComplementOnce(clickId: string): void {
+  if (ipComplementSent.has(clickId)) return;
+  ipComplementSent.add(clickId);
+  sendIpComplement(clickId);
+}
 
 /**
  * Completes this browser's click row with its IPv4 — BR-B2B-002, contract §4a.
@@ -218,9 +228,7 @@ export function useAttributionIpComplement(capturedClickId?: string | null): voi
   const clickId = storedClickId ?? capturedClickId ?? null;
 
   useEffect(() => {
-    if (!clickId || ipComplementSent) return;
-    ipComplementSent = true;
-    sendIpComplement(clickId);
+    if (clickId) sendIpComplementOnce(clickId);
   }, [clickId]);
 }
 
@@ -298,8 +306,10 @@ export function useAttributionClipboardWrite(): () => Promise<void> {
 }
 
 /**
- * Records the click and returns its id, or null when it could not be
- * recorded.
+ * Records a click and returns its id, or null when it could not be recorded
+ * or the route chose not to (consent refused, an invite that is nobody's).
+ * `owner` is what the route resolves on the server: the partner of a partner
+ * page, or the invite of an invite page as the page showed it (#1365).
  *
  * `keepalive` and a retry, because the failure mode is not theoretical: the
  * tourist opens the page on roaming data and taps the CTA within seconds,
@@ -316,9 +326,9 @@ export function useAttributionClipboardWrite(): () => Promise<void> {
  * which is not forgeable by a caller and does not hand every visitor's
  * address to a third party before they consent to anything.
  */
-const captureFirstTouch = async (pId: string): Promise<string | null> => {
+const postCapture = async (owner: { partner_id: string } | { invite: string }): Promise<string | null> => {
   const body = JSON.stringify({
-    partner_id: pId,
+    ...owner,
     user_agent: navigator.userAgent,
     // Sent raw; the route normalises to the primary subtag, so that this
     // side and the app write the same value for the same language.
@@ -420,8 +430,33 @@ export function usePartnerFirstTouch(partnerId: string | undefined): string | nu
     if (captureStartedRef.current) return;
     captureStartedRef.current = true;
 
-    captureFirstTouch(partnerId).then(setCapturedClickId);
+    postCapture({ partner_id: partnerId }).then(setCapturedClickId);
   }, [partnerId, storedClickId]);
 
   return storedClickId ?? capturedClickId;
+}
+
+/**
+ * The click of an invite page, BR-B2B-037 item 6.b (#1365, epic #1362): one
+ * row whose owner the route resolves from the invite as the page shows it (the
+ * @ or the code), then the IPv4 complement of that row (contract §4a). It is
+ * what lets the app suggest the @ to a friend who installed without pasting it.
+ *
+ * NOT `usePartnerFirstTouch`, and it does not read `useAttributionClickId`:
+ * the invite neither reads nor writes `tuggi_attr`, and a visitor who already
+ * carries a partner's first touch still gets the invite's click, because one
+ * opening does one thing (item 6.c). The consent gate is the route's, decided
+ * on the server before anything else, as for the partner.
+ *
+ * Mount it ONCE per page: the guard is a ref.
+ */
+export function useInviteClick(invite: string | undefined): void {
+  const startedRef = useRef(false);
+  useEffect(() => {
+    if (!invite || startedRef.current) return;
+    startedRef.current = true;
+    void postCapture({ invite }).then((clickId) => {
+      if (clickId) sendIpComplementOnce(clickId);
+    });
+  }, [invite]);
 }

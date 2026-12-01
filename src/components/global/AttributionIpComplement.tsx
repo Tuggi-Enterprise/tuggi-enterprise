@@ -21,8 +21,9 @@ import { useAttributionIpComplement } from "@/lib/conversionHooks";
  * the closed answer and this component would simply never fire — silently,
  * which is the failure mode the provider's own comment warns about.
  *
- * One request per page load at most, shared with `PartnerHero` through a module
- * flag in `conversionHooks.ts`; the server write is write-once anyway.
+ * One request per click per page load at most, shared with `PartnerHero` and
+ * the invite page through module state in `conversionHooks.ts`; the server
+ * write is write-once anyway.
  */
 export function AttributionIpComplement() {
   useAttributionIpComplement();

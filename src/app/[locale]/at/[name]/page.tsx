@@ -26,7 +26,8 @@ import { queryUtmOf } from "@/lib/store-click";
  *    (2.a); the minimal page of the influencer, the driver and the guide (2.d);
  *  - every other name: the invite page (item 6.b, BR-MONETIZACAO-085 item 2.b),
  *    the same for all of them but the @ of the address, HTTP 200 and out of the
- *    index (6.d). It credits no partner and asks nobody about the name.
+ *    index (6.d). It credits no partner and its render asks nobody about the
+ *    name; the click it records is resolved by `/api/attribution` (#1365).
  * The printed `/d/{slug}` and the shared `/c/@nome` are the other two doors,
  * through the same resolver (item 2).
  *

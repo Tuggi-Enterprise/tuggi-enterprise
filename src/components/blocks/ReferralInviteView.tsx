@@ -51,8 +51,9 @@ export async function inviteMetadata(locale: string, invite: ReferralInvite): Pr
  * It shows who invited (the @ only, BR-USUARIO-042), the @ or the code with a
  * Copy button, the stores and the preview of what happens in the app
  * (DS-COMPONENTE-117). The link itself is not an attribution: the invite
- * pasted in the app is (#836 item 1), and this page credits no partner
- * (BR-B2B-037 item 6.b).
+ * the friend confirms in the app is (#836 item 1). The page records its click
+ * for the app to suggest the @ (#1365, `useInviteClick`), and it credits no
+ * partner (BR-B2B-037 items 6.b and 6.c).
  *
  * The only thing it may say to the friend is "join @fulano's caravan"
  * (BR-MONETIZACAO-085, ceiling 1): no hours, no gain, of anybody.

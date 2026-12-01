@@ -452,6 +452,25 @@ const REFERRAL_NAME_FIXTURES = {
 const referralNameKey = (name) => name.toLowerCase().replace(/[._-]/g, "");
 /** Every `p_code` the invite page asked about, in order. */
 const referralLookups = [];
+/**
+ * `drive.invite_click_owner_v1` (#1365, contract atribuicao-de-parceiro.md
+ * §1.1): the account behind an invite, for the click route only. The inviter
+ * of the fixtures above, by code and by @ (comparison key). `e2e.criadora` has
+ * a partner page, and the double still answers an account for it, so a spec
+ * can prove the route refuses by the page resolver before it asks.
+ */
+const INVITE_OWNER_ID = "1a2b3c4d-0000-4000-8000-00000000c0de";
+const INVITE_OWNER_CREATOR_ID = "1a2b3c4d-0000-4000-8000-0000000c4ea7";
+const inviteOwnerOf = (input) => {
+  if (input.startsWith("@")) {
+    const key = referralNameKey(input.slice(1));
+    if (REFERRAL_NAME_FIXTURES[key]) return INVITE_OWNER_ID;
+    return key === "e2ecriadora" ? INVITE_OWNER_CREATOR_ID : null;
+  }
+  return REFERRAL_FIXTURES[input] ? INVITE_OWNER_ID : null;
+};
+/** Every `p_invite` the click route asked about, in order. */
+const inviteOwnerLookups = [];
 /** Every `p_name` `partner.resolve_public_page` was asked about, in order. */
 const publicPageLookups = [];
 
@@ -1322,6 +1341,20 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (url.pathname === "/rest/v1/rpc/invite_click_owner_v1" && req.method === "POST") {
+    readBody(req).then((raw) => {
+      let invite = "";
+      try {
+        invite = String(JSON.parse(raw || "{}").p_invite ?? "");
+      } catch {
+        // Malformed body: nobody's invite.
+      }
+      inviteOwnerLookups.push(invite);
+      sendJson(res, 200, inviteOwnerOf(invite));
+    });
+    return;
+  }
+
   if (url.pathname === "/rest/v1/rpc/get_custom_route_by_slug" && req.method === "POST") {
     readBody(req).then((raw) => {
       let slug = "";
@@ -1631,6 +1664,11 @@ const server = http.createServer((req, res) => {
 
   if (url.pathname === "/__referral-lookups" && req.method === "GET") {
     sendJson(res, 200, referralLookups);
+    return;
+  }
+
+  if (url.pathname === "/__invite-owner-lookups" && req.method === "GET") {
+    sendJson(res, 200, inviteOwnerLookups);
     return;
   }
 

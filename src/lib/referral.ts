@@ -1,6 +1,8 @@
 import { cache } from "react";
 import { getSupabaseClient } from "@/lib/supabase-server";
 import { PLAY_STORE_URL } from "@/lib/app-meta";
+import { UUID_PATTERN } from "@/lib/attribution";
+import { resolvePublicPage } from "@/lib/public-page";
 
 /**
  * The invite page's one door to the app database — card #840, contract
@@ -15,6 +17,9 @@ import { PLAY_STORE_URL } from "@/lib/app-meta";
  * only read on the page: unlike `/d/<slug>`, nothing here touches a table that
  * `anon` cannot read. A public, unauthenticated URL that takes an arbitrary
  * code is exactly where a key that bypasses RLS should not be.
+ *
+ * The one exception is `inviterOfInvite`, which never runs for the page: it is
+ * the click route's, and it answers an account id the page must not have.
  */
 
 /**
@@ -160,6 +165,46 @@ export const getReferralInvite = cache(async (rawSegment: string): Promise<Refer
     return INACTIVE;
   }
 });
+
+/** Longer than any code or @ the page can show (`parseInviteSegment`); refused before it is decoded. */
+const INVITE_INPUT_MAX_LENGTH = 64;
+
+/**
+ * The account behind the invite an invite page showed, for the click route
+ * only (#1365, contract `atribuicao-de-parceiro.md` §1.1). Null when the click
+ * is not an invite's: a text that can never be a code or an @, a name the page
+ * resolver gives a partner page or a redirect (BR-B2B-037 item 6.a, so the
+ * route never writes an invite where the page credits a partner, 6.c), and
+ * whatever `drive.invite_click_owner_v1` does not vouch for.
+ *
+ * The name side asks `resolvePublicPage` first, the same question `/@nome`
+ * asked before it showed the invite; a code is never a page (item 2). The
+ * account comes from the database and only from it: the id never travels in
+ * a request body nor in a response.
+ *
+ * service_role, because the answer is an account id: the function is granted
+ * to nobody else, and this module is imported only by server code.
+ */
+export async function inviterOfInvite(raw: string): Promise<string | null> {
+  if (raw.length > INVITE_INPUT_MAX_LENGTH) return null;
+  const segment = parseInviteSegment(raw);
+  if (!segment) return null;
+
+  if (segment.via === "name") {
+    const page = await resolvePublicPage(segment.name);
+    if (page.state !== "not_found") return null;
+  }
+
+  const { data, error } = await getSupabaseClient("serviceRole")
+    .schema("drive")
+    .rpc("invite_click_owner_v1", { p_invite: lookupArgument(segment) });
+  if (error) {
+    // Only the code: the invite is a per-user identifier.
+    console.error("drive.invite_click_owner_v1 failed:", error.code ?? "unknown");
+    return null;
+  }
+  return typeof data === "string" && UUID_PATTERN.test(data) ? data : null;
+}
 
 /**
  * The invite `tuggi.app/@nome` shows when the name has no page (BR-B2B-037
