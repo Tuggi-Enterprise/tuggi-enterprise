@@ -1,5 +1,5 @@
 import { CONTENT_LANGUAGES } from "./product-facts";
-import { clickToken, UUID_PATTERN } from "./attribution";
+import { clickToken, hasAttributionTokenShape, hasPersonalDataShape, UUID_PATTERN } from "./attribution";
 import type { ArrivalOrigin } from "./arrival-origin";
 
 /**
@@ -39,9 +39,13 @@ const CAMPAIGN_TOKEN_MAX_LENGTH = 40;
  * blanks become `-`, anything outside `[a-z0-9-_]` is dropped, at most 40
  * characters. Null when no letter or digit is left, so the caller keeps the
  * bare link.
+ *
+ * Null as well for a value shaped like a person's data (BR-USUARIO-032,
+ * `hasPersonalDataShape`), tested on the text and on the token: dropping the
+ * dots of `2199999.9999` would otherwise hand Apple a phone number.
  */
 export function campaignToken(campaign: string | null | undefined): string | null {
-  if (!campaign) return null;
+  if (!campaign || hasPersonalDataShape(campaign)) return null;
   const token = campaign
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
@@ -51,7 +55,7 @@ export function campaignToken(campaign: string | null | undefined): string | nul
     .replace(/[^a-z0-9_-]/g, "")
     .slice(0, CAMPAIGN_TOKEN_MAX_LENGTH);
   // Separators alone name no campaign.
-  return /[a-z0-9]/.test(token) ? token : null;
+  return /[a-z0-9]/.test(token) && !hasPersonalDataShape(token) ? token : null;
 }
 
 /**
@@ -87,9 +91,14 @@ export function buildAppStoreUrl(origin?: ArrivalOrigin | null): string {
  * `utm_medium`, `utm_campaign` when the visit had one, and
  * `utm_content=<landing_page>`. Each value is encoded on its own, so no `&` or
  * `=` of a value can split a pair. The app reads `install_utm` from them
- * (epic #1367, the app's card); the app in the field reads `tuggi_click_` and `partner_id_`
- * anywhere in the text and `tuggi_invite`/`tuggi_route` pair by pair, so these
- * pairs are skipped by it.
+ * (epic #1367, the app's card); the app in the field reads `tuggi_invite` and
+ * `tuggi_route` pair by pair, so these pairs are skipped by it.
+ *
+ * A value is left out, as if the visit never had it, when it is shaped like a
+ * person's data (BR-USUARIO-032, `hasPersonalDataShape`) or carries a token
+ * prefix (`hasAttributionTokenShape`): the app in the field reads the first
+ * `tuggi_click_` or `partner_id_` anywhere in the referrer, so a forged UTM
+ * would credit someone else's click.
  */
 export function originReferrerPairs(origin: ArrivalOrigin): string[] {
   const pairs: Array<[string, string | null]> = [
@@ -98,7 +107,12 @@ export function originReferrerPairs(origin: ArrivalOrigin): string[] {
     ["utm_campaign", origin.utm_campaign],
     ["utm_content", origin.landing_page],
   ];
-  return pairs.filter(([, value]) => value).map(([key, value]) => `${key}=${encodeURIComponent(value!)}`);
+  return pairs
+    .filter((pair): pair is [string, string] => {
+      const value = pair[1];
+      return !!value && !hasPersonalDataShape(value) && !hasAttributionTokenShape(value);
+    })
+    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`);
 }
 
 /** `PLAY_STORE_URL` with a `referrer` made of these segments, or the bare link when there are none. */
@@ -155,8 +169,10 @@ export function isAttributablePartnerId(
  * `partner_id_<uuid>` for the pieces already in the field — it is the site that
  * stops emitting it.
  *
- * The visit's origin rides next to the token since #1370 (`originReferrerPairs`);
- * without either, the link is the bare PLAY_STORE_URL.
+ * The visit's origin rides after the token since #1370 (`originReferrerPairs`);
+ * without either, the link is the bare PLAY_STORE_URL. The token goes FIRST:
+ * the app reads the first token of the text, so nothing the visitor typed can
+ * stand in front of it.
  *
  * Single owner on purpose. This rule used to be written inline inside the
  * partner page's floating CTA; the campaign band's Play badge linked to the
@@ -166,7 +182,7 @@ export function isAttributablePartnerId(
  */
 export function buildPlayStoreUrl(clickId?: string | null, origin?: ArrivalOrigin | null): string {
   const token = clickToken(clickId);
-  return playStoreUrlWith([...(origin ? originReferrerPairs(origin) : []), ...(token ? [token] : [])]);
+  return playStoreUrlWith([...(token ? [token] : []), ...(origin ? originReferrerPairs(origin) : [])]);
 }
 
 /**
@@ -185,18 +201,19 @@ export function buildPlayStoreUrl(clickId?: string | null, origin?: ArrivalOrigi
  * the app read; before the browser knows the origin, the referrer is the slug
  * and the token only.
  *
- * The token rides as a segment of its own, without `=`: the app finds it
- * anywhere in the referrer (`InstallReferrerService` › `parseAttributionToken`)
- * and the slug reader skips a segment that has no value. Kept here and not in
+ * The token rides first, as a segment of its own, without `=`: the app takes
+ * the first token anywhere in the referrer (`InstallReferrerService` ›
+ * `parseAttributionToken`) and the slug reader skips a segment that has no
+ * value. Kept here and not in
  * `route-link.ts` because the click id only exists in the browser, and that
  * module talks to the database.
  */
 export function routePlayStoreUrl(slug: string, clickId?: string | null, origin?: ArrivalOrigin | null): string {
   const token = clickToken(clickId);
   return playStoreUrlWith([
+    ...(token ? [token] : []),
     ...(origin ? originReferrerPairs(origin) : []),
     `tuggi_route=${slug}`,
-    ...(token ? [token] : []),
   ]);
 }
 

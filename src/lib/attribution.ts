@@ -99,6 +99,24 @@ export function attributionIpEndpoint(): string | null {
 /** The one string that crosses the store, in both channels — contract §2. */
 export const CLICK_REFERRER_PREFIX = "tuggi_click_";
 
+/**
+ * The legacy token, `partner_id_<uuid>`. The site stopped emitting it, but the
+ * app in the field still reads it anywhere in the Play referrer (contract §2),
+ * so a value that carries it must never ride in a referrer the site builds.
+ */
+export const LEGACY_PARTNER_REFERRER_PREFIX = "partner_id_";
+
+/**
+ * True when a text carries either attribution token prefix, in any case (the
+ * app's readers ignore case). The app reads the FIRST token of the referrer,
+ * so a `utm_source=tuggi_click_<A>` typed on partner B's page would credit A
+ * (#1370, security review). `originReferrerPairs` drops such a value.
+ */
+export function hasAttributionTokenShape(value: string): boolean {
+  const text = value.toLowerCase();
+  return text.includes(CLICK_REFERRER_PREFIX) || text.includes(LEGACY_PARTNER_REFERRER_PREFIX);
+}
+
 /** Shape of any id that may be credited: the plain UUID, in either case. */
 export const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -204,6 +222,18 @@ export function normalizeLanguage(value: unknown): string | null {
  */
 export function withoutControlCharacters(value: string): string {
   return value.replace(/[\u0000-\u001F\u007F]/g, "");
+}
+
+/**
+ * BR-USUARIO-032, edge case: a UTM value that contains `@`, or ten or more
+ * ASCII digits in a row, is a person's e-mail or phone and not a campaign.
+ * Same test as `partner.normalize_utm` in the database, also run after the
+ * control characters are removed. The database records such a value as NULL;
+ * the store links leave it out (`originReferrerPairs`, `campaignToken`), so it
+ * reaches neither Google nor Apple.
+ */
+export function hasPersonalDataShape(value: string): boolean {
+  return /@|[0-9]{10}/.test(withoutControlCharacters(value));
 }
 
 /**

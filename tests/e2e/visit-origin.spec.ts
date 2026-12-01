@@ -7,6 +7,7 @@ import {
   TUGGI_PARTNER_ID,
   buildAppStoreUrl,
   buildPlayStoreUrl,
+  campaignToken,
   originCampaignToken,
   routePlayStoreUrl,
 } from "../../src/lib/app-meta";
@@ -221,7 +222,7 @@ test.describe("store links with the origin — #1370", () => {
 
   test("the route's Play link keeps tuggi_route and the token, with the origin instead of fixed tags", () => {
     const referrer = new URL(routePlayStoreUrl("serra", CLICK_ID, origin({ landing_page: "route" }))).searchParams.get("referrer")!;
-    expect(referrer.split("&")).toEqual(["utm_source=google", "utm_medium=organic", "utm_content=route", "tuggi_route=serra", `tuggi_click_${CLICK_ID}`]);
+    expect(referrer.split("&")).toEqual([`tuggi_click_${CLICK_ID}`, "utm_source=google", "utm_medium=organic", "utm_content=route", "tuggi_route=serra"]);
     expect(new URL(routePlayStoreUrl("serra")).searchParams.get("referrer")).toBe("tuggi_route=serra");
   });
 
@@ -234,6 +235,47 @@ test.describe("store links with the origin — #1370", () => {
     expect(pairs.get("utm_content")).toBe("invite");
     expect(referrer).toContain(`tuggi_invite=${AT}`);
     expect(referrer).not.toContain("tuggi_click_");
+  });
+
+  test("security review of #1370, finding 2: the click token is the FIRST segment of the Play referrer", () => {
+    const play = new URL(buildPlayStoreUrl(CLICK_ID, origin({ utm_campaign: "verao" }))).searchParams.get("referrer")!;
+    expect(play.split("&")[0]).toBe(`tuggi_click_${CLICK_ID}`);
+    const route = new URL(routePlayStoreUrl("serra", CLICK_ID, origin())).searchParams.get("referrer")!;
+    expect(route.split("&")[0]).toBe(`tuggi_click_${CLICK_ID}`);
+  });
+
+  test("security review of #1370, finding 2: a UTM shaped like a token never reaches the Play referrer", () => {
+    const forged = "3a3a3a3a-0000-4000-8000-00000000aaaa";
+    for (const value of [`tuggi_click_${forged}`, `TUGGI_CLICK_${forged}`, `x-partner_id_${forged}`]) {
+      const forgedOrigin = origin({ origin_source: value, origin_medium: value, utm_campaign: value });
+      for (const url of [buildPlayStoreUrl(CLICK_ID, forgedOrigin), routePlayStoreUrl("serra", CLICK_ID, forgedOrigin)]) {
+        const referrer = new URL(url).searchParams.get("referrer")!;
+        expect(referrer.toLowerCase(), value).not.toContain(forged);
+        expect(referrer.match(/tuggi_click_[0-9a-f-]{36}/gi), value).toEqual([`tuggi_click_${CLICK_ID}`]);
+        expect(new URLSearchParams(referrer).has("utm_source"), value).toBe(false);
+        // The landing, which is not the visitor's text, still rides.
+        expect(new URLSearchParams(referrer).get("utm_content"), value).toBe("home");
+      }
+      // Without a click of its own, the link carries no token at all.
+      expect(new URL(buildPlayStoreUrl(null, forgedOrigin)).searchParams.get("referrer"), value).toBe("utm_content=home");
+    }
+  });
+
+  test("BR-USUARIO-032, finding 3: a UTM with @ or 10 digits in a row leaves the Play referrer and the App Store ct", () => {
+    for (const value of ["maria@example.com", "21987654321", "tel 5521987654321", "\u0007219876\t54321"]) {
+      const personal = origin({ origin_source: value, origin_medium: value, utm_campaign: value });
+      const referrer = new URL(buildPlayStoreUrl(CLICK_ID, personal)).searchParams.get("referrer")!;
+      expect(referrer.split("&"), value).toEqual([`tuggi_click_${CLICK_ID}`, "utm_content=home"]);
+      expect(new URL(buildAppStoreUrl(personal)).searchParams.get("ct"), value).toBe("home");
+      expect(campaignToken(value), value).toBeNull();
+    }
+    // Dropping the dots would join a phone into the ct: the token is tested too.
+    expect(campaignToken("2199999.9999")).toBeNull();
+    // Nine digits and a plain campaign still ride.
+    const ordinary = origin({ origin_source: "bio", origin_medium: "ig", utm_campaign: "verao-219876543" });
+    const pairs = new URLSearchParams(new URL(buildPlayStoreUrl(CLICK_ID, ordinary)).searchParams.get("referrer")!);
+    expect(pairs.get("utm_campaign")).toBe("verao-219876543");
+    expect(new URL(buildAppStoreUrl(ordinary)).searchParams.get("ct")).toBe("bio_home");
   });
 
   test("App Store: pt, ct=<origin_source>_<landing_page> cut to 40 with the landing kept, and mt=8; without origin, the bare link", () => {
