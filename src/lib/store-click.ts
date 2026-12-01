@@ -1,3 +1,5 @@
+import { hasPersonalDataShape } from "./attribution";
+
 /**
  * The one analytics event of a store button (#1060). Every App Store and Play
  * badge or CTA of the site sends `click_store` through `sendStoreClick`, with
@@ -5,6 +7,7 @@
  * campaign can be followed from the visit to the store.
  *
  * Pure on purpose: no React and no Next import, so a spec can run it in Node.
+ * (`./attribution` is pure too.)
  */
 
 export const STORE_CLICK_EVENT = "click_store";
@@ -46,8 +49,15 @@ export interface StoreClick {
   extra?: Record<string, string>;
 }
 
+/**
+ * The parameters of `click_store`. A UTM value shaped like a person's e-mail
+ * or phone is left out, the same test the store links and the database apply
+ * (BR-USUARIO-032 edge case, `hasPersonalDataShape`): it is not a campaign,
+ * and it must not reach Google through the analytics event either.
+ */
 export function storeClickParams({ store, placement, utm, extra }: StoreClick): Record<string, string> {
-  return { ...extra, ...utm, store, placement };
+  const campaign = Object.fromEntries(Object.entries(utm ?? {}).filter(([, value]) => !hasPersonalDataShape(value)));
+  return { ...extra, ...campaign, store, placement };
 }
 
 type Gtag = (command: "event", name: string, params: Record<string, string>) => void;

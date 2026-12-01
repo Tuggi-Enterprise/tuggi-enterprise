@@ -16,6 +16,7 @@ import {
   type PurposeAnswer,
   type StoredConsent,
 } from "../../src/lib/consent";
+import { storeClickParams } from "../../src/lib/store-click";
 import { VERCEL_COUNTRY_HEADER } from "../../src/lib/territory";
 import { visitorHeaders } from "./visitor-headers";
 
@@ -159,6 +160,23 @@ test.describe("the verdict of the gate, by purpose", () => {
   test("BR-USUARIO-033, edge case of the three trackers: the audience switch opens nothing of this rule", () => {
     expect(gate("PT", stored(false, false, true))).toMatchObject({ allowed: false, originAllowed: false });
     expect(isGranted(parseConsent(stored(true, true, false)), "audience")).toBe(false);
+  });
+});
+
+test.describe("click_store, the GA4 event", () => {
+  test("BR-USUARIO-032 edge case: a UTM shaped like an e-mail or a phone does not reach Google", () => {
+    expect(
+      storeClickParams({
+        store: "play_store",
+        placement: "footer",
+        utm: { utm_source: "ana@example.com", utm_medium: "social", utm_campaign: "5521987654321" },
+      })
+    ).toEqual({ utm_medium: "social", store: "play_store", placement: "footer" });
+    expect(storeClickParams({ store: "app_store", placement: "home_hero", utm: { utm_source: "instagram" } })).toEqual({
+      utm_source: "instagram",
+      store: "app_store",
+      placement: "home_hero",
+    });
   });
 });
 
