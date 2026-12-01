@@ -1,5 +1,6 @@
 import { CONTENT_LANGUAGES } from "./product-facts";
 import { clickToken, UUID_PATTERN } from "./attribution";
+import type { ArrivalOrigin } from "./arrival-origin";
 
 /**
  * Single source of truth for app-level metadata.
@@ -34,7 +35,7 @@ export const APP_STORE_PROVIDER_TOKEN = "127712004";
 const CAMPAIGN_TOKEN_MAX_LENGTH = 40;
 
 /**
- * The visit's `utm_campaign` as an App Store `ct`: lower case, accents folded,
+ * A text as an App Store `ct`: lower case, accents folded,
  * blanks become `-`, anything outside `[a-z0-9-_]` is dropped, at most 40
  * characters. Null when no letter or digit is left, so the caller keeps the
  * bare link.
@@ -54,15 +55,57 @@ export function campaignToken(campaign: string | null | undefined): string | nul
 }
 
 /**
- * The App Store link of a store CTA. With a campaign it carries `pt`, `ct` and
- * `mt=8` (the App Store media type); without one it is APP_STORE_URL, exactly.
- * The iOS side of the partner attribution rides on the pasteboard and is not
- * touched here (BR-B2B-002, contract §5).
+ * The App Store campaign token of a visit's origin (#1370, epic #1367):
+ * `<origin_source>_<landing_page>`, sanitized like any `ct`, at most 40
+ * characters. The source gives way so the landing always survives the cut.
  */
-export function buildAppStoreUrl(campaign?: string | null): string {
-  const ct = campaignToken(campaign);
-  if (!ct) return APP_STORE_URL;
-  return `${APP_STORE_URL}?pt=${APP_STORE_PROVIDER_TOKEN}&ct=${ct}&mt=8`;
+export function originCampaignToken(origin: ArrivalOrigin): string {
+  const landing = origin.landing_page;
+  const room = CAMPAIGN_TOKEN_MAX_LENGTH - landing.length - 1;
+  const source = campaignToken(origin.origin_source)?.slice(0, room);
+  return source ? `${source}_${landing}` : landing;
+}
+
+/**
+ * The App Store link of a store CTA. With the visit's origin it carries `pt`,
+ * `ct` (`originCampaignToken`) and `mt=8`, the App Store media type; without
+ * one (the server render, before the browser knows the origin) it is
+ * APP_STORE_URL, exactly. Apple only reports `ct` in App Analytics: nothing
+ * reaches the app (contract §5). The iOS side of the partner attribution rides
+ * on the pasteboard and is not touched here (BR-B2B-002).
+ *
+ * Since #1370 the `ct` is the origin and no longer the visit's
+ * `utm_campaign` (#1060): a UTM visit's origin is its `utm_source`.
+ */
+export function buildAppStoreUrl(origin?: ArrivalOrigin | null): string {
+  if (!origin) return APP_STORE_URL;
+  return `${APP_STORE_URL}?pt=${APP_STORE_PROVIDER_TOKEN}&ct=${originCampaignToken(origin)}&mt=8`;
+}
+
+/**
+ * The origin as Play referrer pairs (#1370, epic #1367): `utm_source`,
+ * `utm_medium`, `utm_campaign` when the visit had one, and
+ * `utm_content=<landing_page>`. Each value is encoded on its own, so no `&` or
+ * `=` of a value can split a pair. The app reads `install_utm` from them
+ * (epic #1367, the app's card); the app in the field reads `tuggi_click_` and `partner_id_`
+ * anywhere in the text and `tuggi_invite`/`tuggi_route` pair by pair, so these
+ * pairs are skipped by it.
+ */
+export function originReferrerPairs(origin: ArrivalOrigin): string[] {
+  const pairs: Array<[string, string | null]> = [
+    ["utm_source", origin.origin_source],
+    ["utm_medium", origin.origin_medium],
+    ["utm_campaign", origin.utm_campaign],
+    ["utm_content", origin.landing_page],
+  ];
+  return pairs.filter(([, value]) => value).map(([key, value]) => `${key}=${encodeURIComponent(value!)}`);
+}
+
+/** `PLAY_STORE_URL` with a `referrer` made of these segments, or the bare link when there are none. */
+function playStoreUrlWith(segments: string[]): string {
+  if (segments.length === 0) return PLAY_STORE_URL;
+  // PLAY_STORE_URL already carries `?id=`, hence the `&`.
+  return `${PLAY_STORE_URL}&referrer=${encodeURIComponent(segments.join("&"))}`;
 }
 
 // ── Download attribution ────────────────────────────────────────────────────
@@ -112,17 +155,18 @@ export function isAttributablePartnerId(
  * `partner_id_<uuid>` for the pieces already in the field — it is the site that
  * stops emitting it.
  *
+ * The visit's origin rides next to the token since #1370 (`originReferrerPairs`);
+ * without either, the link is the bare PLAY_STORE_URL.
+ *
  * Single owner on purpose. This rule used to be written inline inside the
  * partner page's floating CTA; the campaign band's Play badge linked to the
  * bare PLAY_STORE_URL, and every install started from that badge landed
  * unattributed. Every store CTA of the site calls this now — `useAttributionClickId`
  * hands them the id — and so does anything added later.
  */
-export function buildPlayStoreUrl(clickId?: string | null): string {
+export function buildPlayStoreUrl(clickId?: string | null, origin?: ArrivalOrigin | null): string {
   const token = clickToken(clickId);
-  if (!token) return PLAY_STORE_URL;
-  // PLAY_STORE_URL already carries `?id=`, hence the `&`.
-  return `${PLAY_STORE_URL}&referrer=${encodeURIComponent(token)}`;
+  return playStoreUrlWith([...(origin ? originReferrerPairs(origin) : []), ...(token ? [token] : [])]);
 }
 
 /**
@@ -136,17 +180,24 @@ export function buildPlayStoreUrl(clickId?: string | null): string {
  *    `clickToken` as `buildPlayStoreUrl` above, whenever there is one. On a
  *    creator's route it is the author's first touch (#1222).
  *
+ * Since #1370 the UTM pairs are the visit's origin (`originReferrerPairs`) and
+ * no longer the fixed `tuggi_site`/`route_link`/`route` tags, which nothing in
+ * the app read; before the browser knows the origin, the referrer is the slug
+ * and the token only.
+ *
  * The token rides as a segment of its own, without `=`: the app finds it
  * anywhere in the referrer (`InstallReferrerService` › `parseAttributionToken`)
  * and the slug reader skips a segment that has no value. Kept here and not in
  * `route-link.ts` because the click id only exists in the browser, and that
  * module talks to the database.
  */
-export function routePlayStoreUrl(slug: string, clickId?: string | null): string {
+export function routePlayStoreUrl(slug: string, clickId?: string | null, origin?: ArrivalOrigin | null): string {
   const token = clickToken(clickId);
-  const tags = `utm_source=tuggi_site&utm_medium=route_link&utm_campaign=route&tuggi_route=${slug}`;
-  const referrer = token ? `${tags}&${token}` : tags;
-  return `${PLAY_STORE_URL}&referrer=${encodeURIComponent(referrer)}`;
+  return playStoreUrlWith([
+    ...(origin ? originReferrerPairs(origin) : []),
+    `tuggi_route=${slug}`,
+    ...(token ? [token] : []),
+  ]);
 }
 
 /** Public social profiles for schema.org `sameAs`. */

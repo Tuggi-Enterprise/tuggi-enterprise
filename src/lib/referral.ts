@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { getSupabaseClient } from "@/lib/supabase-server";
-import { PLAY_STORE_URL } from "@/lib/app-meta";
+import { PLAY_STORE_URL, originReferrerPairs } from "@/lib/app-meta";
+import { INVITE_ORIGIN } from "@/lib/arrival-origin";
 import { UUID_PATTERN } from "@/lib/attribution";
 import { resolvePublicPage } from "@/lib/public-page";
 
@@ -249,10 +250,17 @@ export function invitePath(invite: ShownInvite): string {
  * route page's `routePlayStoreUrl`. No partner token rides here: this page
  * does not run the partner capture, and the two programmes are independent.
  *
- * Without an invite (the inactive page) the link keeps only the `stamps` tag.
+ * Without an invite (the inactive page) the link keeps only the UTM pairs.
  */
 export function invitePlayStoreUrl(shared?: string | null): string {
-  const tags = "utm_source=tuggi_site&utm_medium=referral&utm_campaign=stamps";
+  const tags = originReferrerPairs(INVITE_PLAY_ORIGIN).join("&");
   const referrer = shared ? `${tags}&tuggi_invite=${shared}` : tags;
   return `${PLAY_STORE_URL}&referrer=${encodeURIComponent(referrer)}`;
 }
+
+/**
+ * The invite page's origin (BR-MONETIZACAO-085 item 2.g.i, epic #1367) with
+ * the programme's own `stamps` label as campaign (#840): `utm_source` is
+ * `tuggi_invite` since #1370 (it was `tuggi_site`), and `utm_content=invite`.
+ */
+const INVITE_PLAY_ORIGIN = { ...INVITE_ORIGIN, utm_campaign: "stamps" };

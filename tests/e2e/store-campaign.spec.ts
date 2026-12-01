@@ -8,13 +8,16 @@ import {
   campaignToken,
 } from "../../src/lib/app-meta";
 import { sendStoreClick, storeClickParams, visitUtmOf } from "../../src/lib/store-click";
+import type { ArrivalOrigin } from "../../src/lib/arrival-origin";
 
 /**
  * #1060: the App Store campaign of a visit and the single `click_store` event.
  *
- * - With `utm_campaign`, every App Store link carries `pt`, `ct` and `mt=8`;
- *   without it, the link is APP_STORE_URL, exactly.
- * - `ct` is the campaign sanitized: lower case, `[a-z0-9-_]`, 40 characters.
+ * - Since #1370 (epic #1367) every App Store link of a visit carries `pt`,
+ *   `ct=<origin_source>_<landing_page>` and `mt=8`; before the browser knows
+ *   the origin, the link is APP_STORE_URL, exactly. The origin itself is
+ *   `visit-origin.spec.ts`.
+ * - `ct` is sanitized: lower case, `[a-z0-9-_]`, 40 characters.
  * - The Play link is the partner attribution channel (BR-B2B-002, contract §2)
  *   and does not change with the campaign.
  * - Every store button sends `click_store` with `store`, `placement` and the
@@ -23,25 +26,26 @@ import { sendStoreClick, storeClickParams, visitUtmOf } from "../../src/lib/stor
 
 const CLICK_ID = "3f2c6a1e-9b7d-4c2a-8e51-0d6b9f4a7c13";
 
+/** A visit that came from a partner's bio link to its page. */
+const BIO: ArrivalOrigin = { origin_source: "bio", origin_medium: "social", utm_campaign: null, landing_page: "partner" };
+
 test.describe("App Store campaign link", () => {
   test("the provider token is the Tuggi account's", () => {
     expect(APP_STORE_PROVIDER_TOKEN).toBe("127712004");
   });
 
-  test("no campaign keeps today's link, exactly", () => {
+  test("no origin keeps today's link, exactly", () => {
     expect(buildAppStoreUrl()).toBe(APP_STORE_URL);
     expect(buildAppStoreUrl(null)).toBe(APP_STORE_URL);
-    expect(buildAppStoreUrl("")).toBe(APP_STORE_URL);
-    expect(buildAppStoreUrl("   ")).toBe(APP_STORE_URL);
   });
 
-  test("a campaign adds pt, ct and mt=8", () => {
-    expect(buildAppStoreUrl("bio")).toBe(
-      `${APP_STORE_URL}?pt=${APP_STORE_PROVIDER_TOKEN}&ct=bio&mt=8`
+  test("an origin adds pt, ct and mt=8", () => {
+    expect(buildAppStoreUrl(BIO)).toBe(
+      `${APP_STORE_URL}?pt=${APP_STORE_PROVIDER_TOKEN}&ct=bio_partner&mt=8`
     );
-    const url = new URL(buildAppStoreUrl("bio"));
+    const url = new URL(buildAppStoreUrl(BIO));
     expect(url.searchParams.get("pt")).toBe("127712004");
-    expect(url.searchParams.get("ct")).toBe("bio");
+    expect(url.searchParams.get("ct")).toBe("bio_partner");
     expect(url.searchParams.get("mt")).toBe("8");
   });
 
@@ -51,21 +55,21 @@ test.describe("App Store campaign link", () => {
     expect(campaignToken("reels_out-26")).toBe("reels_out-26");
     expect(campaignToken("a&b=c?d#e/f")).toBe("abcdef");
     expect(campaignToken("<script>")).toBe("script");
-    expect(buildAppStoreUrl("Verão 2026")).toBe(
-      `${APP_STORE_URL}?pt=${APP_STORE_PROVIDER_TOKEN}&ct=verao-2026&mt=8`
+    expect(buildAppStoreUrl({ ...BIO, origin_source: "Verão 2026" })).toBe(
+      `${APP_STORE_URL}?pt=${APP_STORE_PROVIDER_TOKEN}&ct=verao-2026_partner&mt=8`
     );
   });
 
   test("a long campaign is cut at 40 characters", () => {
     const token = campaignToken("x".repeat(60));
     expect(token).toBe("x".repeat(40));
-    expect(new URL(buildAppStoreUrl("y".repeat(41))).searchParams.get("ct")).toHaveLength(40);
+    expect(new URL(buildAppStoreUrl({ ...BIO, origin_source: "y".repeat(41) })).searchParams.get("ct")).toHaveLength(40);
   });
 
-  test("a campaign with nothing usable keeps the bare link", () => {
+  test("a text with nothing usable gives no token, and the ct keeps the landing alone", () => {
     expect(campaignToken("!!! ???")).toBeNull();
     expect(campaignToken("@@@")).toBeNull();
-    expect(buildAppStoreUrl("@@@")).toBe(APP_STORE_URL);
+    expect(new URL(buildAppStoreUrl({ ...BIO, origin_source: "@@@" })).searchParams.get("ct")).toBe("partner");
   });
 
   test("BR-B2B-002: the Play link is untouched by the campaign work", () => {
@@ -125,7 +129,7 @@ test.describe("click_store event", () => {
 });
 
 test.describe("/d/ in the browser", () => {
-  test("the App Store badge links to the App Store with the visit's campaign, and its tap sends click_store", async ({ page }) => {
+  test("the App Store badge links to the App Store with the visit's origin, and its tap sends click_store", async ({ page }) => {
     await page.addInitScript(() => {
       const w = window as unknown as { __storeEvents: unknown[][]; gtag: (...a: unknown[]) => void };
       w.__storeEvents = [];
@@ -138,7 +142,7 @@ test.describe("/d/ in the browser", () => {
     const badge = page.locator('section a[href^="https://apps.apple.com/"]').first();
     await expect(badge).toHaveAttribute(
       "href",
-      `${APP_STORE_URL}?pt=${APP_STORE_PROVIDER_TOKEN}&ct=bio&mt=8`
+      `${APP_STORE_URL}?pt=${APP_STORE_PROVIDER_TOKEN}&ct=instagram_partner&mt=8`
     );
     // The Play badge next to it keeps the attribution link as it was.
     const play = page.locator('section a[href^="https://play.google.com/"]').first();
@@ -163,12 +167,11 @@ test.describe("/d/ in the browser", () => {
     ]);
   });
 
-  test("without utm_campaign the badge is today's App Store link", async ({ page }) => {
+  test("without UTM the badge carries the direct origin of the visit", async ({ page }) => {
     await page.goto("/d/e2e-com-logo");
-    await page.waitForLoadState("networkidle");
     await expect(page.locator('section a[href^="https://apps.apple.com/"]').first()).toHaveAttribute(
       "href",
-      APP_STORE_URL
+      `${APP_STORE_URL}?pt=${APP_STORE_PROVIDER_TOKEN}&ct=direct_partner&mt=8`
     );
   });
 

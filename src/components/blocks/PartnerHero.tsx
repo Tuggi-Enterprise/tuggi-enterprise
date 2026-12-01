@@ -82,7 +82,7 @@ export function PartnerHero({ partnerId, partnerData, coupon, previewSlot }: Par
    * complement live in `usePartnerFirstTouch`, shared with the creator page.
    */
   const clickId = usePartnerFirstTouch(partnerId);
-  const { appStoreUrl, trackStoreClick } = useStoreCampaign();
+  const { appStoreUrl, origin, trackStoreClick } = useStoreCampaign();
   const [isRedirecting, setIsRedirecting] = useState(false);
   const platform = usePlatform();
 
@@ -201,7 +201,7 @@ export function PartnerHero({ partnerId, partnerData, coupon, previewSlot }: Par
     if (platform === "ios") void writeClipboardToken();
 
     const targetUrl =
-      platform === "ios" ? appStoreUrl : buildPlayStoreUrl(clickId);
+      platform === "ios" ? appStoreUrl : buildPlayStoreUrl(clickId, origin);
 
     const storeTab = window.open(targetUrl, "_blank");
     if (storeTab) {

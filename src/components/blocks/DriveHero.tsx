@@ -19,7 +19,7 @@ export function DriveHero() {
   // it the pasteboard write iOS depends on (contract §5).
   const clickId = useAttributionClickId();
   const writeClipboardToken = useAttributionClipboardWrite();
-  const { appStoreUrl, trackStoreClick } = useStoreCampaign();
+  const { appStoreUrl, origin, trackStoreClick } = useStoreCampaign();
 
   return (
     <section className="bg-tuggi-bg pt-32 pb-24 overflow-hidden relative">
@@ -56,7 +56,7 @@ export function DriveHero() {
               </a>
               
               <a 
-                href={buildPlayStoreUrl(clickId)}
+                href={buildPlayStoreUrl(clickId, origin)}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackStoreClick("play_store", "drive_hero")}

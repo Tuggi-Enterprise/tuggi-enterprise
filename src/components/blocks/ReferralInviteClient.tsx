@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { sendGAEvent } from "@next/third-parties/google";
 import { Check, Copy } from "lucide-react";
 import { useInviteClick, useStoreCampaign } from "@/lib/conversionHooks";
+import { INVITE_ORIGIN } from "@/lib/arrival-origin";
 
 /**
  * The two interactive pieces of the invite page (`/@nome` without a page,
@@ -116,9 +117,10 @@ const BADGE_LINK =
  * the app in the field reads a `tuggi_click_` in the referrer before
  * `tuggi_invite` and would lose the @ (#1365). App Store: the tap
  * copies the invite, inside the gesture (item 2.e.ii); it follows the
- * destination of the badge, never the user agent. The App Store link carries
- * the visit's own campaign, when it has one (`useStoreCampaign`), and the tap
- * is counted by `click_store`.
+ * destination of the badge, never the user agent. Both links carry the
+ * invite's origin, `tuggi_invite/referral`, whatever brought the friend here
+ * (#1370, BR-MONETIZACAO-085 item 2.g.i), and the tap is counted by
+ * `click_store`.
  *
  * `compact` is the desktop layout, where the QR is the main way to the phone
  * and the badges are the secondary one (DS-COMPONENTE-117).
@@ -137,7 +139,7 @@ export function ReferralStoreBadges({
   compact?: boolean;
 }) {
   const t = useTranslations("Home.Hero");
-  const { appStoreUrl, trackStoreClick } = useStoreCampaign();
+  const { appStoreUrl, trackStoreClick } = useStoreCampaign(INVITE_ORIGIN);
   useInviteClick(shared);
   const track = (store: "app_store" | "play_store") =>
     trackStoreClick(store, "referral_invite", { campaign: "stamps" });

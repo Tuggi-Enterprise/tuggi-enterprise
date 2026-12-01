@@ -50,7 +50,7 @@ export function StickyCta({
   const platform = usePlatform();
   const clickId = useAttributionClickId();
   const writeClipboardToken = useAttributionClipboardWrite();
-  const { appStoreUrl, trackStoreClick } = useStoreCampaign();
+  const { appStoreUrl, origin, trackStoreClick } = useStoreCampaign();
   const [pastHero, setPastHero] = useState(false);
   const [finalInView, setFinalInView] = useState(false);
   const noticeOpen = useCookieNoticeOpen(hideWithCookieNotice);
@@ -78,7 +78,7 @@ export function StickyCta({
   // pasteboard inside the tap (contract §5). It used to rely on the partner
   // page having written it, which credited nobody for a visitor who scanned a
   // QR and left from any other page of the site.
-  const href = platform === "android" ? buildPlayStoreUrl(clickId) : appStoreUrl;
+  const href = platform === "android" ? buildPlayStoreUrl(clickId, origin) : appStoreUrl;
 
   return (
     <div

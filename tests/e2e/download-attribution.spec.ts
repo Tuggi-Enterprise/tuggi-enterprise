@@ -20,6 +20,7 @@ import {
   ECHO_LIMIT_PER_WINDOW,
 } from "../../src/lib/attribution-limits";
 import { visitorHeaders } from "./visitor-headers";
+import type { ArrivalOrigin, LandingPage } from "../../src/lib/arrival-origin";
 
 /**
  * Attribution of a download to the partner who caused it — the only reason
@@ -70,6 +71,17 @@ const PLAIN_PATH = "/d/e2e-sem-logo?lang=en";
 const NO_PARTNER_PATH = "/en/download";
 
 const MOCK_BASE = `http://127.0.0.1:${MOCK_SUPABASE_PORT}`;
+
+/**
+ * The origin a test page carries since #1370: `page.goto` sends no referrer and
+ * no UTM, so the visit is direct, and the landing is the page's.
+ */
+const directOrigin = (landing_page: LandingPage): ArrivalOrigin => ({
+  origin_source: "(direct)",
+  origin_medium: "(none)",
+  utm_campaign: null,
+  landing_page,
+});
 
 /** A UUID that is not a fixture, so a test owns the rows it asserts on. */
 const uniquePartnerId = () =>
@@ -697,10 +709,10 @@ test.describe("every way out of the site carries the first touch", () => {
     await expect(playLink).toHaveCount(1);
     await expect
       .poll(async () => playLink.getAttribute("href"))
-      .toBe(buildPlayStoreUrl(value!.click_id));
+      .toBe(buildPlayStoreUrl(value!.click_id, directOrigin("partner")));
 
     // Exactly what the badge opens, character for character: one owner.
-    expect(await storeUrlFromCta(page)).toBe(buildPlayStoreUrl(value!.click_id));
+    expect(await storeUrlFromCta(page)).toBe(buildPlayStoreUrl(value!.click_id, directOrigin("partner")));
   });
 
   test("BR-B2B-002: the second partner page still hands out the first partner's click", async ({
@@ -716,7 +728,7 @@ test.describe("every way out of the site carries the first touch", () => {
     await page.goto(PLAIN_PATH);
     const after = (await storedAttribution(page)).value!;
     expect(after).toEqual(first);
-    expect(await storeUrlFromCta(page)).toBe(buildPlayStoreUrl(first.click_id));
+    expect(await storeUrlFromCta(page)).toBe(buildPlayStoreUrl(first.click_id, directOrigin("partner")));
   });
 
   test("BR-B2B-002: a store badge on an ordinary page carries it too", async ({ page }) => {
@@ -734,15 +746,15 @@ test.describe("every way out of the site carries the first touch", () => {
     const homeBadge = page.locator('a[href*="play.google.com"]').first();
     await expect
       .poll(async () => homeBadge.getAttribute("href"))
-      .toBe(buildPlayStoreUrl(value!.click_id));
+      .toBe(buildPlayStoreUrl(value!.click_id, directOrigin("home")));
   });
 
-  test("a visit with no partner links out to the clean store URL", async ({ page }) => {
+  test("a visit with no partner links out with its origin and no click", async ({ page }) => {
     await page.goto(NO_PARTNER_PATH);
 
     const url = await storeUrlFromCta(page);
-    expect(url).not.toContain("referrer");
-    expect(url).toBe(PLAY_STORE_URL);
+    expect(url).not.toContain("tuggi_click_");
+    expect(url).toBe(buildPlayStoreUrl(null, directOrigin("other")));
   });
 });
 
@@ -759,12 +771,17 @@ test.describe("a partner slug that no longer resolves", () => {
     const response = await page.goto("/d/nao-existe-2026?lang=en");
     expect(response?.status()).toBe(200);
 
-    expect(await storeUrlFromCta(page)).toBe(PLAY_STORE_URL);
+    // No partner's click: only the visit's origin rides (#1370).
+    expect(await storeUrlFromCta(page)).toBe(buildPlayStoreUrl(null, directOrigin("partner")));
   });
 
   test("BR-B2B-001: nothing is credited to a partner we could not resolve", async ({ page }) => {
+    // The page writes the visit instead (#1370), and its IPv4 complement is a
+    // keepalive request that `networkidle` never sees finish: wait for the
+    // capture's answer instead.
+    const capture = page.waitForResponse((r) => new URL(r.url()).pathname === "/api/attribution");
     await page.goto("/d/nao-existe-2026?lang=en");
-    await page.waitForLoadState("networkidle");
+    expect((await (await capture).request().postDataJSON()).partner_id).toBeUndefined();
 
     expect((await storedAttribution(page)).cookie).toBeUndefined();
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute(

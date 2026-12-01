@@ -289,6 +289,12 @@ const fingerprintsById = new Map();
 const UTM_COLUMN_MISSING_CAMPAIGN = "e2e-utm-column-missing";
 
 /**
+ * The same for the origin columns of epic #1367 (#1370): a source that makes
+ * the double answer like a database without `origin_source` (PGRST204).
+ */
+const ORIGIN_COLUMN_MISSING_SOURCE = "e2e-origin-column-missing";
+
+/**
  * Rows the app inserted into campaign.inbound_leads, readable back over
  * `GET /__leads`. The partnership form of #294 is only verifiable from what
  * *arrived*: whether the WhatsApp-only path stores a row at all, and whether
@@ -1034,6 +1040,22 @@ const server = http.createServer((req, res) => {
           )
         ) {
           sendJson(res, 400, { code: "22P05", message: "unsupported Unicode escape sequence" });
+          return;
+        }
+        // CHECK `click_fingerprints_one_owner_ck`, as epic #1367 relaxed it:
+        // at most one owner, so a visit (no owner) passes and two owners fail.
+        if (list.some((row) => row?.partner_id && row?.inviter_profile_id)) {
+          sendJson(res, 400, {
+            code: "23514",
+            message: 'new row for relation "click_fingerprints" violates check constraint "click_fingerprints_one_owner_ck"',
+          });
+          return;
+        }
+        if (list.some((row) => row?.origin_source === ORIGIN_COLUMN_MISSING_SOURCE)) {
+          sendJson(res, 400, {
+            code: "PGRST204",
+            message: "Could not find the 'origin_source' column of 'click_fingerprints' in the schema cache",
+          });
           return;
         }
         if (list.some((row) => row?.utm_campaign === UTM_COLUMN_MISSING_CAMPAIGN)) {

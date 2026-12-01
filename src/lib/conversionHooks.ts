@@ -5,6 +5,17 @@ import { buildAppStoreUrl, isAttributablePartnerId } from "@/lib/app-meta";
 import { sendStoreClick, visitUtmOf, type StoreId } from "@/lib/store-click";
 import { resolvePricing, type BaseMarketPricing } from "@/lib/pricing";
 import { attributionIpEndpoint, clickToken, readStoredAttribution } from "@/lib/attribution";
+import {
+  arrivalOrigin,
+  claimVisitCapture,
+  originFieldsOf,
+  pageOwnsItsCapture,
+  pinArrivalOrigin,
+  spendPageLoadCapture,
+  subscribeArrivalOrigin,
+  INVITE_ORIGIN,
+  type ArrivalOrigin,
+} from "@/lib/arrival-origin";
 import { useAttributionAllowed } from "@/components/global/AttributionGateProvider";
 import { useDownloadTapTarget } from "@/components/global/DownloadTapScope";
 import { sendDownloadTap } from "@/lib/download-tap";
@@ -113,40 +124,57 @@ const serverClickId = (): string | null => null;
 const clientSearch = (): string => window.location.search;
 const serverSearch = (): string => "";
 
+const serverOrigin = (): ArrivalOrigin | null => null;
+
 /**
- * The store link and the store click of this visit's campaign (#1060).
+ * This load's origin (`arrivalOrigin`, #1370), null in the server snapshot:
+ * pages are cached by the CDN, and only the browser knows its referrer. It
+ * changes once at most, when an invite page pins its own.
+ */
+export function useArrivalOrigin(): ArrivalOrigin | null {
+  return useSyncExternalStore(subscribeArrivalOrigin, arrivalOrigin, serverOrigin);
+}
+
+/**
+ * The store links and the store click of this visit (#1060, #1370).
  *
- * `appStoreUrl` carries the App Store campaign (`pt`, `ct`, `mt`) when the
- * visit arrived with `utm_campaign`, and `trackStoreClick` sends the single
- * `click_store` event with the visit's UTM tags. Every store CTA of the site
- * takes both from here, so the campaign rule lives in one place.
+ * `appStoreUrl` carries the App Store campaign (`pt`, `ct`, `mt`) of the
+ * visit's origin, and `origin` is what every Play link of the CTA passes to
+ * `buildPlayStoreUrl` or `routePlayStoreUrl`, next to the click id. A page
+ * that knows its origin better than the address bar passes it (the invite
+ * page, `INVITE_ORIGIN`). `trackStoreClick` sends the single `click_store`
+ * event with the visit's UTM tags. Every store CTA of the site takes all of
+ * it from here, so the rule lives in one place.
  *
- * Read from the address bar on the client, never on the server, for the same
- * reason as `useAttributionClickId`: the pages that carry a store CTA are
- * cached by the CDN. The server snapshot is the bare link, and the campaign
- * lands on hydration. The Play link is not built here: its referrer is the
- * partner attribution token and stays as `buildPlayStoreUrl` makes it.
+ * Read on the client, never on the server, for the same reason as
+ * `useAttributionClickId`: the pages that carry a store CTA are cached by the
+ * CDN. The server snapshot is the bare link, and the origin lands on
+ * hydration.
  *
  * Inside a partner page (`DownloadTapScope`) the same tap is also counted on
  * the server, with the same UTM (BR-B2B-068 item 2.f): with or without
  * analytics consent, since the count has no person.
  */
-export function useStoreCampaign(): {
+export function useStoreCampaign(fixedOrigin?: ArrivalOrigin): {
   appStoreUrl: string;
+  origin: ArrivalOrigin | null;
   trackStoreClick: (store: StoreId, placement: string, extra?: Record<string, string>) => void;
 } {
   const search = useSyncExternalStore(noopSubscribe, clientSearch, serverSearch);
+  const arrival = useArrivalOrigin();
+  const origin = fixedOrigin ?? arrival;
   const tapTarget = useDownloadTapTarget();
   return useMemo(() => {
     const utm = visitUtmOf(search);
     return {
-      appStoreUrl: buildAppStoreUrl(utm.utm_campaign),
+      appStoreUrl: buildAppStoreUrl(origin),
+      origin,
       trackStoreClick: (store: StoreId, placement: string, extra?: Record<string, string>) => {
         sendStoreClick({ store, placement, utm, extra });
         if (tapTarget) sendDownloadTap(tapTarget, utm);
       },
     };
-  }, [search, tapTarget]);
+  }, [search, origin, tapTarget]);
 }
 
 /**
@@ -305,11 +333,19 @@ export function useAttributionClipboardWrite(): () => Promise<void> {
   return () => writeClickTokenToClipboard(clickId);
 }
 
+/** Who a capture is for: a partner, an invite as the page shows it, or nobody (the visit, #1370). */
+type CaptureOwner = { partner_id: string } | { invite: string } | Record<string, never>;
+
 /**
  * Records a click and returns its id, or null when it could not be recorded
  * or the route chose not to (consent refused, an invite that is nobody's).
  * `owner` is what the route resolves on the server: the partner of a partner
- * page, or the invite of an invite page as the page showed it (#1365).
+ * page, the invite of an invite page as the page showed it (#1365), or none,
+ * the visit of a load that came from outside the site (#1370).
+ *
+ * A partner's and a visit's body carry the arrival's UTM and origin; an
+ * invite's carries neither, because the route writes the invite's own origin
+ * and no UTM (BR-MONETIZACAO-085 item 2.g.i).
  *
  * `keepalive` and a retry, because the failure mode is not theoretical: the
  * tourist opens the page on roaming data and taps the CTA within seconds,
@@ -326,7 +362,7 @@ export function useAttributionClipboardWrite(): () => Promise<void> {
  * which is not forgeable by a caller and does not hand every visitor's
  * address to a third party before they consent to anything.
  */
-const postCapture = async (owner: { partner_id: string } | { invite: string }): Promise<string | null> => {
+const postCapture = async (owner: CaptureOwner): Promise<string | null> => {
   const body = JSON.stringify({
     ...owner,
     user_agent: navigator.userAgent,
@@ -334,11 +370,11 @@ const postCapture = async (owner: { partner_id: string } | { invite: string }): 
     // side and the app write the same value for the same language.
     language: navigator.language,
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    // The UTM of the arrival URL, raw (BR-USUARIO-032 item 1): the row keeps
-    // it so the partner learns which campaign brought the attribution, and the
-    // database normalises it. Absent keys are stored as NULL. The cookie the
-    // answer plants never carries it.
-    ...visitUtmOf(window.location.search),
+    // The UTM of the arrival URL, raw (BR-USUARIO-032 item 1), and the
+    // origin of the arrival (#1370): the database normalises both, and
+    // absent keys are stored as NULL. The cookie the answer plants never
+    // carries them.
+    ...("invite" in owner ? {} : { ...visitUtmOf(window.location.search), ...originFieldsOf(arrivalOrigin()) }),
   });
 
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -368,6 +404,31 @@ const postCapture = async (owner: { partner_id: string } | { invite: string }): 
 }
 
 /**
+ * The visit of this load, when it came from outside the site (#1370, epic
+ * #1367): one row with no owner, its origin and its UTM, then its IPv4
+ * complement (contract §4a). The consent gate is the route's, as for every
+ * capture. `claimVisitCapture` answers true once per load, on the first page
+ * only, so a soft navigation never writes a row and no load writes two.
+ */
+function captureVisitOnce(): void {
+  if (!claimVisitCapture()) return;
+  void postCapture({}).then((clickId) => {
+    if (clickId) sendIpComplementOnce(clickId);
+  });
+}
+
+/**
+ * The visit capture of every page except the shared links, which decide
+ * their own (`pageOwnsItsCapture`; there `usePartnerFirstTouch` or
+ * `useInviteClick` runs). Mounted once, in the layout.
+ */
+export function useVisitCapture(): void {
+  useEffect(() => {
+    if (!pageOwnsItsCapture(window.location.pathname)) captureVisitOnce();
+  }, []);
+}
+
+/**
  * The partner's first touch on this page load, and the click id that credits
  * it — BR-B2B-002. The single owner of the capture: `/d/{slug}` (PartnerHero),
  * `/@nome` (the creator page) and `/r/<slug>` (a creator's route, for its
@@ -378,6 +439,10 @@ const postCapture = async (owner: { partner_id: string } | { invite: string }): 
  * Returns this browser's stored click id or, on a first visit, the one the
  * capture just returned. Null when there is no partner to credit: the store
  * links built from it are then the bare ones, which is the honest link.
+ *
+ * The page that mounts it owns the capture of its load (`pageOwnsItsCapture`):
+ * with no partner to credit (the internal Tuggi client, a route without an
+ * author, `/download` without `?ID=`) it writes the visit instead (#1370).
  *
  * Mount it ONCE per page. The guard is a ref, so two components calling it
  * would each send a capture.
@@ -424,12 +489,16 @@ export function usePartnerFirstTouch(partnerId: string | undefined): string | nu
     // this — the server refuses the POST on its own (`attributionGateOf`, and
     // it runs before anything else), so a refused visit still gets no row, no
     // cookie and no click id.
-    // The internal Tuggi client refers nobody, and a malformed id can never
-    // match an install: neither is worth a row.
-    if (!isAttributablePartnerId(partnerId)) return;
     if (captureStartedRef.current) return;
     captureStartedRef.current = true;
-
+    // The internal Tuggi client refers nobody, and a malformed id can never
+    // match an install: neither is worth a partner's row, and the load writes
+    // its visit instead, when it came from outside.
+    if (!isAttributablePartnerId(partnerId)) {
+      captureVisitOnce();
+      return;
+    }
+    spendPageLoadCapture();
     postCapture({ partner_id: partnerId }).then(setCapturedClickId);
   }, [partnerId, storedClickId]);
 
@@ -453,8 +522,12 @@ export function usePartnerFirstTouch(partnerId: string | undefined): string | nu
 export function useInviteClick(invite: string | undefined): void {
   const startedRef = useRef(false);
   useEffect(() => {
+    // The page is an invite's whatever its path reads as (`/@nome`), so the
+    // store links of the whole load carry the invite's origin (#1370).
+    pinArrivalOrigin(INVITE_ORIGIN);
     if (!invite || startedRef.current) return;
     startedRef.current = true;
+    spendPageLoadCapture();
     void postCapture({ invite }).then((clickId) => {
       if (clickId) sendIpComplementOnce(clickId);
     });

@@ -14,6 +14,7 @@ import ApolloTracker from "@/components/global/ApolloTracker";
 import { CookieBanner } from "@/components/global/CookieBanner";
 import { AttributionGateProvider } from "@/components/global/AttributionGateProvider";
 import { AttributionIpComplement } from "@/components/global/AttributionIpComplement";
+import { VisitCapture } from "@/components/global/VisitCapture";
 import { JsonLd } from "@/components/global/JsonLd";
 import { buildAlternates } from "@/lib/seo";
 import "@/app/globals.css";
@@ -103,6 +104,9 @@ export default async function RootLayout({
                 that comes back through any OTHER page. Inside the provider on
                 purpose: the id it reads is gated by it. */}
             <AttributionIpComplement />
+            {/* The visit of a load from outside the site (#1370): one row with
+                its origin, through the same gate as every capture. */}
+            <VisitCapture />
             <GlobalHeader currentLocale={locale} />
             <main id="main-content" className="min-h-screen bg-tuggi-bg">
               {children}

@@ -309,12 +309,10 @@ test.describe("BR-ROTA-005 item 8.a: the route's Play link carries the slug and 
     expect(referrer.split("&").filter((pair) => !pair.includes("="))).toEqual([`tuggi_click_${CLICK_ID}`]);
   });
 
-  test("without a click id, or with one that is not a UUID, nothing but the slug and the tags", () => {
+  test("without a click id, or with one that is not a UUID, nothing but the slug (and the visit's origin, #1370)", () => {
     for (const clickId of [null, undefined, "", "not-a-uuid", CREATOR_PARTNER_ID.slice(1)]) {
       const referrer = referrerOf(routePlayStoreUrl(CREATOR_ROUTE, clickId));
-      expect(referrer).toBe(
-        `utm_source=tuggi_site&utm_medium=route_link&utm_campaign=route&tuggi_route=${CREATOR_ROUTE}`
-      );
+      expect(referrer).toBe(`tuggi_route=${CREATOR_ROUTE}`);
     }
   });
 });
@@ -409,13 +407,22 @@ test.describe("BR-ROTA-005 item 8.a: the page of a creator's route captures for 
     [CMS_ROUTE, "a CMS route credits nobody"],
     ["litoral-norte", "PGRST202, the meta not applied yet"],
   ] as const) {
-    test(`no author, no capture: ${why}, and the page still renders whole`, async ({ page }) => {
+    test(`no author, no partner capture but the visit: ${why}, and the page still renders whole`, async ({ page }) => {
       const posts = capturesOn(page);
+      // Nobody's capture, only the visit of the load (#1370): one POST with no
+      // partner. Its IPv4 complement is a keepalive request `networkidle`
+      // never sees finish, so the answer is what the test waits for.
+      const captured = page.waitForResponse(
+        (res) => new URL(res.url()).pathname === "/api/attribution" && res.request().method() === "POST"
+      );
       await page.goto(`/r/${slug}`);
       await expect(page.getByTestId("route-available")).toBeVisible();
       await expect(page.getByTestId("route-code")).toBeVisible();
-      await page.waitForLoadState("networkidle");
-      expect(posts).toEqual([]);
+      await captured;
+      await page.waitForTimeout(1000);
+      expect(posts).toHaveLength(1);
+      expect(JSON.parse(posts[0])).not.toHaveProperty("partner_id");
+      expect(JSON.parse(posts[0])).toMatchObject({ landing_page: "route" });
     });
   }
 

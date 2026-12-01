@@ -48,13 +48,13 @@ export function AppDownloadButton({
   // inside the tap below (BR-B2B-002, contract §5).
   const clickId = useAttributionClickId();
   const writeClipboardToken = useAttributionClipboardWrite();
-  const { appStoreUrl, trackStoreClick } = useStoreCampaign();
+  const { appStoreUrl, origin, trackStoreClick } = useStoreCampaign();
 
   const href =
     platform === "ios"
       ? appStoreUrl
       : platform === "android"
-        ? buildPlayStoreUrl(clickId)
+        ? buildPlayStoreUrl(clickId, origin)
         : TUGGI_LANDING;
 
   const isStore = href.startsWith("http");

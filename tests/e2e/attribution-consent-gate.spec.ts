@@ -1,6 +1,8 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
 import { E2E_EDGE_SHARED_SECRET, MOCK_SUPABASE_PORT } from "../../playwright.config";
 import { PLAY_STORE_URL } from "../../src/lib/app-meta";
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 import {
   ATTRIBUTION_COOKIE,
   UUID_PATTERN,
@@ -299,7 +301,9 @@ test.describe("the partner page in a gated territory", () => {
     expect(await attributionCookie()).toBeUndefined();
     const playLink = page.locator('a[href*="play.google.com"]:visible');
     await expect(playLink).toHaveCount(1);
-    expect(await playLink.getAttribute("href")).toBe(PLAY_STORE_URL);
+    // Since #1370 the link carries the visit's origin (utm_* pairs), never a click.
+    expect(await playLink.getAttribute("href")).toMatch(new RegExp(`^${escapeRegExp(PLAY_STORE_URL)}`));
+    expect(await playLink.getAttribute("href")).not.toContain("tuggi_click_");
 
     await page.getByRole("button", { name: /^accept$/i }).click();
 
@@ -308,7 +312,7 @@ test.describe("the partner page in a gated territory", () => {
     await expect.poll(async () => (await attributionCookie())?.value ?? null).not.toBeNull();
     await expect
       .poll(async () => playLink.getAttribute("href"))
-      .toContain("referrer=tuggi_click_");
+      .toContain("tuggi_click_");
   });
 
   test("BR-USUARIO-033: declining leaves the page working and the capture off", async ({
@@ -321,10 +325,9 @@ test.describe("the partner page in a gated territory", () => {
     // The tourist still gets the app: the install is organic, the partner earns
     // nothing from it, and that price was decided knowing what it is (item 5).
     expect((await page.context().cookies()).find((c) => c.name === ATTRIBUTION_COOKIE)).toBeUndefined();
-    await expect(page.locator('a[href*="play.google.com"]:visible')).toHaveAttribute(
-      "href",
-      PLAY_STORE_URL
-    );
+    const href = await page.locator('a[href*="play.google.com"]:visible').getAttribute("href");
+    expect(href).toMatch(new RegExp(`^${escapeRegExp(PLAY_STORE_URL)}`));
+    expect(href).not.toContain("tuggi_click_");
   });
 });
 
@@ -445,7 +448,7 @@ test.describe("a first touch the browser already carries", () => {
     const hrefs = await playHrefs(page);
     expect(hrefs.length, "the page under test has no Play exit to prove anything with").toBeGreaterThan(0);
     for (const href of hrefs) {
-      expect(href, "a Play exit carried the token in a gated territory").toBe(PLAY_STORE_URL);
+      expect(href, "a Play exit carried the token in a gated territory").not.toContain("tuggi_click_");
     }
   });
 

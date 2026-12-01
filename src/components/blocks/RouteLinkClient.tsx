@@ -129,9 +129,9 @@ export function RouteStoreBadge({
   const t = useTranslations("RouteLink");
   const tHero = useTranslations("Home.Hero");
   const [copiedLink, setCopiedLink] = useState(false);
-  const { appStoreUrl, trackStoreClick } = useStoreCampaign();
+  const { appStoreUrl, origin, trackStoreClick } = useStoreCampaign();
   const clickId = usePartnerFirstTouch(partnerId);
-  const playStoreUrl = slug ? routePlayStoreUrl(slug, clickId) : buildPlayStoreUrl(clickId);
+  const playStoreUrl = slug ? routePlayStoreUrl(slug, clickId, origin) : buildPlayStoreUrl(clickId, origin);
 
   const onTap = (store: "app_store" | "play_store") => {
     trackStoreClick(store, "route_link", slug ? { route_slug: slug } : undefined);

@@ -17,6 +17,8 @@ import { registerCaptureAttempt, registerEchoAttempt } from "@/lib/attribution-l
 import { attributionGateOf } from "@/lib/consent";
 import { inviterOfInvite } from "@/lib/referral";
 import { queryUtmOf, VISIT_UTM_KEYS } from "@/lib/store-click";
+import { INVITE_ORIGIN, originColumnsOf, originFieldsOf, type ArrivalOrigin } from "@/lib/arrival-origin";
+import { isDeclaredRobot } from "@/lib/public-page";
 
 /**
  * The capture of a partner click — BR-B2B-002, and the contract is
@@ -45,6 +47,14 @@ import { queryUtmOf, VISIT_UTM_KEYS } from "@/lib/store-click";
  * owner (BR-B2B-037 item 6.d), and it neither reads nor writes `tuggi_attr`: an
  * opening does one thing (item 6.c), so the invite never echoes nor plants a
  * partner's first touch. See `captureInvite`.
+ *
+ * AND THE VISIT OF ANY PAGE (#1370, epic #1367): a body with neither
+ * `partner_id` nor `invite` is the load of a page that came from outside the
+ * site, and it writes a row with no owner that only says where the visit came
+ * from (`origin_source`, `origin_medium`, `landing_page` and the raw UTM), for
+ * the install origin the app records. Same gate, same budget, same `201 {
+ * click_id }`, and it neither reads nor writes `tuggi_attr`. See
+ * `captureVisit`. Every row, of any owner, carries the origin since then.
  *
  * service_role, deliberately — not the publishable key `/api/leads` uses.
  *
@@ -136,20 +146,29 @@ function refuseWithoutConsent(): NextResponse {
   );
 }
 
-/** Who a click row belongs to: a partner, or the account behind an invite. Never both (CHECK `click_fingerprints_one_owner_ck`). */
-type ClickOwner = { partner_id: string } | { inviter_profile_id: string };
+/**
+ * Who a click row belongs to: a partner, the account behind an invite, or
+ * nobody (a visit, #1370). Never two (CHECK `click_fingerprints_one_owner_ck`,
+ * at most one since epic #1367).
+ */
+type ClickOwner = { partner_id: string } | { inviter_profile_id: string } | Record<string, never>;
+
+type OriginColumns = Pick<ArrivalOrigin, "origin_source" | "origin_medium" | "landing_page">;
+
+/** The descriptive columns of a row: they say where the visit came from, and they are not the click. */
+type ClickDescription = Partial<ClickUtm & OriginColumns>;
 
 /**
  * Writes one row in `drive.click_fingerprints` and answers its id, the
  * `click_id` (contract §1). Throws when no id came back: the caller answers
  * 500 and the page retries once.
  *
- * ONLY A PARTNER'S ROW CARRIES THE CAMPAIGN. An invite's row keeps the three
- * UTM columns null whatever the body sent (BR-MONETIZACAO-085 item 2.g.i: the
- * categories and the gate of BR-USUARIO-032, without the UTM), so the columns
- * are not even sent for it and the database default stands.
+ * `description` is what the caller decided the row says about the visit: the
+ * partner's and the visit's carry the UTM and the origin; the invite's only
+ * its own origin, no UTM (BR-MONETIZACAO-085 item 2.g.i: the categories and
+ * the gate of BR-USUARIO-032, without the UTM).
  */
-async function writeClick(owner: ClickOwner, data: Record<string, unknown>): Promise<string> {
+async function writeClick(owner: ClickOwner, data: Record<string, unknown>, description: ClickDescription): Promise<string> {
   const row = {
     ...owner,
     // NO ADDRESS COLUMN AT ALL — see the reading in POST. `ip_address` was
@@ -165,23 +184,24 @@ async function writeClick(owner: ClickOwner, data: Record<string, unknown>): Pro
   };
   // The id IS the deliverable: without it the site has nothing to put in
   // the store link, and the download goes out unattributed.
-  const insertClick = (values: typeof row | (typeof row & ClickUtm)) =>
+  const insertClick = (values: typeof row | (typeof row & ClickDescription)) =>
     supabase.schema("drive").from("click_fingerprints").insert([values]).select("id").single();
 
-  const withCampaign = "partner_id" in owner;
-  let { data: inserted, error } = await insertClick(withCampaign ? { ...row, ...utmColumnsOf(data) } : row);
+  let { data: inserted, error } = await insertClick({ ...row, ...description });
 
-  // THE CAMPAIGN NEVER COSTS THE CLICK. The click is the commission
-  // (BR-B2B-002); the campaign only describes it (BR-USUARIO-032 item 2).
-  // A statement the database refused carries a code and wrote nothing, so
-  // writing it again without the three columns is safe, and it is what keeps
-  // a rollback of `20261125160000` (PGRST204, an unknown column) or a value
-  // the column cannot take from silently ending every partner's attribution
-  // (contract `metricas-do-parceiro.md` §8). A failure without a code may
-  // have reached the database, and it is not repeated: that would be a
-  // second row for one visit.
-  if (withCampaign && error?.code) {
-    console.warn("[attribution] click refused with its campaign, written without it", {
+  // THE DESCRIPTION NEVER COSTS THE CLICK. A partner's click is the
+  // commission (BR-B2B-002) and an invite's is the suggestion; the campaign
+  // and the origin only describe them (BR-USUARIO-032 item 2). A statement
+  // the database refused carries a code and wrote nothing, so writing it again
+  // bare is safe, and it is what keeps a rollback of `20261125160000` or of
+  // the origin columns (PGRST204, an unknown column) or a value a column
+  // cannot take from silently ending every partner's attribution (contract
+  // `metricas-do-parceiro.md` §8). A failure without a code may have reached
+  // the database, and it is not repeated: that would be a second row for one
+  // visit. A visit is not retried bare: without its origin it says nothing.
+  const owned = Object.keys(owner).length > 0;
+  if (owned && error?.code) {
+    console.warn("[attribution] click refused with its description, written without it", {
       code: error.code,
     });
     ({ data: inserted, error } = await insertClick(row));
@@ -246,12 +266,40 @@ async function captureInvite(data: Record<string, unknown>, address: string): Pr
     // @. Not the partner's rule: there a lost write is a lost commission and
     // has to surface. The code only: no address, no @, no account.
     try {
-      clickId = await writeClick({ inviter_profile_id: inviter }, data);
+      clickId = await writeClick({ inviter_profile_id: inviter }, data, originFieldsOf(INVITE_ORIGIN));
     } catch (error: unknown) {
       const code = error && typeof error === "object" && "code" in error ? error.code : undefined;
       console.warn("[attribution] invite click not written", { code: typeof code === "string" ? code : "none" });
     }
   }
+  return NextResponse.json({ click_id: clickId }, { status: 201 });
+}
+
+/**
+ * The visit of a page from outside the site (#1370, epic #1367): one row with
+ * no owner, its origin and its UTM. It is what lets the app record where an
+ * install came from when no partner and no invite brought it, matched by the
+ * IPv4 the page completes afterwards (contract §4a).
+ *
+ * Reached only after the consent gate, and it spends the same write budget
+ * before anything in the body is trusted. A declared robot is answered
+ * without a row and without spending it: a crawler that runs the page's script
+ * is not a visit anyone installs from. A body without a usable origin is a
+ * 400: the row would say nothing.
+ *
+ * `tuggi_attr` is neither read nor written: a visit is nobody's first touch.
+ */
+async function captureVisit(req: Request, data: Record<string, unknown>, address: string): Promise<NextResponse> {
+  if (isDeclaredRobot(req.headers.get("user-agent"))) {
+    return NextResponse.json({ click_id: null }, { status: 200 });
+  }
+  const limit = await registerCaptureAttempt(address);
+  if (!limit.allowed) return tooManyRequests("too_many_captures", limit.retryAfterSeconds);
+
+  const origin = originColumnsOf(data);
+  if (!origin) return NextResponse.json({ error: "Invalid origin" }, { status: 400 });
+
+  const clickId = await writeClick({}, data, { ...utmColumnsOf(data), ...origin });
   return NextResponse.json({ click_id: clickId }, { status: 201 });
 }
 
@@ -309,6 +357,10 @@ export async function POST(req: Request) {
     // read, because the invite never touches `tuggi_attr` (BR-B2B-037 item 6.c).
     if (data.invite !== undefined) return await captureInvite(data, address);
 
+    // A visit (#1370): no owner named at all. Its own branch, before the
+    // cookie is read, for the same reason as the invite.
+    if (data.partner_id === undefined) return await captureVisit(req, data, address);
+
     // FIRST TOUCH, ENFORCED ON THE SERVER (BR-B2B-002). The browser also skips
     // the call when it already holds a cookie, but that check is a page away
     // from the write and this one is not: a visitor who scanned a second QR
@@ -357,7 +409,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid partner_id" }, { status: 400 });
     }
 
-    const clickId = await writeClick({ partner_id: partnerId }, data);
+    // The origin of the partner's row is the page's, when it is usable; a
+    // malformed one is dropped, never the click.
+    const clickId = await writeClick({ partner_id: partnerId }, data, {
+      ...utmColumnsOf(data),
+      ...(originColumnsOf(data) ?? {}),
+    });
 
     const response = NextResponse.json(
       { click_id: clickId, partner_id: partnerId, first_touch: true },

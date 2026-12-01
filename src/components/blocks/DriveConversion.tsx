@@ -17,7 +17,7 @@ export function DriveConversion() {
   // iOS has no install-referrer equivalent (BR-B2B-002, contract §5).
   const clickId = useAttributionClickId();
   const writeClipboardToken = useAttributionClipboardWrite();
-  const { appStoreUrl, trackStoreClick } = useStoreCampaign();
+  const { appStoreUrl, origin, trackStoreClick } = useStoreCampaign();
 
   const onStore = (store: "app_store" | "play_store") => {
     if (store === "app_store") void writeClipboardToken();
@@ -65,7 +65,7 @@ export function DriveConversion() {
             </a>
 
             <a
-              href={buildPlayStoreUrl(clickId)}
+              href={buildPlayStoreUrl(clickId, origin)}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => onStore("play_store")}

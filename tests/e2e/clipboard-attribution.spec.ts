@@ -154,7 +154,7 @@ async function captureFirstTouch(page: Page): Promise<string> {
  * `pointer-events: none`, which has a test of its own below.
  */
 async function tapEveryAppStoreLink(page: Page): Promise<number> {
-  const links = page.locator(`a[href="${APP_STORE_URL}"]`);
+  const links = page.locator(`a[href^="${APP_STORE_URL}"]`);
   const count = await links.count();
   let tapped = 0;
   for (let i = 0; i < count; i++) {
@@ -275,7 +275,7 @@ test.describe("every App Store CTA writes the token, inside the tap", () => {
     // The bar is parked off-screen until the hero scrolls away, so it is the
     // one exit that cannot be tapped from a page load.
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight * 0.45));
-    const bar = page.locator(`a[href="${APP_STORE_URL}"]`).last();
+    const bar = page.locator(`a[href^="${APP_STORE_URL}"]`).last();
     await expect(bar).toBeVisible();
     await bar.click();
 
@@ -312,7 +312,7 @@ test.describe("every App Store CTA writes the token, inside the tap", () => {
     const clickId = await captureFirstTouch(page);
 
     await page.goto("/en");
-    await page.locator(`a[href="${APP_STORE_URL}"]`).first().click();
+    await page.locator(`a[href^="${APP_STORE_URL}"]`).first().click();
 
     // The spy delegates to the real API, so this reads what an iPhone would
     // hand `InstallReferrerService.readClipboardToken` on first launch.
