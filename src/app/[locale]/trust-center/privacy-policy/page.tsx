@@ -115,6 +115,14 @@ export default async function PrivacyPolicyPage({ params }: { params: Promise<{ 
               `tuggi_click_` in the Play link (085 item 2.e.i), so it says nothing about
               section 3. */}
           <li>{t.rich("s1Item21", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
+          {/* `s1Item22` is the visit to any page of the site and the install origin kept
+              on the account (#1371, epic #1367): BR-USUARIO-032 items 1, 2.f, 3, 4 and 5,
+              BR-USUARIO-033 items 5 and 8. In a gated territory the visit is not recorded
+              even with consent and the Play link goes without the origin label; the App
+              Store `ct` is outside the gate. The `ct` sentence left `s1Item8` because the
+              `ct` is now the origin, not the campaign. No legal basis named, like
+              `s1Item8` and `s1Item21`. */}
+          <li>{t.rich("s1Item22", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
           {/* `s1Item9` is the date of birth of the demographic collection —
               card #722, and the transparency BR-USUARIO-043 item 7.d.iv
               charges before the merge of #744 (LGPD Art. 14, §6). What it has
