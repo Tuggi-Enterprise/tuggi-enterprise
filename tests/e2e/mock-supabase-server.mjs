@@ -471,6 +471,9 @@ const inviteOwnerOf = (input) => {
 };
 /** Every `p_invite` the click route asked about, in order. */
 const inviteOwnerLookups = [];
+/** A user agent whose click the double refuses as Postgres refuses a NUL (22P05): the write fails after the owner is known. */
+const INSERT_REFUSED_USER_AGENT = "e2e-insert-refused";
+
 /** A code the double answers as if the function were not deployed (PGRST202), for the route's "same answer" proof. */
 const INVITE_OWNER_FUNCTION_MISSING = "XPGRST";
 /** Every `p_name` `partner.resolve_public_page` was asked about, in order. */
@@ -1020,6 +1023,19 @@ const server = http.createServer((req, res) => {
       try {
         const rows = JSON.parse(raw);
         const list = Array.isArray(rows) ? rows : [rows];
+        // Postgres refuses NUL in `text` (22P05) and writes nothing; the route
+        // must never let one through. The second trigger forces the same
+        // refusal past the route's cleaning, for the invite's "same answer".
+        if (
+          list.some(
+            (row) =>
+              String(row?.user_agent ?? "").startsWith(INSERT_REFUSED_USER_AGENT) ||
+              Object.values(row ?? {}).some((value) => typeof value === "string" && value.includes("\u0000"))
+          )
+        ) {
+          sendJson(res, 400, { code: "22P05", message: "unsupported Unicode escape sequence" });
+          return;
+        }
         if (list.some((row) => row?.utm_campaign === UTM_COLUMN_MISSING_CAMPAIGN)) {
           sendJson(res, 400, {
             code: "PGRST204",

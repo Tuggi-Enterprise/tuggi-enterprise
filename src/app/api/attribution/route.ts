@@ -10,6 +10,7 @@ import {
   readCookie,
   serializeAttribution,
   UUID_PATTERN,
+  withoutControlCharacters,
 } from "@/lib/attribution";
 import { clientAddressOf, requestCameThroughOurEdge } from "@/lib/rate-limit";
 import { registerCaptureAttempt, registerEchoAttempt } from "@/lib/attribution-limits";
@@ -59,12 +60,15 @@ import { queryUtmOf, VISIT_UTM_KEYS } from "@/lib/store-click";
  */
 const supabase = getSupabaseClient("serviceRole");
 
-/** Free-text fields are stored as written; cap them so a row stays a row. */
+/**
+ * Free-text fields are stored as written, minus control characters (a NUL is a
+ * 22P05 in Postgres); cap them so a row stays a row.
+ */
 const MAX_FIELD_LENGTH = 512;
 
 function readText(value: unknown, fallback: string): string {
   if (typeof value !== "string") return fallback;
-  const trimmed = value.trim();
+  const trimmed = withoutControlCharacters(value).trim();
   return trimmed ? trimmed.slice(0, MAX_FIELD_LENGTH) : fallback;
 }
 
@@ -211,7 +215,8 @@ async function writeClick(owner: ClickOwner, data: Record<string, unknown>): Pro
  *
  * ONE ANSWER FOR EVERY INVITE (BR-B2B-037 item 6.d): the same 201 and the same
  * `{ click_id }` whether a row was written or the invite is nobody's (a name of
- * nobody, a partner's name or code, the function missing, the lookup failing).
+ * nobody, a partner's name or code, the function missing, the lookup failing,
+ * the write failing).
  * Without an owner the id is a fresh uuid that names no row: the page sends it
  * to `attribution-ip`, which answers an unknown id with the same silent 204.
  * Otherwise this door would tell anyone who has an account, which is exactly
@@ -233,7 +238,20 @@ async function captureInvite(data: Record<string, unknown>, address: string): Pr
   }
 
   const inviter = typeof data.invite === "string" ? await inviterOfInvite(data.invite) : null;
-  const clickId = inviter ? await writeClick({ inviter_profile_id: inviter }, data) : crypto.randomUUID();
+  let clickId = crypto.randomUUID();
+  if (inviter) {
+    // A FAILED WRITE ANSWERS LIKE NO OWNER (item 6.d). Letting it reach the
+    // 500 of POST would answer differently only for a name that has an
+    // account. The cost is one lost suggestion; the friend still pastes the
+    // @. Not the partner's rule: there a lost write is a lost commission and
+    // has to surface. The code only: no address, no @, no account.
+    try {
+      clickId = await writeClick({ inviter_profile_id: inviter }, data);
+    } catch (error: unknown) {
+      const code = error && typeof error === "object" && "code" in error ? error.code : undefined;
+      console.warn("[attribution] invite click not written", { code: typeof code === "string" ? code : "none" });
+    }
+  }
   return NextResponse.json({ click_id: clickId }, { status: 201 });
 }
 

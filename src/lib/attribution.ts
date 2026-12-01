@@ -197,13 +197,23 @@ export function normalizeLanguage(value: unknown): string | null {
 }
 
 /**
+ * The text without C0 control characters and DEL (U+0000 to U+001F, U+007F).
+ * Postgres refuses NUL in `text` (22P05), so a body carrying one turned an
+ * ordinary write into a 500; the others are never part of a user agent or a
+ * zone, and a log line is better without them.
+ */
+export function withoutControlCharacters(value: string): string {
+  return value.replace(/[\u0000-\u001F\u007F]/g, "");
+}
+
+/**
  * An IANA zone, or NULL. `Etc/Unknown` is what `Intl` answers when the host
  * has no zone, and storing it made 33% of the rows match each other by
  * agreeing on their own ignorance.
  */
 export function normalizeTimezone(value: unknown): string | null {
   if (typeof value !== "string") return null;
-  const trimmed = value.trim();
+  const trimmed = withoutControlCharacters(value).trim();
   if (!trimmed || trimmed.toLowerCase() === "etc/unknown") return null;
   return trimmed.slice(0, 50);
 }

@@ -183,6 +183,61 @@ test.describe("POST /api/attribution with an invite — #1365", () => {
     expect(await inviteOwnerLookups(request)).toContain(FUNCTION_MISSING_CODE);
   });
 
+  test("BR-B2B-037 6.d: control characters in the body are cleaned, and the answer is the same with and without an owner", async ({
+    request,
+  }) => {
+    // Postgres refuses NUL in `text` (22P05): before the cleaning, the owned
+    // invite answered 500 here and the unowned one 201.
+    const label = uniqueUserAgent("nul");
+    const owned = await postClick(request, {
+      invite: AT,
+      user_agent: `${label}\u0000\u0007`,
+      timezone: "America/Sao_Paulo\u0000",
+    });
+    const nobody = await postClick(request, { invite: "@nobody.at.all", user_agent: `${label}\u0000` });
+    expect(owned.status()).toBe(201);
+    expect(nobody.status()).toBe(owned.status());
+    const ownedBody = await owned.json();
+    const nobodyBody = await nobody.json();
+    expect(Object.keys(nobodyBody)).toEqual(Object.keys(ownedBody));
+    expect(ownedBody.click_id).toMatch(UUID_PATTERN);
+    expect(nobodyBody.click_id).toMatch(UUID_PATTERN);
+
+    // The owned row is written, clean; the unowned one writes nothing.
+    expect(await storedRow(request, ownedBody.click_id)).toMatchObject({
+      inviter_profile_id: INVITER_ID,
+      user_agent: label,
+      timezone: "America/Sao_Paulo",
+    });
+    expect(await rowsWrittenBy(request, label)).toHaveLength(1);
+
+    // The partner's capture is cleaned by the same reading, so it writes instead of a 500.
+    const partner = await postClick(request, { partner_id: uniquePartnerId(), user_agent: `${label}-partner\u0000` });
+    expect(partner.status()).toBe(201);
+    expect((await storedRow(request, (await partner.json()).click_id))?.user_agent).toBe(`${label}-partner`);
+  });
+
+  test("BR-B2B-037 6.d: when the database refuses the invite's row, the answer is still the one of an invite that wrote", async ({
+    request,
+  }) => {
+    // The double refuses this user agent as Postgres refuses a NUL (22P05),
+    // after the owner is known (`mock-supabase-server.mjs`).
+    const userAgent = `e2e-insert-refused-${Math.random().toString(36).slice(2)}`;
+    const reference = await postClick(request, { invite: CODE });
+    const referenceBody = await reference.json();
+
+    for (const invite of [AT, CODE, "@nobody.at.all"]) {
+      const res = await postClick(request, { invite, user_agent: userAgent });
+      expect(res.status(), invite).toBe(reference.status());
+      expect(res.headers()["content-type"], invite).toBe(reference.headers()["content-type"]);
+      const body = await res.json();
+      expect(Object.keys(body), invite).toEqual(Object.keys(referenceBody));
+      expect(body.click_id, invite).toMatch(UUID_PATTERN);
+      expect(await storedRow(request, body.click_id), invite).toBeNull();
+    }
+    expect(await rowsWrittenBy(request, userAgent)).toEqual([]);
+  });
+
   test("BR-B2B-037 6.c: a body naming an invite and a partner is refused", async ({ request }) => {
     const res = await postClick(request, { invite: AT, partner_id: uniquePartnerId() });
     expect(res.status()).toBe(400);
