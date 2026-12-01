@@ -111,12 +111,19 @@ test.describe("when the notice asks", () => {
     expect(consentPromptNeeded(answeredInGate, false)).toBe(false);
   });
 
-  test("BR-USUARIO-033 8.d: a switch not shown keeps what it had, the legacy yes included", () => {
+  test("BR-USUARIO-033 8.d: the legacy yes lasts only until the new notice is answered, so a Brazil answer leaves the unshown switches unanswered", () => {
     const legacy = parseConsent(LEGACY_CONSENT_GRANTED);
-    expect(answerConsent(legacy, false, { audience: false }).answers).toEqual({
-      attribution: "granted",
+    const answeredInBrazil = answerConsent(legacy, false, { audience: false });
+    expect(answeredInBrazil.answers).toEqual({
+      attribution: "unanswered",
       origin: "unanswered",
       audience: "denied",
+    });
+    // A switch not shown keeps what a current-version answer gave it.
+    expect(answerConsent(answeredInBrazil, false, { audience: true }).answers).toEqual({
+      attribution: "unanswered",
+      origin: "unanswered",
+      audience: "granted",
     });
     // In the gate the three are shown, so the three are answered.
     expect(answerConsent(legacy, true, { origin: true }).answers).toEqual({

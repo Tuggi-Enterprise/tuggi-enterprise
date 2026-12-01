@@ -153,7 +153,12 @@ export function answerConsent(
   gated: boolean,
   choice: Partial<Record<ConsentPurpose, boolean>>
 ): StoredConsent {
-  const answers = { ...(previous?.answers ?? { attribution: "unanswered", origin: "unanswered", audience: "unanswered" }) };
+  // An answer from an older notice only lasts until the new one is answered
+  // (BR-USUARIO-033 8.d). Carrying it into keys this notice did not show would
+  // let a Brazil answer stand for the gated territory (edge case "Resposta dada
+  // fora do território de gate").
+  const carried = previous?.version === CONSENT_VERSION ? previous.answers : null;
+  const answers = { ...(carried ?? { attribution: "unanswered", origin: "unanswered", audience: "unanswered" }) };
   for (const purpose of purposesShown(gated)) answers[purpose] = choice[purpose] ? "granted" : "denied";
   return { version: CONSENT_VERSION, answers };
 }
