@@ -109,6 +109,12 @@ export default async function PrivacyPolicyPage({ params }: { params: Promise<{ 
               BR-USUARIO-032 items 1, 3 and 6 still declare 90 days; that is
               `produto`'s to move, and it does not hold this page. */}
           <li>{t.rich("s1Item8", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
+          {/* `s1Item21` is the invite page's click (#1365, BR-USUARIO-032 items 1 and 2.e,
+              BR-MONETIZACAO-085 item 2.g): same table and gate as `s1Item8`, but its own
+              surface and purpose, so its own item. No campaign, no cookie, and no
+              `tuggi_click_` in the Play link (085 item 2.e.i), so it says nothing about
+              section 3. */}
+          <li>{t.rich("s1Item21", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
           {/* `s1Item9` is the date of birth of the demographic collection —
               card #722, and the transparency BR-USUARIO-043 item 7.d.iv
               charges before the merge of #744 (LGPD Art. 14, §6). What it has
