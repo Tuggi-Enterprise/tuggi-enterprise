@@ -38,11 +38,12 @@ import { queryUtmOf, VISIT_UTM_KEYS } from "@/lib/store-click";
  * THE SAME DOOR TAKES THE CLICK OF AN INVITE PAGE (#1365, epic #1362), and it
  * does a different, smaller thing: a body with `invite` (the @ or the code as
  * the page shows it) writes a row whose owner is the account that invited
- * (`inviter_profile_id`, `partner_id` null), resolved here and never taken from
- * the body. It passes the same consent gate and spends the same write budget,
- * and it neither reads nor writes `tuggi_attr`: an opening does one thing
- * (BR-B2B-037 item 6.c), so the invite never echoes nor plants a partner's
- * first touch. See `captureInvite`.
+ * (`inviter_profile_id`, `partner_id` null, no campaign), resolved here and
+ * never taken from the body. It passes the same consent gate and spends the
+ * same write budget, it answers the same whether or not the invite has an
+ * owner (BR-B2B-037 item 6.d), and it neither reads nor writes `tuggi_attr`: an
+ * opening does one thing (item 6.c), so the invite never echoes nor plants a
+ * partner's first touch. See `captureInvite`.
  *
  * service_role, deliberately — not the publishable key `/api/leads` uses.
  *
@@ -138,6 +139,11 @@ type ClickOwner = { partner_id: string } | { inviter_profile_id: string };
  * Writes one row in `drive.click_fingerprints` and answers its id, the
  * `click_id` (contract §1). Throws when no id came back: the caller answers
  * 500 and the page retries once.
+ *
+ * ONLY A PARTNER'S ROW CARRIES THE CAMPAIGN. An invite's row keeps the three
+ * UTM columns null whatever the body sent (BR-MONETIZACAO-085 item 2.g.i: the
+ * categories and the gate of BR-USUARIO-032, without the UTM), so the columns
+ * are not even sent for it and the database default stands.
  */
 async function writeClick(owner: ClickOwner, data: Record<string, unknown>): Promise<string> {
   const row = {
@@ -158,7 +164,8 @@ async function writeClick(owner: ClickOwner, data: Record<string, unknown>): Pro
   const insertClick = (values: typeof row | (typeof row & ClickUtm)) =>
     supabase.schema("drive").from("click_fingerprints").insert([values]).select("id").single();
 
-  let { data: inserted, error } = await insertClick({ ...row, ...utmColumnsOf(data) });
+  const withCampaign = "partner_id" in owner;
+  let { data: inserted, error } = await insertClick(withCampaign ? { ...row, ...utmColumnsOf(data) } : row);
 
   // THE CAMPAIGN NEVER COSTS THE CLICK. The click is the commission
   // (BR-B2B-002); the campaign only describes it (BR-USUARIO-032 item 2).
@@ -169,7 +176,7 @@ async function writeClick(owner: ClickOwner, data: Record<string, unknown>): Pro
   // (contract `metricas-do-parceiro.md` §8). A failure without a code may
   // have reached the database, and it is not repeated: that would be a
   // second row for one visit.
-  if (error?.code) {
+  if (withCampaign && error?.code) {
     console.warn("[attribution] click refused with its campaign, written without it", {
       code: error.code,
     });
@@ -187,18 +194,31 @@ async function writeClick(owner: ClickOwner, data: Record<string, unknown>): Pro
 
 /**
  * The click of an invite page, BR-B2B-037 item 6.b and BR-MONETIZACAO-085
- * item 2 (#1365). The row is what lets the app suggest the @ to a friend who
- * installed without pasting it (epic #1362): the person confirms, the row only
- * suggests.
+ * item 2.g.i (#1365). The row is what lets the app suggest the @ to a friend
+ * who installed without pasting it (epic #1362): the person confirms, the row
+ * only suggests.
  *
  * Reached only after the consent gate, like the partner capture, and it counts
  * against the same write budget before anything in the body is trusted.
  *
  * THE OWNER IS RESOLVED HERE, from the text the page showed, never from an id
- * in the body: `inviterOfInvite` asks the same resolver the page asked, and an
- * invite whose name has a partner page, that points to nobody, or whose owner
- * left the programme answers null. Null writes nothing and answers 200 with no
- * click: the page has nothing to retry, and the answer does not say why.
+ * in the body, and WHO GETS A ROW IS THE DATABASE'S DECISION, not this file's:
+ * `inviterOfInvite` asks the page resolver first (a name with a partner page is
+ * never an invite, item 6.c) and then `drive.invite_click_owner_v1`, which
+ * answers every account whose invite the redeem accepts, ten stamps, unlimited
+ * and the one out of the programme by item 15 included. Nothing here filters
+ * the owner further.
+ *
+ * ONE ANSWER FOR EVERY INVITE (BR-B2B-037 item 6.d): the same 201 and the same
+ * `{ click_id }` whether a row was written or the invite is nobody's (a name of
+ * nobody, a partner's name or code, the function missing, the lookup failing).
+ * Without an owner the id is a fresh uuid that names no row: the page sends it
+ * to `attribution-ip`, which answers an unknown id with the same silent 204.
+ * Otherwise this door would tell anyone who has an account, which is exactly
+ * the question the page refuses to answer. 201 and not 200 because, to the
+ * caller, a click was recorded in both cases, and it keeps this answer apart
+ * from the 200 of the consent refusal, which depends on the territory, not on
+ * the name.
  *
  * `tuggi_attr` is neither read nor written, and the answer carries no partner
  * and no account id (BR-B2B-037 item 6.c, BR-USUARIO-042).
@@ -213,9 +233,7 @@ async function captureInvite(data: Record<string, unknown>, address: string): Pr
   }
 
   const inviter = typeof data.invite === "string" ? await inviterOfInvite(data.invite) : null;
-  if (!inviter) return NextResponse.json({ click_id: null }, { status: 200 });
-
-  const clickId = await writeClick({ inviter_profile_id: inviter }, data);
+  const clickId = inviter ? await writeClick({ inviter_profile_id: inviter }, data) : crypto.randomUUID();
   return NextResponse.json({ click_id: clickId }, { status: 201 });
 }
 

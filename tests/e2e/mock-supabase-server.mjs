@@ -471,6 +471,8 @@ const inviteOwnerOf = (input) => {
 };
 /** Every `p_invite` the click route asked about, in order. */
 const inviteOwnerLookups = [];
+/** A code the double answers as if the function were not deployed (PGRST202), for the route's "same answer" proof. */
+const INVITE_OWNER_FUNCTION_MISSING = "XPGRST";
 /** Every `p_name` `partner.resolve_public_page` was asked about, in order. */
 const publicPageLookups = [];
 
@@ -1144,6 +1146,13 @@ const server = http.createServer((req, res) => {
   }
 
   if (url.pathname === "/__fingerprints" && req.method === "GET") {
+    // Every row a given user agent wrote, so a spec can prove a request wrote
+    // NOTHING without racing the other workers that share this double.
+    const userAgent = url.searchParams.get("user_agent");
+    if (userAgent) {
+      sendJson(res, 200, { rows: [...fingerprintsById.values()].filter((row) => row.user_agent === userAgent) });
+      return;
+    }
     const partnerId = url.searchParams.get("partner_id");
     const id = url.searchParams.get("id");
     sendJson(res, 200, {
@@ -1350,6 +1359,10 @@ const server = http.createServer((req, res) => {
         // Malformed body: nobody's invite.
       }
       inviteOwnerLookups.push(invite);
+      if (invite === INVITE_OWNER_FUNCTION_MISSING) {
+        sendJson(res, 404, { code: "PGRST202", message: "Could not find the function drive.invite_click_owner_v1" });
+        return;
+      }
       sendJson(res, 200, inviteOwnerOf(invite));
     });
     return;

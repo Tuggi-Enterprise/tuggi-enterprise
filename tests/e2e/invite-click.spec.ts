@@ -21,8 +21,10 @@ import { visitorHeaders } from "./visitor-headers";
  *
  *  - by @ and by code the row is the inviter's, and the answer carries neither
  *    the account nor a partner (BR-B2B-037 item 6.b, BR-USUARIO-042);
- *  - an invite that is nobody's, and a name that has a partner page, write
- *    nothing (BR-B2B-037 items 6.a and 6.c);
+ *  - an invite that is nobody's, a name that has a partner page and a lookup
+ *    without the function write nothing, and answer exactly like an invite
+ *    that wrote (BR-B2B-037 items 6.a, 6.c and 6.d);
+ *  - the invite's row carries no campaign (BR-MONETIZACAO-085 item 2.g.i);
  *  - the consent gate and the write budget are the partner capture's
  *    (BR-USUARIO-033, contract §10; `attribution-limits.ts`);
  *  - `tuggi_attr` is neither read nor written (BR-B2B-037 item 6.c);
@@ -63,6 +65,18 @@ async function storedRow(request: APIRequestContext, clickId: string) {
   return (await res.json()).row as Record<string, unknown> | null;
 }
 
+/** Every row written with this user agent: how a spec proves a request wrote nothing. */
+async function rowsWrittenBy(request: APIRequestContext, userAgent: string) {
+  const res = await request.get(`${MOCK_BASE}/__fingerprints?user_agent=${encodeURIComponent(userAgent)}`);
+  expect(res.ok()).toBe(true);
+  return (await res.json()).rows as Record<string, unknown>[];
+}
+
+const uniqueUserAgent = (label: string) => `e2e-invite-click-${label}-${Math.random().toString(36).slice(2)}`;
+
+/** The function the double answers as missing (PGRST202), `mock-supabase-server.mjs`. */
+const FUNCTION_MISSING_CODE = "XPGRST";
+
 async function inviteOwnerLookups(request: APIRequestContext): Promise<string[]> {
   const res = await request.get(`${MOCK_BASE}/__invite-owner-lookups`);
   expect(res.ok()).toBe(true);
@@ -73,10 +87,15 @@ const plantsAttributionCookie = (setCookie: string | undefined) =>
   (setCookie ?? "").split(/\n|,(?=\s*\w+=)/).some((c) => c.trim().startsWith(`${ATTRIBUTION_COOKIE}=`));
 
 test.describe("POST /api/attribution with an invite — #1365", () => {
-  test("BR-B2B-037 6.b: an invite by @ writes one row owned by the account that invited, resolved on the server", async ({
+  test("BR-B2B-037 6.b, BR-MONETIZACAO-085 2.g.i: an invite by @ writes one row owned by the account that invited, with no partner and no campaign", async ({
     request,
   }) => {
-    const res = await postClick(request, { invite: AT, utm_source: "instagram" });
+    const res = await postClick(request, {
+      invite: AT,
+      utm_source: "instagram",
+      utm_medium: "story",
+      utm_campaign: "summer",
+    });
     expect(res.status()).toBe(201);
     const body = await res.json();
     // The click id and nothing else: no account id, no partner (BR-USUARIO-042).
@@ -89,10 +108,13 @@ test.describe("POST /api/attribution with an invite — #1365", () => {
       inviter_profile_id: INVITER_ID,
       language: "pt",
       timezone: "America/Sao_Paulo",
-      utm_source: "instagram",
       ip_address_v4: null,
     });
     expect(row?.partner_id ?? null).toBeNull();
+    // The body carried a campaign; the invite's row keeps none (2.g.i: without the UTM).
+    for (const column of ["utm_source", "utm_medium", "utm_campaign"]) {
+      expect(row?.[column] ?? null, column).toBeNull();
+    }
   });
 
   test("BR-MONETIZACAO-085 2.b: an invite by code is the inviter's too, typed in any case", async ({ request }) => {
@@ -104,12 +126,28 @@ test.describe("POST /api/attribution with an invite — #1365", () => {
     }
   });
 
-  test("BR-B2B-037 6.d: an invite that is nobody's writes nothing, with the same answer for all", async ({ request }) => {
+  test("BR-B2B-037 6.d, BR-MONETIZACAO-085 2.g.i: an invite that is nobody's writes nothing and answers exactly like one that wrote", async ({
+    request,
+  }) => {
+    const owned = await postClick(request, { invite: CODE });
+    const ownedBody = await owned.json();
+
     const nobody = ["@nobody.at.all", "ZZZZZZ", "not an invite", "", 42, `@${"a".repeat(100)}`];
+    const ids = new Set<string>([ownedBody.click_id]);
     for (const invite of nobody) {
-      const res = await postClick(request, { invite });
-      expect(res.status(), String(invite)).toBe(200);
-      expect(await res.json(), String(invite)).toEqual({ click_id: null });
+      const userAgent = uniqueUserAgent("nobody");
+      const res = await postClick(request, { invite, user_agent: userAgent });
+      // Same code, same shape, a valid id: nothing tells this answer from the owned one.
+      expect(res.status(), String(invite)).toBe(owned.status());
+      expect(res.headers()["content-type"], String(invite)).toBe(owned.headers()["content-type"]);
+      const body = await res.json();
+      expect(Object.keys(body), String(invite)).toEqual(Object.keys(ownedBody));
+      expect(body.click_id, String(invite)).toMatch(UUID_PATTERN);
+      // A fresh id each time, never one that names a row.
+      expect(ids.has(body.click_id), String(invite)).toBe(false);
+      ids.add(body.click_id);
+      expect(await storedRow(request, body.click_id), String(invite)).toBeNull();
+      expect(await rowsWrittenBy(request, userAgent), String(invite)).toEqual([]);
     }
     // What can never be a code or an @ is not even asked about.
     const asked = await inviteOwnerLookups(request);
@@ -118,13 +156,31 @@ test.describe("POST /api/attribution with an invite — #1365", () => {
     expect(asked.some((input) => input.includes("not an invite") || input.includes("aaaaa"))).toBe(false);
   });
 
-  test("BR-B2B-037 6.c: a name with a partner page never writes an invite, and the account is not even asked for", async ({
+  test("BR-B2B-037 6.c and 6.d: a name with a partner page never writes an invite, the account is not even asked for, and the answer is the same", async ({
     request,
   }) => {
-    const res = await postClick(request, { invite: "@e2e.criadora" });
-    expect(res.status()).toBe(200);
-    expect(await res.json()).toEqual({ click_id: null });
+    const userAgent = uniqueUserAgent("partner-page");
+    const res = await postClick(request, { invite: "@e2e.criadora", user_agent: userAgent });
+    expect(res.status()).toBe(201);
+    const body = await res.json();
+    expect(Object.keys(body)).toEqual(["click_id"]);
+    expect(body.click_id).toMatch(UUID_PATTERN);
+    expect(await rowsWrittenBy(request, userAgent)).toEqual([]);
     expect(await inviteOwnerLookups(request)).not.toContain("@e2e.criadora");
+  });
+
+  test("BR-B2B-037 6.d: without the database function (PGRST202) nothing is written and the answer is still a click", async ({
+    request,
+  }) => {
+    const userAgent = uniqueUserAgent("function-missing");
+    const res = await postClick(request, { invite: FUNCTION_MISSING_CODE, user_agent: userAgent });
+    expect(res.status()).toBe(201);
+    const body = await res.json();
+    expect(Object.keys(body)).toEqual(["click_id"]);
+    expect(body.click_id).toMatch(UUID_PATTERN);
+    expect(await storedRow(request, body.click_id)).toBeNull();
+    expect(await rowsWrittenBy(request, userAgent)).toEqual([]);
+    expect(await inviteOwnerLookups(request)).toContain(FUNCTION_MISSING_CODE);
   });
 
   test("BR-B2B-037 6.c: a body naming an invite and a partner is refused", async ({ request }) => {
@@ -168,7 +224,7 @@ test.describe("POST /api/attribution with an invite — #1365", () => {
     const address = uniqueAddress();
     for (let i = 0; i < CAPTURE_LIMIT_PER_WINDOW; i++) {
       const res = await postClick(request, { invite: "ZZZZZZ" }, { address });
-      expect(res.status(), `attempt ${i + 1}`).toBe(200);
+      expect(res.status(), `attempt ${i + 1}`).toBe(201);
     }
     const refused = await postClick(request, { invite: AT }, { address });
     expect(refused.status()).toBe(429);
@@ -227,19 +283,46 @@ test.describe("the invite page records its click — #1365", () => {
     expect(posted).toEqual([]);
   });
 
-  test("BR-MONETIZACAO-085 2.e.i: after the click is recorded, the Play link still carries the invite and no click token", async ({
+  test("BR-MONETIZACAO-085 2.e.i and 2.g.i: after the click is recorded, the Play link carries only the invite, never a click token", async ({
     page,
+    baseURL,
   }) => {
-    const [capture] = await Promise.all([page.waitForRequest(isCapture), page.goto(`/${AT}`)]);
-    expect((await capture.response())!.status()).toBe(201);
+    // The hardest case: this browser also holds a partner's first touch, so a
+    // click id is at hand. The app in the field up to 3.2.0 reads a
+    // `tuggi_click_` before `tuggi_invite` and would fill the @ with the token,
+    // and it has no OTA (#1365).
+    await page.context().addCookies([
+      {
+        name: ATTRIBUTION_COOKIE,
+        value: encodeURIComponent(
+          serializeAttribution({
+            partner_id: uniquePartnerId(),
+            click_id: "0f0f0f0f-1365-4365-8365-0f0f0f0f0f0e",
+            ts: new Date().toISOString(),
+          })
+        ),
+        url: baseURL!,
+      },
+    ]);
 
-    const play = await page
-      .getByTestId("referral-stores")
-      .locator('a[href^="https://play.google.com/"]')
-      .getAttribute("href");
-    const referrer = new URL(play!).searchParams.get("referrer") ?? "";
-    expect(new URLSearchParams(referrer).get("tuggi_invite")).toBe(AT);
-    // The app in the field reads a click token before the invite (#1365).
-    expect(referrer).not.toContain("tuggi_click_");
+    for (const [path, shown] of [
+      [`/${AT}`, AT],
+      [`/c/${CODE}`, CODE],
+      ["/@nobody.at.all", "@nobody.at.all"],
+    ]) {
+      const [capture] = await Promise.all([page.waitForRequest(isCapture), page.goto(path)]);
+      const answer = await capture.response();
+      expect(answer!.status(), path).toBe(201);
+      const { click_id } = await answer!.json();
+
+      const play = await page
+        .getByTestId("referral-stores")
+        .locator('a[href^="https://play.google.com/"]')
+        .getAttribute("href");
+      const referrer = new URL(play!).searchParams.get("referrer") ?? "";
+      expect(new URLSearchParams(referrer).get("tuggi_invite"), path).toBe(shown);
+      expect(referrer, path).not.toContain("tuggi_click_");
+      expect(referrer, path).not.toContain(click_id);
+    }
   });
 });

@@ -182,6 +182,15 @@ const INVITE_INPUT_MAX_LENGTH = 64;
  * account comes from the database and only from it: the id never travels in
  * a request body nor in a response.
  *
+ * Who among the invites gets a row is the function's decision and nobody
+ * else's (BR-MONETIZACAO-085 item 2.g.i): ten stamps, unlimited and the account
+ * out of the programme by item 15 all come back. The page resolver before it is
+ * not an owner filter, it is the side the opening falls on (BR-B2B-037 item 6.c).
+ *
+ * NEVER THROWS. A lookup that fails, the function missing (`PGRST202`)
+ * included, is null like an invite of nobody, because the route must answer
+ * both the same way (item 6.d); the error code is logged, the invite is not.
+ *
  * service_role, because the answer is an account id: the function is granted
  * to nobody else, and this module is imported only by server code.
  */
@@ -190,20 +199,25 @@ export async function inviterOfInvite(raw: string): Promise<string | null> {
   const segment = parseInviteSegment(raw);
   if (!segment) return null;
 
-  if (segment.via === "name") {
-    const page = await resolvePublicPage(segment.name);
-    if (page.state !== "not_found") return null;
-  }
+  try {
+    if (segment.via === "name") {
+      const page = await resolvePublicPage(segment.name);
+      if (page.state !== "not_found") return null;
+    }
 
-  const { data, error } = await getSupabaseClient("serviceRole")
-    .schema("drive")
-    .rpc("invite_click_owner_v1", { p_invite: lookupArgument(segment) });
-  if (error) {
-    // Only the code: the invite is a per-user identifier.
-    console.error("drive.invite_click_owner_v1 failed:", error.code ?? "unknown");
+    const { data, error } = await getSupabaseClient("serviceRole")
+      .schema("drive")
+      .rpc("invite_click_owner_v1", { p_invite: lookupArgument(segment) });
+    if (error) {
+      // Only the code: the invite is a per-user identifier.
+      console.error("drive.invite_click_owner_v1 failed:", error.code ?? "unknown");
+      return null;
+    }
+    return typeof data === "string" && UUID_PATTERN.test(data) ? data : null;
+  } catch (err) {
+    console.error("invite owner lookup threw:", (err as Error)?.name ?? "unknown");
     return null;
   }
-  return typeof data === "string" && UUID_PATTERN.test(data) ? data : null;
 }
 
 /**
