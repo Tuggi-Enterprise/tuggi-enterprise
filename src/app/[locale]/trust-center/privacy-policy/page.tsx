@@ -172,6 +172,13 @@ export default async function PrivacyPolicyPage({ params }: { params: Promise<{ 
               2026-11-24, card #1286). The phone, the contact email and the reminder channels
               join this item with #1234. */}
           <li>{t.rich("s1Item20", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
+          {/* `s1Item23` is the logbook's "write with help" draft sent to Gemini (#1394,
+              BR-ROTA-009 item 2.a) and `s1Item24` the dictation through the phone's own speech
+              service (#1395). Card #1398: the third-party AI notice lives here, in the terms
+              (`licenseItem7`) and in the creator term, never on the app screen (operator,
+              2026-12-02). No claim about model training until the operator confirms it. */}
+          <li>{t.rich("s1Item23", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
+          <li>{t.rich("s1Item24", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
           {/* `s1Item14` is the email to the tourist, card #959, BR-COMUNICACAO-020:
               it sits before `s1Item10` so "the three items below" there stays true. */}
           <li>{t.rich("s1Item14", { strong: (chunks) => <strong>{chunks}</strong> })}</li>

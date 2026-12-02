@@ -115,6 +115,9 @@ export default async function TermsOfUsePage({ params }: { params: Promise<{ loc
           <li>{t.rich("licenseItem4", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
           <li>{t.rich("licenseItem5", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
           <li>{t.rich("licenseItem6", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
+          {/* licenseItem7: the AI draft of the logbook (#1394, BR-ROTA-009 item 2.a; notice
+              placed here by card #1398). */}
+          <li>{t.rich("licenseItem7", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
         </ul>
       </section>
 
