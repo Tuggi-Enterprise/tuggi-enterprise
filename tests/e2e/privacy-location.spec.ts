@@ -108,6 +108,21 @@ test.describe("BR-USUARIO-049 — the policy tells the truth about location in e
       );
     });
 
+    test(`BR-USUARIO-049 items 1.j, 5 and 7: ${locale}.json declares yesterday's distance in the 8 a.m. summary`, () => {
+      const privacy = privacyOf(locale);
+      const morning = /\b8(h\b|\b)/;
+      const distance = /distância|distance|distancia|distanza/i;
+      const path = /trajeto|path|recorrido|percorso/i;
+
+      // Item 1.j: the use, its source (the trip path) and that it carries no position.
+      expect(privacy.s2Item3, `${locale}: s2Item3 does not name the 8 a.m. summary`).toMatch(morning);
+      expect(privacy.s2Item3, `${locale}: s2Item3 does not name the distance`).toMatch(distance);
+      expect(privacy.s2Item3, `${locale}: s2Item3 does not name the trip path`).toMatch(path);
+      // Item 5: Firebase receives the distance in the text, never the coordinate nor the path.
+      expect(privacy.s3Item2, `${locale}: s3Item2 does not say Firebase gets the distance`).toMatch(distance);
+      expect(privacy.s3Item2, `${locale}: s3Item2 does not rule out the path`).toMatch(path);
+    });
+
     test(`BR-USUARIO-049 items 1.i, 5 and 6, BR-USUARIO-043 item 10.a: ${locale}.json declares the residence question`, () => {
       const privacy = privacyOf(locale);
 
