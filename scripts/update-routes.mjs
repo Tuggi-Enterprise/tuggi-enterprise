@@ -19,6 +19,9 @@
  *   - i18n:   a route is published in a locale only when that locale has
  *             genuine content (a 'ready' custom_route_descriptions row, OR the
  *             Portuguese base name/description for pt-pt). No filler, no dup.
+ *   - Author: the @ of a creator's route, `authorHandle` (#1485, BR-B2B-067).
+ *             Only the @ is kept: the page reads the rest live (see
+ *             fetchRouteAuthors). A route of the Tuggi has none.
  *
  * Usage:
  *   npm run update-routes
@@ -179,7 +182,7 @@ function geometryToGeoJSON(hex) {
       geo.coordinates = roundCoords(geo.coordinates);
     }
     return geo;
-  } catch (err) {
+  } catch {
     return null;
   }
 }
@@ -189,7 +192,7 @@ async function fetchRoutes() {
   const { data, error } = await sb
     .from("custom_routes")
     .select(
-      "id, name, description, geometry, waypoints, metadata, country, region, stops_count, " +
+      "id, name, description, geometry, waypoints, metadata, country, region, stops_count, owner_user_id, " +
       "accessibility, drivability, scenic_profile, best_time, road_conditions, photogenic_rating, resources, updated_at"
     )
     .eq("is_active", true)
@@ -270,6 +273,61 @@ async function fetchAttractionDescriptions(ids) {
   return byAttraction;
 }
 
+/**
+ * route_id → the @ of its creator (#1485, BR-B2B-067 items 2.b and 3), for the
+ * routes the creator's own page `tuggi.app/@<name>` lists.
+ *
+ * The page lists a route through `partner.resolve_public_page`, the resolver
+ * of that page: it says whether the owner of the route has a creator page at
+ * all and which routes it shows. The same answer decides here, so a route is
+ * credited only where the creator's page already credits it, and a route of
+ * the Tuggi (curated in the CMS, an account without a creator page) gets no
+ * author. The owner's @ comes from `drive.profiles.nickname`, the public @
+ * (BR-USUARIO-050 item 1.b), the one column read from that table: the
+ * resolver is asked by name, and no function hands the @ of an account id to
+ * this key.
+ *
+ * ONLY THE @ IS WRITTEN. The authorized name, the photo, the bio and the
+ * networks are read by the route page from the same resolver at render time,
+ * because no record keeps a copy of the name shown (BR-USUARIO-050 item
+ * 2.d.vi) and a removed photo leaves on the next read (BR-B2B-067 item 2.b).
+ * The @ of a non-creator owner is never written. A failed read throws: a
+ * snapshot that silently lost its authors would credit nobody.
+ */
+async function fetchRouteAuthors(rows) {
+  const authors = new Map();
+  const ownerIds = [...new Set(rows.map((r) => r.owner_user_id).filter(Boolean))];
+  if (!ownerIds.length) return authors;
+
+  const handleByOwner = new Map();
+  const CHUNK = 300;
+  for (let i = 0; i < ownerIds.length; i += CHUNK) {
+    const { data, error } = await sb
+      .schema("drive")
+      .from("profiles")
+      .select("id, nickname")
+      .in("id", ownerIds.slice(i, i + CHUNK));
+    if (error) throw new Error("profiles fetch error: " + error.message);
+    for (const p of data ?? []) if (p.nickname) handleByOwner.set(p.id, p.nickname);
+  }
+
+  // One question per owner: the page of that @ and the routes it lists.
+  const listedByOwner = new Map();
+  for (const [ownerId, handle] of handleByOwner) {
+    const { data, error } = await sb.schema("partner").rpc("resolve_public_page", { p_name: handle });
+    if (error) throw new Error(`resolve_public_page error: ${error.code} ${error.message}`);
+    if (data?.state !== "page" || data.kind !== "creator" || typeof data.name !== "string") continue;
+    const listed = new Set((Array.isArray(data.routes) ? data.routes : []).map((r) => r?.id));
+    listedByOwner.set(ownerId, { handle: data.name, listed });
+  }
+
+  for (const row of rows) {
+    const owner = listedByOwner.get(row.owner_user_id);
+    if (owner?.listed.has(row.id)) authors.set(row.id, owner.handle);
+  }
+  return authors;
+}
+
 // ── Build per-locale i18n maps, applying the "genuine content only" rule ───────
 /**
  * Returns { locales: string[], i18n: {siteLocale: {name, description, audioUrl}} }.
@@ -348,11 +406,13 @@ const parsedRoutes = rawRoutes.map(r => {
 const attractionIds = [...allAttractionIds];
 console.log(`   Resolving ${attractionIds.length} linked attractions…`);
 
-const [routeDescByRoute, attractionById, attractionDescById] = await Promise.all([
+const [routeDescByRoute, attractionById, attractionDescById, authorByRoute] = await Promise.all([
   fetchRouteDescriptions(rawRoutes.map(r => r.id)),
   fetchAttractions(attractionIds),
   fetchAttractionDescriptions(attractionIds),
+  fetchRouteAuthors(rawRoutes),
 ]);
+console.log(`   ${authorByRoute.size} routes by a creator`);
 
 // Log a sample waypoint so the data shape is visible on each run.
 const sampleWp = parsedRoutes.find(p => p.waypoints.length)?.waypoints?.[0];
@@ -415,6 +475,7 @@ for (const { row, waypoints, metadata } of parsedRoutes) {
     region,
     state,
     stateSlug: state ? slugify(state) : null,
+    authorHandle: authorByRoute.get(row.id) ?? null,
     updatedAt: row.updated_at ?? null,
     distanceM: typeof metadata.distance === "number" ? metadata.distance : null,
     durationS: typeof metadata.duration === "number" ? metadata.duration : null,
