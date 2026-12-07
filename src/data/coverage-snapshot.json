@@ -3,31 +3,19 @@
     {
       "state": "Bayern",
       "country": "Germany",
-      "activeCount": 57831,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Québec",
-      "country": "Canada",
-      "activeCount": 57743,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Ontario",
-      "country": "Canada",
-      "activeCount": 55374,
+      "activeCount": 59449,
       "comingSoonCount": 0
     },
     {
       "state": "Nordrhein-Westfalen",
       "country": "Germany",
-      "activeCount": 44247,
+      "activeCount": 44246,
       "comingSoonCount": 0
     },
     {
       "state": "California",
       "country": "United States of America",
-      "activeCount": 43394,
+      "activeCount": 43382,
       "comingSoonCount": 0
     },
     {
@@ -37,15 +25,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "British Columbia",
-      "country": "Canada",
-      "activeCount": 35642,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Texas",
       "country": "United States of America",
-      "activeCount": 31655,
+      "activeCount": 31589,
       "comingSoonCount": 0
     },
     {
@@ -55,21 +37,27 @@
       "comingSoonCount": 0
     },
     {
-      "state": "São Paulo",
-      "country": "Brazil",
-      "activeCount": 24372,
+      "state": "Ontario",
+      "country": "Canada",
+      "activeCount": 24265,
       "comingSoonCount": 0
     },
     {
       "state": "Michigan",
       "country": "United States of America",
-      "activeCount": 24218,
+      "activeCount": 23798,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "São Paulo",
+      "country": "Brazil",
+      "activeCount": 22916,
       "comingSoonCount": 0
     },
     {
       "state": "Sachsen",
       "country": "Germany",
-      "activeCount": 22223,
+      "activeCount": 22795,
       "comingSoonCount": 0
     },
     {
@@ -93,19 +81,7 @@
     {
       "state": "Minnesota",
       "country": "United States of America",
-      "activeCount": 20114,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Florida",
-      "country": "United States of America",
-      "activeCount": 19481,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Pennsylvania",
-      "country": "United States of America",
-      "activeCount": 18403,
+      "activeCount": 20094,
       "comingSoonCount": 0
     },
     {
@@ -115,57 +91,45 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Florida",
+      "country": "United States of America",
+      "activeCount": 17433,
+      "comingSoonCount": 0
+    },
+    {
       "state": "New York",
       "country": "United States of America",
-      "activeCount": 17898,
+      "activeCount": 16777,
       "comingSoonCount": 0
     },
     {
       "state": "Minas Gerais",
       "country": "Brazil",
-      "activeCount": 17438,
+      "activeCount": 16445,
       "comingSoonCount": 0
     },
     {
-      "state": "Barcelona",
-      "country": "Spain",
-      "activeCount": 16725,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Massachusetts",
+      "state": "Pennsylvania",
       "country": "United States of America",
-      "activeCount": 16558,
+      "activeCount": 16364,
       "comingSoonCount": 0
     },
     {
       "state": "Ohio",
       "country": "United States of America",
-      "activeCount": 16357,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "North Carolina",
-      "country": "United States of America",
-      "activeCount": 16119,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Virginia",
-      "country": "United States of America",
-      "activeCount": 15660,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Georgia",
-      "country": "United States of America",
-      "activeCount": 15543,
+      "activeCount": 16363,
       "comingSoonCount": 0
     },
     {
       "state": "Rheinland-Pfalz",
       "country": "Germany",
       "activeCount": 15406,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "British Columbia",
+      "country": "Canada",
+      "activeCount": 15271,
       "comingSoonCount": 0
     },
     {
@@ -181,21 +145,45 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Niederösterreich",
+      "country": "Austria",
+      "activeCount": 14260,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Washington",
       "country": "United States of America",
-      "activeCount": 14267,
+      "activeCount": 14204,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Georgia",
+      "country": "United States of America",
+      "activeCount": 13939,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Massachusetts",
+      "country": "United States of America",
+      "activeCount": 13878,
       "comingSoonCount": 0
     },
     {
       "state": "Arizona",
       "country": "United States of America",
-      "activeCount": 13566,
+      "activeCount": 13547,
       "comingSoonCount": 0
     },
     {
-      "state": "Maine",
+      "state": "North Carolina",
       "country": "United States of America",
-      "activeCount": 12888,
+      "activeCount": 13280,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Virginia",
+      "country": "United States of America",
+      "activeCount": 13149,
       "comingSoonCount": 0
     },
     {
@@ -213,19 +201,7 @@
     {
       "state": "Connecticut",
       "country": "United States of America",
-      "activeCount": 11860,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Rio Grande do Sul",
-      "country": "Brazil",
-      "activeCount": 11271,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Maryland",
-      "country": "United States of America",
-      "activeCount": 10988,
+      "activeCount": 10825,
       "comingSoonCount": 0
     },
     {
@@ -235,27 +211,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "South Carolina",
-      "country": "United States of America",
-      "activeCount": 10604,
+      "state": "Québec",
+      "country": "Canada",
+      "activeCount": 10675,
       "comingSoonCount": 0
     },
     {
-      "state": "Nova Scotia",
-      "country": "Canada",
-      "activeCount": 10142,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Newfoundland and Labrador",
-      "country": "Canada",
-      "activeCount": 10121,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Alberta",
-      "country": "Canada",
-      "activeCount": 9884,
+      "state": "Rio Grande do Sul",
+      "country": "Brazil",
+      "activeCount": 10095,
       "comingSoonCount": 0
     },
     {
@@ -267,7 +231,13 @@
     {
       "state": "New Mexico",
       "country": "United States of America",
-      "activeCount": 9525,
+      "activeCount": 9520,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Maryland",
+      "country": "United States of America",
+      "activeCount": 9481,
       "comingSoonCount": 0
     },
     {
@@ -279,7 +249,7 @@
     {
       "state": "Tennessee",
       "country": "United States of America",
-      "activeCount": 9347,
+      "activeCount": 9346,
       "comingSoonCount": 0
     },
     {
@@ -301,27 +271,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Manitoba",
-      "country": "Canada",
-      "activeCount": 8376,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "New Hampshire",
-      "country": "United States of America",
-      "activeCount": 7926,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Baleares",
+      "state": "Barcelona",
       "country": "Spain",
-      "activeCount": 7918,
+      "activeCount": 8916,
       "comingSoonCount": 0
     },
     {
-      "state": "Montana",
+      "state": "South Carolina",
       "country": "United States of America",
-      "activeCount": 7872,
+      "activeCount": 8506,
       "comingSoonCount": 0
     },
     {
@@ -331,51 +289,21 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Lérida",
-      "country": "Spain",
-      "activeCount": 7802,
+      "state": "Montana",
+      "country": "United States of America",
+      "activeCount": 7866,
       "comingSoonCount": 0
     },
     {
-      "state": "Gerona",
-      "country": "Spain",
-      "activeCount": 7735,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Santa Catarina",
-      "country": "Brazil",
-      "activeCount": 7688,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Turin",
-      "country": "Italy",
-      "activeCount": 7498,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Tarragona",
-      "country": "Spain",
-      "activeCount": 7334,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Paraná",
-      "country": "Brazil",
-      "activeCount": 7303,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Bahia",
-      "country": "Brazil",
-      "activeCount": 7238,
+      "state": "Maine",
+      "country": "United States of America",
+      "activeCount": 7298,
       "comingSoonCount": 0
     },
     {
       "state": "Idaho",
       "country": "United States of America",
-      "activeCount": 7238,
+      "activeCount": 7223,
       "comingSoonCount": 0
     },
     {
@@ -385,21 +313,21 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Roma",
-      "country": "Italy",
-      "activeCount": 7085,
+      "state": "Santa Catarina",
+      "country": "Brazil",
+      "activeCount": 7128,
       "comingSoonCount": 0
     },
     {
-      "state": "Madrid",
-      "country": "Spain",
-      "activeCount": 6957,
+      "state": "Bahia",
+      "country": "Brazil",
+      "activeCount": 7094,
       "comingSoonCount": 0
     },
     {
-      "state": "La Coruña",
-      "country": "Spain",
-      "activeCount": 6943,
+      "state": "Tirol",
+      "country": "Austria",
+      "activeCount": 7033,
       "comingSoonCount": 0
     },
     {
@@ -409,27 +337,27 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Trento",
-      "country": "Italy",
-      "activeCount": 6852,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Oklahoma",
       "country": "United States of America",
       "activeCount": 6771,
       "comingSoonCount": 0
     },
     {
-      "state": "Alaska",
-      "country": "United States of America",
-      "activeCount": 6713,
+      "state": "Steiermark",
+      "country": "Austria",
+      "activeCount": 6711,
       "comingSoonCount": 0
     },
     {
       "state": "Nevada",
       "country": "United States of America",
       "activeCount": 6691,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Alaska",
+      "country": "United States of America",
+      "activeCount": 6662,
       "comingSoonCount": 0
     },
     {
@@ -441,19 +369,7 @@
     {
       "state": "Región Metropolitana de Santiago",
       "country": "Chile",
-      "activeCount": 6558,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Brescia",
-      "country": "Italy",
-      "activeCount": 6519,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "México",
-      "country": "Mexico",
-      "activeCount": 6507,
+      "activeCount": 6618,
       "comingSoonCount": 0
     },
     {
@@ -463,21 +379,27 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Flemish Brabant",
-      "country": "Belgium",
-      "activeCount": 6376,
+      "state": "La Coruña",
+      "country": "Spain",
+      "activeCount": 6393,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Paraná",
+      "country": "Brazil",
+      "activeCount": 6345,
       "comingSoonCount": 0
     },
     {
       "state": "Alabama",
       "country": "United States of America",
-      "activeCount": 6263,
+      "activeCount": 6259,
       "comingSoonCount": 0
     },
     {
-      "state": "Rio de Janeiro",
-      "country": "Brazil",
-      "activeCount": 6180,
+      "state": "Turin",
+      "country": "Italy",
+      "activeCount": 6241,
       "comingSoonCount": 0
     },
     {
@@ -487,15 +409,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Lugo",
-      "country": "Spain",
-      "activeCount": 5998,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Bozen",
-      "country": "Italy",
-      "activeCount": 5959,
+      "state": "Paris",
+      "country": "France",
+      "activeCount": 5976,
       "comingSoonCount": 0
     },
     {
@@ -505,21 +421,51 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Lérida",
+      "country": "Spain",
+      "activeCount": 5800,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Moselle",
       "country": "France",
       "activeCount": 5768,
       "comingSoonCount": 0
     },
     {
-      "state": "Sinaloa",
-      "country": "Mexico",
-      "activeCount": 5726,
+      "state": "Rio de Janeiro",
+      "country": "Brazil",
+      "activeCount": 5740,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Madrid",
+      "country": "Spain",
+      "activeCount": 5585,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Lugo",
+      "country": "Spain",
+      "activeCount": 5581,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Středočeský",
+      "country": "Czech Republic",
+      "activeCount": 5552,
       "comingSoonCount": 0
     },
     {
       "state": "Savoie",
       "country": "France",
-      "activeCount": 5551,
+      "activeCount": 5550,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Gironde",
+      "country": "France",
+      "activeCount": 5517,
       "comingSoonCount": 0
     },
     {
@@ -529,21 +475,33 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Nord",
-      "country": "France",
-      "activeCount": 5384,
+      "state": "Flemish Brabant",
+      "country": "Belgium",
+      "activeCount": 5426,
       "comingSoonCount": 0
     },
     {
-      "state": "Haute-Garonne",
+      "state": "Nord",
       "country": "France",
-      "activeCount": 5379,
+      "activeCount": 5380,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Oberösterreich",
+      "country": "Austria",
+      "activeCount": 5375,
       "comingSoonCount": 0
     },
     {
       "state": "Noord-Brabant",
       "country": "Netherlands",
-      "activeCount": 5333,
+      "activeCount": 5329,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Haute-Garonne",
+      "country": "France",
+      "activeCount": 5305,
       "comingSoonCount": 0
     },
     {
@@ -565,27 +523,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Milano",
-      "country": "Italy",
-      "activeCount": 5207,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Verbano-Cusio-Ossola",
-      "country": "Italy",
-      "activeCount": 5195,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Graubünden",
-      "country": "Switzerland",
-      "activeCount": 5171,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "New Jersey",
-      "country": "United States of America",
-      "activeCount": 5166,
+      "state": "Alberta",
+      "country": "Canada",
+      "activeCount": 5198,
       "comingSoonCount": 0
     },
     {
@@ -595,33 +535,33 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Saskatchewan",
-      "country": "Canada",
-      "activeCount": 5107,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Firenze",
-      "country": "Italy",
-      "activeCount": 5102,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Kansas",
       "country": "United States of America",
       "activeCount": 5091,
       "comingSoonCount": 0
     },
     {
-      "state": "Liege",
-      "country": "Belgium",
-      "activeCount": 5052,
+      "state": "New Jersey",
+      "country": "United States of America",
+      "activeCount": 5031,
       "comingSoonCount": 0
     },
     {
-      "state": "Gironde",
+      "state": "Graubünden",
+      "country": "Switzerland",
+      "activeCount": 5017,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Gerona",
+      "country": "Spain",
+      "activeCount": 4997,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Bouches-du-Rhône",
       "country": "France",
-      "activeCount": 4955,
+      "activeCount": 4981,
       "comingSoonCount": 0
     },
     {
@@ -631,27 +571,39 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Verbano-Cusio-Ossola",
+      "country": "Italy",
+      "activeCount": 4885,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Calvados",
       "country": "France",
       "activeCount": 4881,
       "comingSoonCount": 0
     },
     {
-      "state": "Paris",
-      "country": "France",
-      "activeCount": 4804,
+      "state": "Liege",
+      "country": "Belgium",
+      "activeCount": 4795,
       "comingSoonCount": 0
     },
     {
-      "state": "Navarra",
-      "country": "Spain",
-      "activeCount": 4769,
+      "state": "Brescia",
+      "country": "Italy",
+      "activeCount": 4774,
       "comingSoonCount": 0
     },
     {
-      "state": "Bouches-du-Rhône",
-      "country": "France",
-      "activeCount": 4764,
+      "state": "Noord-Holland",
+      "country": "Netherlands",
+      "activeCount": 4768,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Roma",
+      "country": "Italy",
+      "activeCount": 4745,
       "comingSoonCount": 0
     },
     {
@@ -667,27 +619,15 @@
       "comingSoonCount": 0
     },
     {
+      "state": "New Hampshire",
+      "country": "United States of America",
+      "activeCount": 4642,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Pyrénées-Atlantiques",
       "country": "France",
-      "activeCount": 4693,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Valencia",
-      "country": "Spain",
-      "activeCount": 4688,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Udine",
-      "country": "Italy",
-      "activeCount": 4664,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Cuneo",
-      "country": "Italy",
-      "activeCount": 4651,
+      "activeCount": 4628,
       "comingSoonCount": 0
     },
     {
@@ -697,9 +637,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Ceará",
-      "country": "Brazil",
-      "activeCount": 4584,
+      "state": "Baleares",
+      "country": "Spain",
+      "activeCount": 4586,
       "comingSoonCount": 0
     },
     {
@@ -715,39 +655,45 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Noord-Holland",
-      "country": "Netherlands",
-      "activeCount": 4485,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Hampshire",
       "country": "United Kingdom",
       "activeCount": 4396,
       "comingSoonCount": 0
     },
     {
-      "state": "Burgos",
-      "country": "Spain",
-      "activeCount": 4313,
+      "state": "Ceará",
+      "country": "Brazil",
+      "activeCount": 4389,
       "comingSoonCount": 0
     },
     {
       "state": "Orense",
       "country": "Spain",
-      "activeCount": 4312,
+      "activeCount": 4358,
       "comingSoonCount": 0
     },
     {
-      "state": "Vermont",
-      "country": "United States of America",
-      "activeCount": 4287,
+      "state": "Trento",
+      "country": "Italy",
+      "activeCount": 4316,
       "comingSoonCount": 0
     },
     {
-      "state": "Huesca",
+      "state": "Bozen",
+      "country": "Italy",
+      "activeCount": 4315,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Rhône",
+      "country": "France",
+      "activeCount": 4285,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Navarra",
       "country": "Spain",
-      "activeCount": 4270,
+      "activeCount": 4253,
       "comingSoonCount": 0
     },
     {
@@ -763,33 +709,33 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Rhône",
-      "country": "France",
-      "activeCount": 4192,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Devon",
       "country": "United Kingdom",
       "activeCount": 4056,
       "comingSoonCount": 0
     },
     {
-      "state": "East Flanders",
-      "country": "Belgium",
-      "activeCount": 4053,
+      "state": "Burgos",
+      "country": "Spain",
+      "activeCount": 4047,
       "comingSoonCount": 0
     },
     {
-      "state": "Hainaut",
-      "country": "Belgium",
-      "activeCount": 4041,
+      "state": "Salzburg",
+      "country": "Austria",
+      "activeCount": 4035,
       "comingSoonCount": 0
     },
     {
-      "state": "West Virginia",
-      "country": "United States of America",
-      "activeCount": 4015,
+      "state": "Kärnten",
+      "country": "Austria",
+      "activeCount": 4029,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Cuneo",
+      "country": "Italy",
+      "activeCount": 4025,
       "comingSoonCount": 0
     },
     {
@@ -811,21 +757,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "New Brunswick",
-      "country": "Canada",
-      "activeCount": 3936,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Ain",
       "country": "France",
       "activeCount": 3910,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Belluno",
-      "country": "Italy",
-      "activeCount": 3894,
       "comingSoonCount": 0
     },
     {
@@ -835,20 +769,14 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Vicenza",
-      "country": "Italy",
-      "activeCount": 3886,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Asturias",
+      "state": "Tarragona",
       "country": "Spain",
-      "activeCount": 3867,
+      "activeCount": 3872,
       "comingSoonCount": 0
     },
     {
-      "state": "Valais",
-      "country": "Switzerland",
+      "state": "Hainaut",
+      "country": "Belgium",
       "activeCount": 3846,
       "comingSoonCount": 0
     },
@@ -859,9 +787,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Alpes-Maritimes",
-      "country": "France",
-      "activeCount": 3796,
+      "state": "Valais",
+      "country": "Switzerland",
+      "activeCount": 3823,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "East Flanders",
+      "country": "Belgium",
+      "activeCount": 3806,
       "comingSoonCount": 0
     },
     {
@@ -871,9 +805,15 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Alpes-Maritimes",
+      "country": "France",
+      "activeCount": 3773,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Kentucky",
       "country": "United States of America",
-      "activeCount": 3753,
+      "activeCount": 3746,
       "comingSoonCount": 0
     },
     {
@@ -883,21 +823,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Castellón",
-      "country": "Spain",
-      "activeCount": 3712,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Pontevedra",
-      "country": "Spain",
-      "activeCount": 3708,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Jalisco",
-      "country": "Mexico",
-      "activeCount": 3691,
+      "state": "Milano",
+      "country": "Italy",
+      "activeCount": 3683,
       "comingSoonCount": 0
     },
     {
@@ -907,15 +835,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Genova",
-      "country": "Italy",
-      "activeCount": 3653,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Varese",
-      "country": "Italy",
-      "activeCount": 3653,
+      "state": "México",
+      "country": "Mexico",
+      "activeCount": 3665,
       "comingSoonCount": 0
     },
     {
@@ -925,9 +847,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Granada",
+      "state": "Pontevedra",
       "country": "Spain",
-      "activeCount": 3628,
+      "activeCount": 3611,
       "comingSoonCount": 0
     },
     {
@@ -937,27 +859,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Pernambuco",
-      "country": "Brazil",
-      "activeCount": 3533,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Bergamo",
-      "country": "Italy",
-      "activeCount": 3498,
-      "comingSoonCount": 0
-    },
-    {
       "state": "West Flanders",
       "country": "Belgium",
-      "activeCount": 3488,
+      "activeCount": 3491,
       "comingSoonCount": 0
     },
     {
       "state": "Hautes-Alpes",
       "country": "France",
-      "activeCount": 3480,
+      "activeCount": 3467,
       "comingSoonCount": 0
     },
     {
@@ -991,57 +901,33 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Bologna",
-      "country": "Italy",
-      "activeCount": 3379,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Como",
-      "country": "Italy",
-      "activeCount": 3372,
-      "comingSoonCount": 0
-    },
-    {
       "state": "San José",
       "country": "Costa Rica",
       "activeCount": 3367,
       "comingSoonCount": 0
     },
     {
-      "state": "Málaga",
-      "country": "Spain",
-      "activeCount": 3365,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Goiás",
+      "state": "Pernambuco",
       "country": "Brazil",
-      "activeCount": 3337,
+      "activeCount": 3345,
       "comingSoonCount": 0
     },
     {
-      "state": "Aoste",
+      "state": "Firenze",
       "country": "Italy",
-      "activeCount": 3324,
+      "activeCount": 3338,
       "comingSoonCount": 0
     },
     {
-      "state": "Espírito Santo",
-      "country": "Brazil",
-      "activeCount": 3317,
+      "state": "Jihomoravský",
+      "country": "Czech Republic",
+      "activeCount": 3307,
       "comingSoonCount": 0
     },
     {
-      "state": "Teruel",
+      "state": "Huesca",
       "country": "Spain",
-      "activeCount": 3303,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Zaragoza",
-      "country": "Spain",
-      "activeCount": 3296,
+      "activeCount": 3275,
       "comingSoonCount": 0
     },
     {
@@ -1051,27 +937,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Vercelli",
-      "country": "Italy",
-      "activeCount": 3236,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Murcia",
-      "country": "Spain",
-      "activeCount": 3227,
+      "state": "Porto",
+      "country": "Portugal",
+      "activeCount": 3229,
       "comingSoonCount": 0
     },
     {
       "state": "Río Negro",
       "country": "Argentina",
       "activeCount": 3220,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Porto",
-      "country": "Portugal",
-      "activeCount": 3214,
       "comingSoonCount": 0
     },
     {
@@ -1087,6 +961,12 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Gyeonggi",
+      "country": "South Korea",
+      "activeCount": 3197,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Eure",
       "country": "France",
       "activeCount": 3194,
@@ -1099,27 +979,27 @@
       "comingSoonCount": 0
     },
     {
+      "state": "West Virginia",
+      "country": "United States of America",
+      "activeCount": 3179,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Morbihan",
       "country": "France",
       "activeCount": 3177,
       "comingSoonCount": 0
     },
     {
-      "state": "Paraíba",
+      "state": "Goiás",
       "country": "Brazil",
-      "activeCount": 3152,
+      "activeCount": 3169,
       "comingSoonCount": 0
     },
     {
       "state": "Seien-et-Marne",
       "country": "France",
-      "activeCount": 3144,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Pyrénées-Orientales",
-      "country": "France",
-      "activeCount": 3120,
+      "activeCount": 3148,
       "comingSoonCount": 0
     },
     {
@@ -1135,9 +1015,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Namur",
-      "country": "Belgium",
-      "activeCount": 3096,
+      "state": "Pyrénées-Orientales",
+      "country": "France",
+      "activeCount": 3093,
       "comingSoonCount": 0
     },
     {
@@ -1156,6 +1036,12 @@
       "state": "Vaud",
       "country": "Switzerland",
       "activeCount": 3067,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Espírito Santo",
+      "country": "Brazil",
+      "activeCount": 3063,
       "comingSoonCount": 0
     },
     {
@@ -1183,15 +1069,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Antwerp",
-      "country": "Belgium",
-      "activeCount": 3032,
+      "state": "Genova",
+      "country": "Italy",
+      "activeCount": 3007,
       "comingSoonCount": 0
     },
     {
-      "state": "Alicante",
-      "country": "Spain",
-      "activeCount": 3015,
+      "state": "Paraíba",
+      "country": "Brazil",
+      "activeCount": 2997,
       "comingSoonCount": 0
     },
     {
@@ -1207,21 +1093,21 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Piauí",
-      "country": "Brazil",
-      "activeCount": 2958,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Gloucestershire",
       "country": "United Kingdom",
       "activeCount": 2956,
       "comingSoonCount": 0
     },
     {
-      "state": "Limburg",
-      "country": "Belgium",
-      "activeCount": 2953,
+      "state": "Asturias",
+      "country": "Spain",
+      "activeCount": 2951,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Vercelli",
+      "country": "Italy",
+      "activeCount": 2936,
       "comingSoonCount": 0
     },
     {
@@ -1237,9 +1123,21 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Namur",
+      "country": "Belgium",
+      "activeCount": 2914,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Deux-Sèvres",
       "country": "France",
       "activeCount": 2909,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Limburg",
+      "country": "Belgium",
+      "activeCount": 2906,
       "comingSoonCount": 0
     },
     {
@@ -1249,15 +1147,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Sevilla",
-      "country": "Spain",
-      "activeCount": 2860,
+      "state": "Udine",
+      "country": "Italy",
+      "activeCount": 2886,
       "comingSoonCount": 0
     },
     {
-      "state": "Bizkaia",
-      "country": "Spain",
-      "activeCount": 2854,
+      "state": "Varese",
+      "country": "Italy",
+      "activeCount": 2872,
       "comingSoonCount": 0
     },
     {
@@ -1285,14 +1183,14 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Aisne",
-      "country": "France",
-      "activeCount": 2798,
+      "state": "Antwerp",
+      "country": "Belgium",
+      "activeCount": 2804,
       "comingSoonCount": 0
     },
     {
-      "state": "Limburg",
-      "country": "Netherlands",
+      "state": "Aisne",
+      "country": "France",
       "activeCount": 2798,
       "comingSoonCount": 0
     },
@@ -1303,20 +1201,14 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Gipuzkoa",
-      "country": "Spain",
-      "activeCount": 2797,
+      "state": "Nova Scotia",
+      "country": "Canada",
+      "activeCount": 2778,
       "comingSoonCount": 0
     },
     {
-      "state": "Lecco",
-      "country": "Italy",
-      "activeCount": 2773,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Chihuahua",
-      "country": "Mexico",
+      "state": "Limburg",
+      "country": "Netherlands",
       "activeCount": 2773,
       "comingSoonCount": 0
     },
@@ -1327,33 +1219,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Pará",
-      "country": "Brazil",
-      "activeCount": 2746,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Sondrio",
-      "country": "Italy",
-      "activeCount": 2746,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Norfolk",
       "country": "United Kingdom",
       "activeCount": 2722,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Hautes-Pyrénées",
-      "country": "France",
-      "activeCount": 2711,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "León",
-      "country": "Spain",
-      "activeCount": 2709,
       "comingSoonCount": 0
     },
     {
@@ -1363,9 +1231,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Padova",
-      "country": "Italy",
-      "activeCount": 2695,
+      "state": "Hautes-Pyrénées",
+      "country": "France",
+      "activeCount": 2699,
       "comingSoonCount": 0
     },
     {
@@ -1375,21 +1243,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Mato Grosso",
+      "state": "Pará",
       "country": "Brazil",
-      "activeCount": 2677,
+      "activeCount": 2664,
       "comingSoonCount": 0
     },
     {
       "state": "Libertador General Bernardo O'Higgins",
       "country": "Chile",
       "activeCount": 2660,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Alpes-de-Haute-Provence",
-      "country": "France",
-      "activeCount": 2658,
       "comingSoonCount": 0
     },
     {
@@ -1405,6 +1267,36 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Belluno",
+      "country": "Italy",
+      "activeCount": 2650,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Alpes-de-Haute-Provence",
+      "country": "France",
+      "activeCount": 2647,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Jihočeský",
+      "country": "Czech Republic",
+      "activeCount": 2640,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Aoste",
+      "country": "Italy",
+      "activeCount": 2632,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Piauí",
+      "country": "Brazil",
+      "activeCount": 2619,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Surrey",
       "country": "United Kingdom",
       "activeCount": 2610,
@@ -1417,39 +1309,45 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Ticino",
-      "country": "Switzerland",
-      "activeCount": 2594,
+      "state": "Valencia",
+      "country": "Spain",
+      "activeCount": 2602,
       "comingSoonCount": 0
     },
     {
-      "state": "Perugia",
+      "state": "Bergamo",
       "country": "Italy",
-      "activeCount": 2574,
+      "activeCount": 2598,
       "comingSoonCount": 0
     },
     {
-      "state": "Bolívar",
-      "country": "Venezuela",
-      "activeCount": 2547,
+      "state": "Granada",
+      "country": "Spain",
+      "activeCount": 2595,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Bologna",
+      "country": "Italy",
+      "activeCount": 2595,
       "comingSoonCount": 0
     },
     {
       "state": "Aveiro",
       "country": "Portugal",
-      "activeCount": 2540,
+      "activeCount": 2553,
       "comingSoonCount": 0
     },
     {
       "state": "Vila Real",
       "country": "Portugal",
-      "activeCount": 2538,
+      "activeCount": 2541,
       "comingSoonCount": 0
     },
     {
-      "state": "L'Aquila",
-      "country": "Italy",
-      "activeCount": 2534,
+      "state": "Bolívar",
+      "country": "Venezuela",
+      "activeCount": 2535,
       "comingSoonCount": 0
     },
     {
@@ -1459,33 +1357,21 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Napoli",
+      "state": "Ticino",
+      "country": "Switzerland",
+      "activeCount": 2521,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Como",
       "country": "Italy",
-      "activeCount": 2522,
+      "activeCount": 2519,
       "comingSoonCount": 0
     },
     {
       "state": "Valparaíso",
       "country": "Chile",
       "activeCount": 2507,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Veracruz",
-      "country": "Mexico",
-      "activeCount": 2501,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Nunavut",
-      "country": "Canada",
-      "activeCount": 2495,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Cantabria",
-      "country": "Spain",
-      "activeCount": 2482,
       "comingSoonCount": 0
     },
     {
@@ -1501,21 +1387,39 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Mato Grosso",
+      "country": "Brazil",
+      "activeCount": 2459,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Mendoza",
       "country": "Argentina",
       "activeCount": 2457,
       "comingSoonCount": 0
     },
     {
-      "state": "Novara",
-      "country": "Italy",
-      "activeCount": 2446,
+      "state": "León",
+      "country": "Spain",
+      "activeCount": 2451,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Seine-Saint-Denis",
+      "country": "France",
+      "activeCount": 2449,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Zaragoza",
+      "country": "Spain",
+      "activeCount": 2432,
       "comingSoonCount": 0
     },
     {
       "state": "Misiones",
       "country": "Argentina",
-      "activeCount": 2435,
+      "activeCount": 2428,
       "comingSoonCount": 0
     },
     {
@@ -1525,15 +1429,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Cagliari",
-      "country": "Italy",
-      "activeCount": 2413,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Verona",
-      "country": "Italy",
-      "activeCount": 2407,
+      "state": "Cantabria",
+      "country": "Spain",
+      "activeCount": 2418,
       "comingSoonCount": 0
     },
     {
@@ -1543,9 +1441,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Jaén",
-      "country": "Spain",
-      "activeCount": 2391,
+      "state": "Manitoba",
+      "country": "Canada",
+      "activeCount": 2385,
       "comingSoonCount": 0
     },
     {
@@ -1567,27 +1465,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Mato Grosso do Sul",
-      "country": "Brazil",
-      "activeCount": 2371,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Los Lagos",
       "country": "Chile",
       "activeCount": 2365,
       "comingSoonCount": 0
     },
     {
-      "state": "Venezia",
-      "country": "Italy",
-      "activeCount": 2355,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Cáceres",
-      "country": "Spain",
-      "activeCount": 2351,
+      "state": "Vermont",
+      "country": "United States of America",
+      "activeCount": 2353,
       "comingSoonCount": 0
     },
     {
@@ -1597,15 +1483,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Ariège",
-      "country": "France",
-      "activeCount": 2340,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Arequipa",
       "country": "Peru",
-      "activeCount": 2339,
+      "activeCount": 2336,
       "comingSoonCount": 0
     },
     {
@@ -1621,9 +1501,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Pisa",
-      "country": "Italy",
-      "activeCount": 2313,
+      "state": "Saskatchewan",
+      "country": "Canada",
+      "activeCount": 2319,
       "comingSoonCount": 0
     },
     {
@@ -1633,27 +1513,27 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Ariège",
+      "country": "France",
+      "activeCount": 2303,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Chaco",
       "country": "Argentina",
       "activeCount": 2298,
       "comingSoonCount": 0
     },
     {
-      "state": "Siena",
-      "country": "Italy",
-      "activeCount": 2285,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Viseu",
       "country": "Portugal",
-      "activeCount": 2273,
+      "activeCount": 2279,
       "comingSoonCount": 0
     },
     {
-      "state": "Segovia",
-      "country": "Spain",
-      "activeCount": 2270,
+      "state": "Královéhradecký",
+      "country": "Czech Republic",
+      "activeCount": 2268,
       "comingSoonCount": 0
     },
     {
@@ -1666,6 +1546,12 @@
       "state": "Manche",
       "country": "France",
       "activeCount": 2265,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Sondrio",
+      "country": "Italy",
+      "activeCount": 2262,
       "comingSoonCount": 0
     },
     {
@@ -1693,21 +1579,39 @@
       "comingSoonCount": 0
     },
     {
-      "state": "North Dakota",
-      "country": "United States of America",
-      "activeCount": 2215,
+      "state": "Sevilla",
+      "country": "Spain",
+      "activeCount": 2219,
       "comingSoonCount": 0
     },
     {
-      "state": "Alessandria",
-      "country": "Italy",
-      "activeCount": 2206,
+      "state": "North Dakota",
+      "country": "United States of America",
+      "activeCount": 2210,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Plzeňský",
+      "country": "Czech Republic",
+      "activeCount": 2209,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Segovia",
+      "country": "Spain",
+      "activeCount": 2207,
       "comingSoonCount": 0
     },
     {
       "state": "Lot-et-Garonne",
       "country": "France",
       "activeCount": 2183,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Teruel",
+      "country": "Spain",
+      "activeCount": 2174,
       "comingSoonCount": 0
     },
     {
@@ -1729,6 +1633,18 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Vorarlberg",
+      "country": "Austria",
+      "activeCount": 2160,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Málaga",
+      "country": "Spain",
+      "activeCount": 2148,
+      "comingSoonCount": 0
+    },
+    {
       "state": "La Araucanía",
       "country": "Chile",
       "activeCount": 2143,
@@ -1738,12 +1654,6 @@
       "state": "La Paz",
       "country": "Bolivia",
       "activeCount": 2139,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Seine-Saint-Denis",
-      "country": "France",
-      "activeCount": 2137,
       "comingSoonCount": 0
     },
     {
@@ -1759,15 +1669,33 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Braga",
+      "country": "Portugal",
+      "activeCount": 2096,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Essonne",
       "country": "France",
       "activeCount": 2095,
       "comingSoonCount": 0
     },
     {
-      "state": "Braga",
-      "country": "Portugal",
-      "activeCount": 2093,
+      "state": "Lecco",
+      "country": "Italy",
+      "activeCount": 2092,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Vysočina",
+      "country": "Czech Republic",
+      "activeCount": 2092,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Sankt Gallen",
+      "country": "Switzerland",
+      "activeCount": 2084,
       "comingSoonCount": 0
     },
     {
@@ -1777,21 +1705,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Sankt Gallen",
-      "country": "Switzerland",
-      "activeCount": 2075,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Vienne",
       "country": "France",
       "activeCount": 2073,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Yukon",
-      "country": "Canada",
-      "activeCount": 2070,
       "comingSoonCount": 0
     },
     {
@@ -1819,15 +1735,21 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Alessandria",
+      "country": "Italy",
+      "activeCount": 2008,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Cher",
       "country": "France",
       "activeCount": 2005,
       "comingSoonCount": 0
     },
     {
-      "state": "Badajoz",
+      "state": "Gipuzkoa",
       "country": "Spain",
-      "activeCount": 1985,
+      "activeCount": 1992,
       "comingSoonCount": 0
     },
     {
@@ -1843,21 +1765,27 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Pavia",
-      "country": "Italy",
-      "activeCount": 1977,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Orne",
       "country": "France",
       "activeCount": 1975,
       "comingSoonCount": 0
     },
     {
-      "state": "Catania",
+      "state": "Napoli",
       "country": "Italy",
-      "activeCount": 1956,
+      "activeCount": 1968,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Novara",
+      "country": "Italy",
+      "activeCount": 1950,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Hauts-de-Seine",
+      "country": "France",
+      "activeCount": 1948,
       "comingSoonCount": 0
     },
     {
@@ -1869,25 +1797,13 @@
     {
       "state": "Val-d'Oise",
       "country": "France",
-      "activeCount": 1939,
+      "activeCount": 1940,
       "comingSoonCount": 0
     },
     {
       "state": "Jujuy",
       "country": "Argentina",
       "activeCount": 1939,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Cádiz",
-      "country": "Spain",
-      "activeCount": 1933,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Luxembourg",
-      "country": "Belgium",
-      "activeCount": 1917,
       "comingSoonCount": 0
     },
     {
@@ -1921,18 +1837,6 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Chiapas",
-      "country": "Mexico",
-      "activeCount": 1890,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Salamanca",
-      "country": "Spain",
-      "activeCount": 1885,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Bío-Bío",
       "country": "Chile",
       "activeCount": 1876,
@@ -1957,14 +1861,20 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Modena",
-      "country": "Italy",
-      "activeCount": 1863,
+      "state": "Murcia",
+      "country": "Spain",
+      "activeCount": 1865,
       "comingSoonCount": 0
     },
     {
       "state": "Somerset",
       "country": "United Kingdom",
+      "activeCount": 1862,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Luxembourg",
+      "country": "Belgium",
       "activeCount": 1862,
       "comingSoonCount": 0
     },
@@ -1981,15 +1891,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Ávila",
-      "country": "Spain",
+      "state": "Shropshire",
+      "country": "United Kingdom",
       "activeCount": 1852,
       "comingSoonCount": 0
     },
     {
-      "state": "Shropshire",
-      "country": "United Kingdom",
-      "activeCount": 1852,
+      "state": "Salamanca",
+      "country": "Spain",
+      "activeCount": 1847,
       "comingSoonCount": 0
     },
     {
@@ -1999,21 +1909,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Sonora",
-      "country": "Mexico",
-      "activeCount": 1836,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Parma",
+      "state": "Perugia",
       "country": "Italy",
       "activeCount": 1833,
       "comingSoonCount": 0
     },
     {
-      "state": "Lucca",
-      "country": "Italy",
-      "activeCount": 1821,
+      "state": "Newfoundland and Labrador",
+      "country": "Canada",
+      "activeCount": 1822,
       "comingSoonCount": 0
     },
     {
@@ -2029,33 +1933,27 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Almería",
-      "country": "Spain",
-      "activeCount": 1800,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Tarn",
       "country": "France",
       "activeCount": 1790,
       "comingSoonCount": 0
     },
     {
+      "state": "Bizkaia",
+      "country": "Spain",
+      "activeCount": 1783,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "L'Aquila",
+      "country": "Italy",
+      "activeCount": 1772,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Maranhão",
       "country": "Brazil",
-      "activeCount": 1789,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Yucatán",
-      "country": "Mexico",
-      "activeCount": 1789,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Hauts-de-Seine",
-      "country": "France",
-      "activeCount": 1776,
+      "activeCount": 1769,
       "comingSoonCount": 0
     },
     {
@@ -2065,21 +1963,27 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Vicenza",
+      "country": "Italy",
+      "activeCount": 1764,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Castellón",
+      "country": "Spain",
+      "activeCount": 1760,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Haute-Marne",
       "country": "France",
       "activeCount": 1758,
       "comingSoonCount": 0
     },
     {
-      "state": "Nuevo León",
+      "state": "Jalisco",
       "country": "Mexico",
-      "activeCount": 1754,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Treviso",
-      "country": "Italy",
-      "activeCount": 1753,
+      "activeCount": 1758,
       "comingSoonCount": 0
     },
     {
@@ -2095,21 +1999,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Toledo",
-      "country": "Spain",
-      "activeCount": 1736,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Coimbra",
       "country": "Portugal",
-      "activeCount": 1732,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Guadalajara",
-      "country": "Spain",
-      "activeCount": 1723,
+      "activeCount": 1739,
       "comingSoonCount": 0
     },
     {
@@ -2121,12 +2013,6 @@
     {
       "state": "Pichincha",
       "country": "Ecuador",
-      "activeCount": 1711,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Álava",
-      "country": "Spain",
       "activeCount": 1711,
       "comingSoonCount": 0
     },
@@ -2143,9 +2029,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Savona",
-      "country": "Italy",
-      "activeCount": 1692,
+      "state": "Ávila",
+      "country": "Spain",
+      "activeCount": 1698,
       "comingSoonCount": 0
     },
     {
@@ -2155,21 +2041,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Reggio Emilia",
-      "country": "Italy",
-      "activeCount": 1676,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Worcestershire",
       "country": "United Kingdom",
       "activeCount": 1672,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Puebla",
-      "country": "Mexico",
-      "activeCount": 1669,
       "comingSoonCount": 0
     },
     {
@@ -2179,9 +2053,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Ravenna",
-      "country": "Italy",
-      "activeCount": 1667,
+      "state": "Leiria",
+      "country": "Portugal",
+      "activeCount": 1664,
       "comingSoonCount": 0
     },
     {
@@ -2191,8 +2065,14 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Leiria",
-      "country": "Portugal",
+      "state": "Siena",
+      "country": "Italy",
+      "activeCount": 1657,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "North Gyeongsang",
+      "country": "South Korea",
       "activeCount": 1657,
       "comingSoonCount": 0
     },
@@ -2215,15 +2095,33 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Alicante",
+      "country": "Spain",
+      "activeCount": 1650,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Meath",
       "country": "Ireland",
       "activeCount": 1648,
       "comingSoonCount": 0
     },
     {
-      "state": "Durango",
-      "country": "Mexico",
-      "activeCount": 1615,
+      "state": "Padova",
+      "country": "Italy",
+      "activeCount": 1635,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Val-de-Marne",
+      "country": "France",
+      "activeCount": 1634,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Venezia",
+      "country": "Italy",
+      "activeCount": 1614,
       "comingSoonCount": 0
     },
     {
@@ -2233,32 +2131,32 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Mato Grosso do Sul",
+      "country": "Brazil",
+      "activeCount": 1608,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Jaén",
+      "country": "Spain",
+      "activeCount": 1601,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Nièvre",
       "country": "France",
       "activeCount": 1596,
       "comingSoonCount": 0
     },
     {
-      "state": "Córdoba",
-      "country": "Spain",
-      "activeCount": 1595,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Salerno",
-      "country": "Italy",
-      "activeCount": 1588,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Cuenca",
-      "country": "Spain",
-      "activeCount": 1587,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Guarda",
       "country": "Portugal",
+      "activeCount": 1594,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Pavia",
+      "country": "Italy",
       "activeCount": 1586,
       "comingSoonCount": 0
     },
@@ -2269,21 +2167,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Northwest Territories",
-      "country": "Canada",
-      "activeCount": 1569,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Val-de-Marne",
-      "country": "France",
-      "activeCount": 1565,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Mayenne",
       "country": "France",
       "activeCount": 1562,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Pardubický",
+      "country": "Czech Republic",
+      "activeCount": 1552,
       "comingSoonCount": 0
     },
     {
@@ -2293,9 +2185,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Potenza",
+      "state": "Verona",
       "country": "Italy",
-      "activeCount": 1546,
+      "activeCount": 1544,
       "comingSoonCount": 0
     },
     {
@@ -2305,15 +2197,21 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Delaware",
-      "country": "United States of America",
-      "activeCount": 1538,
+      "state": "Cáceres",
+      "country": "Spain",
+      "activeCount": 1539,
       "comingSoonCount": 0
     },
     {
       "state": "Dumfries and Galloway",
       "country": "United Kingdom",
       "activeCount": 1538,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Pisa",
+      "country": "Italy",
+      "activeCount": 1536,
       "comingSoonCount": 0
     },
     {
@@ -2329,15 +2227,21 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Santander",
-      "country": "Colombia",
-      "activeCount": 1501,
+      "state": "Valladolid",
+      "country": "Spain",
+      "activeCount": 1504,
       "comingSoonCount": 0
     },
     {
-      "state": "Rio Grande do Norte",
-      "country": "Brazil",
-      "activeCount": 1499,
+      "state": "Olomoucký",
+      "country": "Czech Republic",
+      "activeCount": 1504,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Santander",
+      "country": "Colombia",
+      "activeCount": 1503,
       "comingSoonCount": 0
     },
     {
@@ -2353,9 +2257,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Querétaro",
-      "country": "Mexico",
-      "activeCount": 1488,
+      "state": "Ústecký",
+      "country": "Czech Republic",
+      "activeCount": 1486,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Moravskoslezský",
+      "country": "Czech Republic",
+      "activeCount": 1480,
       "comingSoonCount": 0
     },
     {
@@ -2371,6 +2281,12 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Cagliari",
+      "country": "Italy",
+      "activeCount": 1454,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Magdalena",
       "country": "Colombia",
       "activeCount": 1454,
@@ -2383,9 +2299,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Walloon Brabant",
-      "country": "Belgium",
-      "activeCount": 1452,
+      "state": "Catania",
+      "country": "Italy",
+      "activeCount": 1445,
       "comingSoonCount": 0
     },
     {
@@ -2395,27 +2311,21 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Michoacán",
-      "country": "Mexico",
-      "activeCount": 1443,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Huelva",
-      "country": "Spain",
-      "activeCount": 1436,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Cosenza",
+      "state": "Savona",
       "country": "Italy",
-      "activeCount": 1434,
+      "activeCount": 1440,
       "comingSoonCount": 0
     },
     {
-      "state": "Oaxaca",
-      "country": "Mexico",
-      "activeCount": 1423,
+      "state": "Rio Grande do Norte",
+      "country": "Brazil",
+      "activeCount": 1439,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Álava",
+      "country": "Spain",
+      "activeCount": 1432,
       "comingSoonCount": 0
     },
     {
@@ -2467,15 +2377,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Viterbo",
-      "country": "Italy",
-      "activeCount": 1379,
+      "state": "Walloon Brabant",
+      "country": "Belgium",
+      "activeCount": 1393,
       "comingSoonCount": 0
     },
     {
-      "state": "Albacete",
+      "state": "Badajoz",
       "country": "Spain",
-      "activeCount": 1373,
+      "activeCount": 1371,
       "comingSoonCount": 0
     },
     {
@@ -2491,9 +2401,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Messina",
-      "country": "Italy",
-      "activeCount": 1366,
+      "state": "Zagrebacka",
+      "country": "Croatia",
+      "activeCount": 1369,
       "comingSoonCount": 0
     },
     {
@@ -2527,9 +2437,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Valladolid",
-      "country": "Spain",
-      "activeCount": 1336,
+      "state": "New Brunswick",
+      "country": "Canada",
+      "activeCount": 1344,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Delaware",
+      "country": "United States of America",
+      "activeCount": 1340,
       "comingSoonCount": 0
     },
     {
@@ -2545,24 +2461,6 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Zamora",
-      "country": "Spain",
-      "activeCount": 1329,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Amazonas",
-      "country": "Brazil",
-      "activeCount": 1325,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Arezzo",
-      "country": "Italy",
-      "activeCount": 1318,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Corse-du-Sud",
       "country": "France",
       "activeCount": 1309,
@@ -2571,13 +2469,13 @@
     {
       "state": "Setúbal",
       "country": "Portugal",
-      "activeCount": 1300,
+      "activeCount": 1308,
       "comingSoonCount": 0
     },
     {
       "state": "Évora",
       "country": "Portugal",
-      "activeCount": 1299,
+      "activeCount": 1297,
       "comingSoonCount": 0
     },
     {
@@ -2587,15 +2485,27 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Zamora",
+      "country": "Spain",
+      "activeCount": 1288,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Sucre",
       "country": "Venezuela",
       "activeCount": 1288,
       "comingSoonCount": 0
     },
     {
-      "state": "Caserta",
+      "state": "Cádiz",
+      "country": "Spain",
+      "activeCount": 1286,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Lucca",
       "country": "Italy",
-      "activeCount": 1281,
+      "activeCount": 1283,
       "comingSoonCount": 0
     },
     {
@@ -2611,6 +2521,30 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Guadalajara",
+      "country": "Spain",
+      "activeCount": 1277,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Liberecký",
+      "country": "Czech Republic",
+      "activeCount": 1273,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Amazonas",
+      "country": "Brazil",
+      "activeCount": 1270,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Palencia",
+      "country": "Spain",
+      "activeCount": 1257,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Aisén del General Carlos Ibáñez del Campo",
       "country": "Chile",
       "activeCount": 1253,
@@ -2619,7 +2553,13 @@
     {
       "state": "Bragança",
       "country": "Portugal",
-      "activeCount": 1241,
+      "activeCount": 1243,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Yucatán",
+      "country": "Mexico",
+      "activeCount": 1230,
       "comingSoonCount": 0
     },
     {
@@ -2629,20 +2569,32 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Soria",
+      "country": "Spain",
+      "activeCount": 1222,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Santarém",
+      "country": "Portugal",
+      "activeCount": 1218,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Apurímac",
       "country": "Peru",
       "activeCount": 1215,
       "comingSoonCount": 0
     },
     {
-      "state": "Macerata",
-      "country": "Italy",
-      "activeCount": 1212,
+      "state": "Toledo",
+      "country": "Spain",
+      "activeCount": 1213,
       "comingSoonCount": 0
     },
     {
-      "state": "Santarém",
-      "country": "Portugal",
+      "state": "Parma",
+      "country": "Italy",
       "activeCount": 1210,
       "comingSoonCount": 0
     },
@@ -2653,9 +2605,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Soria",
+      "state": "Almería",
       "country": "Spain",
-      "activeCount": 1203,
+      "activeCount": 1204,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "South Gyeongsang",
+      "country": "South Korea",
+      "activeCount": 1204,
       "comingSoonCount": 0
     },
     {
@@ -2673,43 +2631,13 @@
     {
       "state": "Faro",
       "country": "Portugal",
-      "activeCount": 1181,
+      "activeCount": 1186,
       "comingSoonCount": 0
     },
     {
-      "state": "Zacatecas",
-      "country": "Mexico",
-      "activeCount": 1178,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Nuoro",
-      "country": "Italy",
-      "activeCount": 1171,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Hidalgo",
-      "country": "Mexico",
-      "activeCount": 1168,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Palencia",
-      "country": "Spain",
-      "activeCount": 1166,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Ancona",
-      "country": "Italy",
-      "activeCount": 1148,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Coahuila",
-      "country": "Mexico",
-      "activeCount": 1129,
+      "state": "Gangwon",
+      "country": "South Korea",
+      "activeCount": 1186,
       "comingSoonCount": 0
     },
     {
@@ -2727,13 +2655,7 @@
     {
       "state": "Lisboa",
       "country": "Portugal",
-      "activeCount": 1120,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "La Rioja",
-      "country": "Spain",
-      "activeCount": 1118,
+      "activeCount": 1121,
       "comingSoonCount": 0
     },
     {
@@ -2743,45 +2665,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Bari",
+      "state": "Treviso",
       "country": "Italy",
-      "activeCount": 1108,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Guanajuato",
-      "country": "Mexico",
-      "activeCount": 1103,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Oristrano",
-      "country": "Italy",
-      "activeCount": 1103,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Cremona",
-      "country": "Italy",
-      "activeCount": 1102,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "District of Columbia",
-      "country": "United States of America",
-      "activeCount": 1101,
+      "activeCount": 1104,
       "comingSoonCount": 0
     },
     {
       "state": "Limón",
       "country": "Costa Rica",
       "activeCount": 1100,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Trieste",
-      "country": "Italy",
-      "activeCount": 1097,
       "comingSoonCount": 0
     },
     {
@@ -2793,18 +2685,18 @@
     {
       "state": "Beja",
       "country": "Portugal",
-      "activeCount": 1087,
+      "activeCount": 1086,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Córdoba",
+      "country": "Spain",
+      "activeCount": 1085,
       "comingSoonCount": 0
     },
     {
       "state": "Ica",
       "country": "Peru",
-      "activeCount": 1083,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "San Luis Potosí",
-      "country": "Mexico",
       "activeCount": 1083,
       "comingSoonCount": 0
     },
@@ -2815,9 +2707,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Ferrara",
-      "country": "Italy",
-      "activeCount": 1075,
+      "state": "Karlovarský",
+      "country": "Czech Republic",
+      "activeCount": 1068,
       "comingSoonCount": 0
     },
     {
@@ -2827,15 +2719,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Sergipe",
-      "country": "Brazil",
+      "state": "Veracruz",
+      "country": "Mexico",
       "activeCount": 1066,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Ciudad Real",
-      "country": "Spain",
-      "activeCount": 1057,
       "comingSoonCount": 0
     },
     {
@@ -2845,21 +2731,21 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Pordenone",
-      "country": "Italy",
-      "activeCount": 1051,
+      "state": "Cuenca",
+      "country": "Spain",
+      "activeCount": 1053,
       "comingSoonCount": 0
     },
     {
-      "state": "Pistoia",
-      "country": "Italy",
-      "activeCount": 1048,
+      "state": "Huelva",
+      "country": "Spain",
+      "activeCount": 1038,
       "comingSoonCount": 0
     },
     {
-      "state": "Guerrero",
-      "country": "Mexico",
-      "activeCount": 1042,
+      "state": "Modena",
+      "country": "Italy",
+      "activeCount": 1036,
       "comingSoonCount": 0
     },
     {
@@ -2881,15 +2767,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Viana do Castelo",
-      "country": "Portugal",
-      "activeCount": 1029,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Mantova",
+      "state": "Salerno",
       "country": "Italy",
-      "activeCount": 1022,
+      "activeCount": 1027,
       "comingSoonCount": 0
     },
     {
@@ -2899,15 +2779,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Rieti",
-      "country": "Italy",
+      "state": "Cauca",
+      "country": "Colombia",
       "activeCount": 1020,
       "comingSoonCount": 0
     },
     {
-      "state": "Cauca",
-      "country": "Colombia",
-      "activeCount": 1020,
+      "state": "Viana do Castelo",
+      "country": "Portugal",
+      "activeCount": 1019,
       "comingSoonCount": 0
     },
     {
@@ -2917,9 +2797,21 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Chihuahua",
+      "country": "Mexico",
+      "activeCount": 1012,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Ñuble",
       "country": "Chile",
       "activeCount": 1012,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Sergipe",
+      "country": "Brazil",
+      "activeCount": 1009,
       "comingSoonCount": 0
     },
     {
@@ -2929,15 +2821,27 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Viterbo",
+      "country": "Italy",
+      "activeCount": 1004,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Lozère",
       "country": "France",
       "activeCount": 1001,
       "comingSoonCount": 0
     },
     {
-      "state": "Nayarit",
-      "country": "Mexico",
+      "state": "Burgenland",
+      "country": "Austria",
       "activeCount": 999,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Ravenna",
+      "country": "Italy",
+      "activeCount": 997,
       "comingSoonCount": 0
     },
     {
@@ -2947,9 +2851,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Baja California",
-      "country": "Mexico",
-      "activeCount": 989,
+      "state": "Messina",
+      "country": "Italy",
+      "activeCount": 992,
       "comingSoonCount": 0
     },
     {
@@ -2977,6 +2881,12 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Zlínský",
+      "country": "Czech Republic",
+      "activeCount": 974,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Kildare",
       "country": "Ireland",
       "activeCount": 973,
@@ -2995,18 +2905,6 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Distrito Federal",
-      "country": "Brazil",
-      "activeCount": 969,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Salzburg",
-      "country": "Austria",
-      "activeCount": 965,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Monaghan",
       "country": "Ireland",
       "activeCount": 960,
@@ -3016,12 +2914,6 @@
       "state": "South Tipperary",
       "country": "Ireland",
       "activeCount": 956,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Sassari",
-      "country": "Italy",
-      "activeCount": 952,
       "comingSoonCount": 0
     },
     {
@@ -3043,15 +2935,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Rhode Island",
-      "country": "United States of America",
+      "state": "Potenza",
+      "country": "Italy",
       "activeCount": 938,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Quintana Roo",
-      "country": "Mexico",
-      "activeCount": 934,
       "comingSoonCount": 0
     },
     {
@@ -3061,9 +2947,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Santa Cruz",
-      "country": "Bolivia",
-      "activeCount": 931,
+      "state": "Reggio Emilia",
+      "country": "Italy",
+      "activeCount": 932,
       "comingSoonCount": 0
     },
     {
@@ -3073,9 +2959,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Campeche",
-      "country": "Mexico",
+      "state": "Nuoro",
+      "country": "Italy",
       "activeCount": 926,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "District of Columbia",
+      "country": "United States of America",
+      "activeCount": 923,
       "comingSoonCount": 0
     },
     {
@@ -3085,9 +2977,21 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Arezzo",
+      "country": "Italy",
+      "activeCount": 921,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Francisco Morazán",
       "country": "Honduras",
       "activeCount": 919,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "La Rioja",
+      "country": "Spain",
+      "activeCount": 912,
       "comingSoonCount": 0
     },
     {
@@ -3103,6 +3007,12 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Yukon",
+      "country": "Canada",
+      "activeCount": 902,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Comayagua",
       "country": "Honduras",
       "activeCount": 898,
@@ -3115,6 +3025,12 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Santa Cruz",
+      "country": "Bolivia",
+      "activeCount": 893,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Ceredigion",
       "country": "United Kingdom",
       "activeCount": 892,
@@ -3124,6 +3040,18 @@
       "state": "Lambayeque",
       "country": "Peru",
       "activeCount": 885,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Lower Silesian",
+      "country": "Poland",
+      "activeCount": 880,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Puebla",
+      "country": "Mexico",
+      "activeCount": 879,
       "comingSoonCount": 0
     },
     {
@@ -3145,6 +3073,12 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Cremona",
+      "country": "Italy",
+      "activeCount": 869,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Ouest",
       "country": "Haiti",
       "activeCount": 869,
@@ -3163,27 +3097,21 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Grosseto",
-      "country": "Italy",
-      "activeCount": 866,
-      "comingSoonCount": 0
-    },
-    {
       "state": "El Oro",
       "country": "Ecuador",
       "activeCount": 865,
       "comingSoonCount": 0
     },
     {
-      "state": "Foggia",
-      "country": "Italy",
-      "activeCount": 860,
+      "state": "Albacete",
+      "country": "Spain",
+      "activeCount": 859,
       "comingSoonCount": 0
     },
     {
-      "state": "Tamaulipas",
-      "country": "Mexico",
-      "activeCount": 857,
+      "state": "Rhode Island",
+      "country": "United States of America",
+      "activeCount": 858,
       "comingSoonCount": 0
     },
     {
@@ -3193,9 +3121,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Tirol",
-      "country": "Austria",
-      "activeCount": 851,
+      "state": "Cosenza",
+      "country": "Italy",
+      "activeCount": 852,
       "comingSoonCount": 0
     },
     {
@@ -3229,9 +3157,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Chieti",
+      "state": "Mantova",
       "country": "Italy",
-      "activeCount": 822,
+      "activeCount": 823,
       "comingSoonCount": 0
     },
     {
@@ -3241,21 +3169,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Tocantins",
-      "country": "Brazil",
-      "activeCount": 819,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Forlì-Cesena",
+      "state": "Oristrano",
       "country": "Italy",
-      "activeCount": 818,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Agrigento",
-      "country": "Italy",
-      "activeCount": 817,
+      "activeCount": 814,
       "comingSoonCount": 0
     },
     {
@@ -3277,15 +3193,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Frosinone",
-      "country": "Italy",
+      "state": "Castelo Branco",
+      "country": "Portugal",
       "activeCount": 809,
       "comingSoonCount": 0
     },
     {
-      "state": "Castelo Branco",
-      "country": "Portugal",
-      "activeCount": 806,
+      "state": "Macerata",
+      "country": "Italy",
+      "activeCount": 803,
       "comingSoonCount": 0
     },
     {
@@ -3297,31 +3213,19 @@
     {
       "state": "Guyane française",
       "country": "France",
+      "activeCount": 799,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Tocantins",
+      "country": "Brazil",
       "activeCount": 798,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Ascoli Piceno",
-      "country": "Italy",
-      "activeCount": 797,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Massa-Carrara",
-      "country": "Italy",
-      "activeCount": 795,
       "comingSoonCount": 0
     },
     {
       "state": "Huánuco",
       "country": "Peru",
       "activeCount": 787,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Lodi",
-      "country": "Italy",
-      "activeCount": 785,
       "comingSoonCount": 0
     },
     {
@@ -3343,19 +3247,7 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Pesaro e Urbino",
-      "country": "Italy",
-      "activeCount": 780,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Alagoas",
-      "country": "Brazil",
-      "activeCount": 779,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Imperia",
+      "state": "Sassari",
       "country": "Italy",
       "activeCount": 776,
       "comingSoonCount": 0
@@ -3364,6 +3256,12 @@
       "state": "Herefordshire",
       "country": "United Kingdom",
       "activeCount": 776,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Caserta",
+      "country": "Italy",
+      "activeCount": 770,
       "comingSoonCount": 0
     },
     {
@@ -3403,12 +3301,6 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Avellino",
-      "country": "Italy",
-      "activeCount": 759,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Barinas",
       "country": "Venezuela",
       "activeCount": 757,
@@ -3421,20 +3313,32 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Oaxaca",
+      "country": "Mexico",
+      "activeCount": 755,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Wicklow",
       "country": "Ireland",
       "activeCount": 752,
       "comingSoonCount": 0
     },
     {
-      "state": "Benevento",
+      "state": "Imperia",
       "country": "Italy",
-      "activeCount": 751,
+      "activeCount": 748,
       "comingSoonCount": 0
     },
     {
-      "state": "Teramo",
-      "country": "Italy",
+      "state": "Alagoas",
+      "country": "Brazil",
+      "activeCount": 747,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Northwest Territories",
+      "country": "Canada",
       "activeCount": 745,
       "comingSoonCount": 0
     },
@@ -3445,14 +3349,14 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Petén",
-      "country": "Guatemala",
-      "activeCount": 741,
+      "state": "Ancona",
+      "country": "Italy",
+      "activeCount": 740,
       "comingSoonCount": 0
     },
     {
-      "state": "Colima",
-      "country": "Mexico",
+      "state": "Pistoia",
+      "country": "Italy",
       "activeCount": 739,
       "comingSoonCount": 0
     },
@@ -3481,27 +3385,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Palermo",
-      "country": "Italy",
-      "activeCount": 730,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Atlántico Norte",
       "country": "Nicaragua",
       "activeCount": 730,
       "comingSoonCount": 0
     },
     {
-      "state": "Taranto",
-      "country": "Italy",
-      "activeCount": 730,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Piacenza",
-      "country": "Italy",
-      "activeCount": 730,
+      "state": "Petén",
+      "country": "Guatemala",
+      "activeCount": 728,
       "comingSoonCount": 0
     },
     {
@@ -3511,9 +3403,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Catanzaro",
-      "country": "Italy",
-      "activeCount": 722,
+      "state": "Primorsko-Goranska",
+      "country": "Croatia",
+      "activeCount": 723,
       "comingSoonCount": 0
     },
     {
@@ -3523,21 +3415,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Rovigo",
+      "state": "Bari",
       "country": "Italy",
-      "activeCount": 717,
+      "activeCount": 716,
       "comingSoonCount": 0
     },
     {
-      "state": "Tabasco",
-      "country": "Mexico",
-      "activeCount": 713,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Morelos",
-      "country": "Mexico",
-      "activeCount": 713,
+      "state": "Ciudad Real",
+      "country": "Spain",
+      "activeCount": 712,
       "comingSoonCount": 0
     },
     {
@@ -3553,9 +3439,21 @@
       "comingSoonCount": 0
     },
     {
+      "state": "South Jeolla",
+      "country": "South Korea",
+      "activeCount": 704,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Manchester",
       "country": "United Kingdom",
       "activeCount": 695,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "North Jeolla",
+      "country": "South Korea",
+      "activeCount": 691,
       "comingSoonCount": 0
     },
     {
@@ -3571,14 +3469,14 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Reggio Calabria",
-      "country": "Italy",
+      "state": "Monagas",
+      "country": "Venezuela",
       "activeCount": 685,
       "comingSoonCount": 0
     },
     {
-      "state": "Monagas",
-      "country": "Venezuela",
+      "state": "Splitsko-Dalmatinska",
+      "country": "Croatia",
       "activeCount": 685,
       "comingSoonCount": 0
     },
@@ -3589,15 +3487,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Campobasso",
-      "country": "Italy",
-      "activeCount": 682,
+      "state": "Portalegre",
+      "country": "Portugal",
+      "activeCount": 683,
       "comingSoonCount": 0
     },
     {
-      "state": "Portalegre",
-      "country": "Portugal",
-      "activeCount": 681,
+      "state": "Ferrara",
+      "country": "Italy",
+      "activeCount": 679,
       "comingSoonCount": 0
     },
     {
@@ -3607,8 +3505,8 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Prince Edward Island",
-      "country": "Canada",
+      "state": "Rieti",
+      "country": "Italy",
       "activeCount": 678,
       "comingSoonCount": 0
     },
@@ -3619,9 +3517,21 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Nuevo León",
+      "country": "Mexico",
+      "activeCount": 674,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Oruro",
       "country": "Bolivia",
       "activeCount": 671,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "South Chungcheong",
+      "country": "South Korea",
+      "activeCount": 669,
       "comingSoonCount": 0
     },
     {
@@ -3637,15 +3547,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Monza e Brianza",
-      "country": "Italy",
+      "state": "San Martín",
+      "country": "Peru",
       "activeCount": 656,
       "comingSoonCount": 0
     },
     {
-      "state": "San Martín",
-      "country": "Peru",
-      "activeCount": 656,
+      "state": "Lodi",
+      "country": "Italy",
+      "activeCount": 651,
       "comingSoonCount": 0
     },
     {
@@ -3691,9 +3601,21 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Grosseto",
+      "country": "Italy",
+      "activeCount": 638,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Ciudad de la Habana",
       "country": "Cuba",
       "activeCount": 635,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Palermo",
+      "country": "Italy",
+      "activeCount": 634,
       "comingSoonCount": 0
     },
     {
@@ -3703,20 +3625,14 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Rimini",
-      "country": "Italy",
-      "activeCount": 631,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Rondônia",
-      "country": "Brazil",
-      "activeCount": 630,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Barnet",
       "country": "United Kingdom",
+      "activeCount": 625,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Ljubljana",
+      "country": "Slovenia",
       "activeCount": 625,
       "comingSoonCount": 0
     },
@@ -3733,20 +3649,14 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Pescara",
+      "state": "Agrigento",
       "country": "Italy",
-      "activeCount": 615,
+      "activeCount": 614,
       "comingSoonCount": 0
     },
     {
       "state": "Lambeth",
       "country": "United Kingdom",
-      "activeCount": 612,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Lecce",
-      "country": "Italy",
       "activeCount": 612,
       "comingSoonCount": 0
     },
@@ -3757,9 +3667,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Terni",
+      "state": "Pordenone",
       "country": "Italy",
-      "activeCount": 610,
+      "activeCount": 611,
       "comingSoonCount": 0
     },
     {
@@ -3769,15 +3679,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Neuchâtel",
-      "country": "Switzerland",
-      "activeCount": 607,
+      "state": "Guanajuato",
+      "country": "Mexico",
+      "activeCount": 608,
       "comingSoonCount": 0
     },
     {
-      "state": "Lower Silesian",
-      "country": "Poland",
-      "activeCount": 602,
+      "state": "Neuchâtel",
+      "country": "Switzerland",
+      "activeCount": 607,
       "comingSoonCount": 0
     },
     {
@@ -3787,15 +3697,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Roraima",
-      "country": "Brazil",
-      "activeCount": 596,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Matera",
-      "country": "Italy",
-      "activeCount": 590,
+      "state": "Chiapas",
+      "country": "Mexico",
+      "activeCount": 598,
       "comingSoonCount": 0
     },
     {
@@ -3811,26 +3715,26 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Brindisi",
-      "country": "Italy",
-      "activeCount": 579,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Atacama",
       "country": "Chile",
       "activeCount": 576,
       "comingSoonCount": 0
     },
     {
-      "state": "Carlow",
-      "country": "Ireland",
+      "state": "Distrito Federal",
+      "country": "Brazil",
       "activeCount": 571,
       "comingSoonCount": 0
     },
     {
       "state": "Central Bedfordshire",
       "country": "United Kingdom",
+      "activeCount": 571,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Carlow",
+      "country": "Ireland",
       "activeCount": 571,
       "comingSoonCount": 0
     },
@@ -3871,14 +3775,26 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Latina",
-      "country": "Italy",
-      "activeCount": 559,
+      "state": "Rondônia",
+      "country": "Brazil",
+      "activeCount": 561,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Roraima",
+      "country": "Brazil",
+      "activeCount": 558,
       "comingSoonCount": 0
     },
     {
       "state": "Barnsley",
       "country": "United Kingdom",
+      "activeCount": 555,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Ascoli Piceno",
+      "country": "Italy",
       "activeCount": 555,
       "comingSoonCount": 0
     },
@@ -3907,8 +3823,20 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Gorizia",
+      "state": "Chieti",
       "country": "Italy",
+      "activeCount": 550,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Frosinone",
+      "country": "Italy",
+      "activeCount": 542,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "North Chungcheong",
+      "country": "South Korea",
       "activeCount": 541,
       "comingSoonCount": 0
     },
@@ -3922,6 +3850,12 @@
       "state": "Sheffield",
       "country": "United Kingdom",
       "activeCount": 535,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Quintana Roo",
+      "country": "Mexico",
+      "activeCount": 531,
       "comingSoonCount": 0
     },
     {
@@ -3949,14 +3883,20 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Huehuetenango",
-      "country": "Guatemala",
-      "activeCount": 517,
+      "state": "Napo",
+      "country": "Ecuador",
+      "activeCount": 516,
       "comingSoonCount": 0
     },
     {
-      "state": "Napo",
-      "country": "Ecuador",
+      "state": "Huehuetenango",
+      "country": "Guatemala",
+      "activeCount": 516,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Piacenza",
+      "country": "Italy",
       "activeCount": 516,
       "comingSoonCount": 0
     },
@@ -3967,9 +3907,33 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Taranto",
+      "country": "Italy",
+      "activeCount": 508,
+      "comingSoonCount": 0
+    },
+    {
       "state": "North Lanarkshire",
       "country": "United Kingdom",
       "activeCount": 508,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Trieste",
+      "country": "Italy",
+      "activeCount": 507,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Hidalgo",
+      "country": "Mexico",
+      "activeCount": 507,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Massa-Carrara",
+      "country": "Italy",
+      "activeCount": 505,
       "comingSoonCount": 0
     },
     {
@@ -4003,6 +3967,12 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Michoacán",
+      "country": "Mexico",
+      "activeCount": 496,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Westmeath",
       "country": "Ireland",
       "activeCount": 496,
@@ -4015,8 +3985,20 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Coahuila",
+      "country": "Mexico",
+      "activeCount": 493,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Moray",
       "country": "United Kingdom",
+      "activeCount": 492,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Pesaro e Urbino",
+      "country": "Italy",
       "activeCount": 492,
       "comingSoonCount": 0
     },
@@ -4024,12 +4006,6 @@
       "state": "Wrexham",
       "country": "United Kingdom",
       "activeCount": 488,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Aguascalientes",
-      "country": "Mexico",
-      "activeCount": 487,
       "comingSoonCount": 0
     },
     {
@@ -4042,6 +4018,18 @@
       "state": "Nidwalden",
       "country": "Switzerland",
       "activeCount": 483,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Foggia",
+      "country": "Italy",
+      "activeCount": 477,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Bjelovarsko-bilogorska",
+      "country": "Croatia",
+      "activeCount": 476,
       "comingSoonCount": 0
     },
     {
@@ -4063,9 +4051,27 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Monza e Brianza",
+      "country": "Italy",
+      "activeCount": 471,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Greenwich",
       "country": "United Kingdom",
       "activeCount": 470,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Koprivničko-Križevačka",
+      "country": "Croatia",
+      "activeCount": 469,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Baja California",
+      "country": "Mexico",
+      "activeCount": 469,
       "comingSoonCount": 0
     },
     {
@@ -4105,6 +4111,12 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Avellino",
+      "country": "Italy",
+      "activeCount": 462,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Falkirk",
       "country": "United Kingdom",
       "activeCount": 458,
@@ -4129,6 +4141,18 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Terni",
+      "country": "Italy",
+      "activeCount": 451,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Campobasso",
+      "country": "Italy",
+      "activeCount": 451,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Chimborazo",
       "country": "Ecuador",
       "activeCount": 449,
@@ -4147,9 +4171,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Tlaxcala",
-      "country": "Mexico",
-      "activeCount": 448,
+      "state": "Rovigo",
+      "country": "Italy",
+      "activeCount": 446,
       "comingSoonCount": 0
     },
     {
@@ -4171,9 +4195,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Isernia",
+      "state": "Brindisi",
       "country": "Italy",
-      "activeCount": 444,
+      "activeCount": 441,
       "comingSoonCount": 0
     },
     {
@@ -4195,15 +4219,21 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Barletta-Andria Trani",
+      "state": "Forlì-Cesena",
       "country": "Italy",
-      "activeCount": 433,
+      "activeCount": 437,
       "comingSoonCount": 0
     },
     {
       "state": "Matanzas",
       "country": "Cuba",
       "activeCount": 433,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Catanzaro",
+      "country": "Italy",
+      "activeCount": 432,
       "comingSoonCount": 0
     },
     {
@@ -4225,9 +4255,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Olbia-Tempio",
+      "state": "Matera",
       "country": "Italy",
-      "activeCount": 414,
+      "activeCount": 418,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Teramo",
+      "country": "Italy",
+      "activeCount": 415,
       "comingSoonCount": 0
     },
     {
@@ -4237,9 +4273,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Ragusa",
+      "state": "Reggio Calabria",
       "country": "Italy",
-      "activeCount": 413,
+      "activeCount": 412,
       "comingSoonCount": 0
     },
     {
@@ -4249,15 +4285,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Morona Santiago",
-      "country": "Ecuador",
+      "state": "Benevento",
+      "country": "Italy",
       "activeCount": 409,
       "comingSoonCount": 0
     },
     {
-      "state": "Acre",
-      "country": "Brazil",
-      "activeCount": 408,
+      "state": "Morona Santiago",
+      "country": "Ecuador",
+      "activeCount": 409,
       "comingSoonCount": 0
     },
     {
@@ -4276,12 +4312,6 @@
       "state": "West Lothian",
       "country": "United Kingdom",
       "activeCount": 403,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Asti",
-      "country": "Italy",
-      "activeCount": 402,
       "comingSoonCount": 0
     },
     {
@@ -4309,8 +4339,8 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Amapá",
-      "country": "Brazil",
+      "state": "Guerrero",
+      "country": "Mexico",
       "activeCount": 397,
       "comingSoonCount": 0
     },
@@ -4327,15 +4357,39 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Acre",
+      "country": "Brazil",
+      "activeCount": 394,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Newham",
       "country": "United Kingdom",
       "activeCount": 390,
       "comingSoonCount": 0
     },
     {
+      "state": "San Luis Potosí",
+      "country": "Mexico",
+      "activeCount": 388,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Tarapacá",
       "country": "Chile",
       "activeCount": 388,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Lecce",
+      "country": "Italy",
+      "activeCount": 387,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Zadarska",
+      "country": "Croatia",
+      "activeCount": 386,
       "comingSoonCount": 0
     },
     {
@@ -4347,12 +4401,6 @@
     {
       "state": "Haringey",
       "country": "United Kingdom",
-      "activeCount": 384,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Prato",
-      "country": "Italy",
       "activeCount": 384,
       "comingSoonCount": 0
     },
@@ -4369,9 +4417,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Baja California Sur",
+      "state": "Campeche",
       "country": "Mexico",
-      "activeCount": 379,
+      "activeCount": 380,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Asti",
+      "country": "Italy",
+      "activeCount": 380,
       "comingSoonCount": 0
     },
     {
@@ -4393,12 +4447,6 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Medio Campidano",
-      "country": "Italy",
-      "activeCount": 372,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Pasco",
       "country": "Peru",
       "activeCount": 372,
@@ -4408,12 +4456,6 @@
       "state": "Rhondda, Cynon, Taff",
       "country": "United Kingdom",
       "activeCount": 371,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Caltanissetta",
-      "country": "Italy",
-      "activeCount": 369,
       "comingSoonCount": 0
     },
     {
@@ -4441,6 +4483,18 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Amapá",
+      "country": "Brazil",
+      "activeCount": 362,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Morelos",
+      "country": "Mexico",
+      "activeCount": 361,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Fribourg",
       "country": "Switzerland",
       "activeCount": 360,
@@ -4465,15 +4519,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "La Spezia",
-      "country": "Italy",
-      "activeCount": 353,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Trapani",
-      "country": "Italy",
-      "activeCount": 353,
+      "state": "Zacatecas",
+      "country": "Mexico",
+      "activeCount": 352,
       "comingSoonCount": 0
     },
     {
@@ -4483,15 +4531,39 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Enna",
+      "state": "Sonora",
+      "country": "Mexico",
+      "activeCount": 351,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Istarska",
+      "country": "Croatia",
+      "activeCount": 351,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Sinaloa",
+      "country": "Mexico",
+      "activeCount": 351,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Rimini",
       "country": "Italy",
-      "activeCount": 350,
+      "activeCount": 351,
       "comingSoonCount": 0
     },
     {
       "state": "Chuquisaca",
       "country": "Bolivia",
       "activeCount": 350,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Querétaro",
+      "country": "Mexico",
+      "activeCount": 347,
       "comingSoonCount": 0
     },
     {
@@ -4549,8 +4621,8 @@
       "comingSoonCount": 0
     },
     {
-      "state": "San Marcos",
-      "country": "Guatemala",
+      "state": "Pescara",
+      "country": "Italy",
       "activeCount": 330,
       "comingSoonCount": 0
     },
@@ -4558,6 +4630,12 @@
       "state": "South Ayrshire",
       "country": "United Kingdom",
       "activeCount": 328,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Durango",
+      "country": "Mexico",
+      "activeCount": 326,
       "comingSoonCount": 0
     },
     {
@@ -4573,8 +4651,8 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Alto Paraná",
-      "country": "Paraguay",
+      "state": "Isernia",
+      "country": "Italy",
       "activeCount": 322,
       "comingSoonCount": 0
     },
@@ -4585,9 +4663,27 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Ragusa",
+      "country": "Italy",
+      "activeCount": 320,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Choluteca",
       "country": "Honduras",
       "activeCount": 320,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Alto Paraná",
+      "country": "Paraguay",
+      "activeCount": 319,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Osjecko-Baranjska",
+      "country": "Croatia",
+      "activeCount": 318,
       "comingSoonCount": 0
     },
     {
@@ -4609,14 +4705,14 @@
       "comingSoonCount": 0
     },
     {
-      "state": "El Beni",
-      "country": "Bolivia",
+      "state": "Atlántida",
+      "country": "Honduras",
       "activeCount": 315,
       "comingSoonCount": 0
     },
     {
-      "state": "Atlántida",
-      "country": "Honduras",
+      "state": "Olbia-Tempio",
+      "country": "Italy",
       "activeCount": 315,
       "comingSoonCount": 0
     },
@@ -4645,6 +4741,12 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Tabasco",
+      "country": "Mexico",
+      "activeCount": 311,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Wokingham",
       "country": "United Kingdom",
       "activeCount": 309,
@@ -4663,6 +4765,12 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Colima",
+      "country": "Mexico",
+      "activeCount": 304,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Boquerón",
       "country": "Paraguay",
       "activeCount": 302,
@@ -4678,6 +4786,18 @@
       "state": "Gateshead",
       "country": "United Kingdom",
       "activeCount": 301,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Gorizia",
+      "country": "Italy",
+      "activeCount": 301,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "La Spezia",
+      "country": "Italy",
+      "activeCount": 299,
       "comingSoonCount": 0
     },
     {
@@ -4701,7 +4821,13 @@
     {
       "state": "Ucayali",
       "country": "Peru",
-      "activeCount": 294,
+      "activeCount": 295,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "El Beni",
+      "country": "Bolivia",
+      "activeCount": 293,
       "comingSoonCount": 0
     },
     {
@@ -4717,20 +4843,26 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Tamaulipas",
+      "country": "Mexico",
+      "activeCount": 293,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Stockport",
       "country": "United Kingdom",
       "activeCount": 292,
       "comingSoonCount": 0
     },
     {
-      "state": "Chontales",
-      "country": "Nicaragua",
-      "activeCount": 289,
+      "state": "Enna",
+      "country": "Italy",
+      "activeCount": 290,
       "comingSoonCount": 0
     },
     {
-      "state": "Siracusa",
-      "country": "Italy",
+      "state": "Chontales",
+      "country": "Nicaragua",
       "activeCount": 289,
       "comingSoonCount": 0
     },
@@ -4741,8 +4873,20 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Silesian",
+      "country": "Poland",
+      "activeCount": 288,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Salford",
       "country": "United Kingdom",
+      "activeCount": 287,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Latina",
+      "country": "Italy",
       "activeCount": 287,
       "comingSoonCount": 0
     },
@@ -4750,6 +4894,12 @@
       "state": "Rochdale",
       "country": "United Kingdom",
       "activeCount": 286,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "San Marcos",
+      "country": "Guatemala",
+      "activeCount": 285,
       "comingSoonCount": 0
     },
     {
@@ -4777,9 +4927,21 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Karlovacka",
+      "country": "Croatia",
+      "activeCount": 283,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Ciego de Ávila",
       "country": "Cuba",
       "activeCount": 283,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Brodsko-Posavska",
+      "country": "Croatia",
+      "activeCount": 281,
       "comingSoonCount": 0
     },
     {
@@ -4801,9 +4963,21 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Nunavut",
+      "country": "Canada",
+      "activeCount": 276,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Rotherham",
       "country": "United Kingdom",
       "activeCount": 276,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Barletta-Andria Trani",
+      "country": "Italy",
+      "activeCount": 275,
       "comingSoonCount": 0
     },
     {
@@ -4813,15 +4987,21 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Zeeland",
-      "country": "Netherlands",
-      "activeCount": 271,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Conwy",
       "country": "United Kingdom",
       "activeCount": 270,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Zeeland",
+      "country": "Netherlands",
+      "activeCount": 270,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Varaždinska",
+      "country": "Croatia",
+      "activeCount": 269,
       "comingSoonCount": 0
     },
     {
@@ -4843,12 +5023,6 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Fermo",
-      "country": "Italy",
-      "activeCount": 265,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Olancho",
       "country": "Honduras",
       "activeCount": 265,
@@ -4858,6 +5032,12 @@
       "state": "Coleraine",
       "country": "United Kingdom",
       "activeCount": 262,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Prato",
+      "country": "Italy",
+      "activeCount": 261,
       "comingSoonCount": 0
     },
     {
@@ -4873,6 +5053,18 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Gyor-Moson-Sopron",
+      "country": "Hungary",
+      "activeCount": 260,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Šibensko-Kninska",
+      "country": "Croatia",
+      "activeCount": 259,
+      "comingSoonCount": 0
+    },
+    {
       "state": "North Lincolnshire",
       "country": "United Kingdom",
       "activeCount": 258,
@@ -4882,6 +5074,12 @@
       "state": "Pastaza",
       "country": "Ecuador",
       "activeCount": 257,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Baja California Sur",
+      "country": "Mexico",
+      "activeCount": 256,
       "comingSoonCount": 0
     },
     {
@@ -4915,20 +5113,14 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Oberösterreich",
-      "country": "Austria",
-      "activeCount": 250,
+      "state": "Medio Campidano",
+      "country": "Italy",
+      "activeCount": 249,
       "comingSoonCount": 0
     },
     {
       "state": "Bedford",
       "country": "United Kingdom",
-      "activeCount": 247,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Livorno",
-      "country": "Italy",
       "activeCount": 247,
       "comingSoonCount": 0
     },
@@ -4939,14 +5131,26 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Vargas",
-      "country": "Venezuela",
-      "activeCount": 245,
+      "state": "Caltanissetta",
+      "country": "Italy",
+      "activeCount": 246,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Prince Edward Island",
+      "country": "Canada",
+      "activeCount": 246,
       "comingSoonCount": 0
     },
     {
       "state": "Nord",
       "country": "Haiti",
+      "activeCount": 245,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Vargas",
+      "country": "Venezuela",
       "activeCount": 245,
       "comingSoonCount": 0
     },
@@ -4963,6 +5167,12 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Nova Goriška",
+      "country": "Slovenia",
+      "activeCount": 241,
+      "comingSoonCount": 0
+    },
+    {
       "state": "West Dunbartonshire",
       "country": "United Kingdom",
       "activeCount": 240,
@@ -4971,12 +5181,6 @@
     {
       "state": "Itapúa",
       "country": "Paraguay",
-      "activeCount": 239,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Karlovarský",
-      "country": "Czech Republic",
       "activeCount": 239,
       "comingSoonCount": 0
     },
@@ -4996,6 +5200,12 @@
       "state": "Salto",
       "country": "Uruguay",
       "activeCount": 234,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Siracusa",
+      "country": "Italy",
+      "activeCount": 233,
       "comingSoonCount": 0
     },
     {
@@ -5019,12 +5229,6 @@
     {
       "state": "North Ayshire",
       "country": "United Kingdom",
-      "activeCount": 228,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Ogliastra",
-      "country": "Italy",
       "activeCount": 228,
       "comingSoonCount": 0
     },
@@ -5071,8 +5275,14 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Orange Walk",
-      "country": "Belize",
+      "state": "Sisacko-Moslavacka",
+      "country": "Croatia",
+      "activeCount": 218,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Dubrovacko-Neretvanska",
+      "country": "Croatia",
       "activeCount": 218,
       "comingSoonCount": 0
     },
@@ -5080,6 +5290,18 @@
       "state": "Merseyside",
       "country": "United Kingdom",
       "activeCount": 217,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Aguascalientes",
+      "country": "Mexico",
+      "activeCount": 216,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Trapani",
+      "country": "Italy",
+      "activeCount": 215,
       "comingSoonCount": 0
     },
     {
@@ -5097,6 +5319,18 @@
     {
       "state": "Obwalden",
       "country": "Switzerland",
+      "activeCount": 209,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Orange Walk",
+      "country": "Belize",
+      "activeCount": 209,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Bovec",
+      "country": "Slovenia",
       "activeCount": 209,
       "comingSoonCount": 0
     },
@@ -5131,6 +5365,12 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Krapinsko-Zagorska",
+      "country": "Croatia",
+      "activeCount": 204,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Esmeraldas",
       "country": "Ecuador",
       "activeCount": 204,
@@ -5140,6 +5380,18 @@
       "state": "Colón",
       "country": "Panama",
       "activeCount": 204,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Bohinj",
+      "country": "Slovenia",
+      "activeCount": 203,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Ogliastra",
+      "country": "Italy",
+      "activeCount": 202,
       "comingSoonCount": 0
     },
     {
@@ -5167,9 +5419,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Jihočeský",
-      "country": "Czech Republic",
-      "activeCount": 197,
+      "state": "Koper",
+      "country": "Slovenia",
+      "activeCount": 198,
       "comingSoonCount": 0
     },
     {
@@ -5191,12 +5443,6 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Enfield",
-      "country": "United Kingdom",
-      "activeCount": 195,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Bridgend",
       "country": "United Kingdom",
       "activeCount": 195,
@@ -5205,6 +5451,12 @@
     {
       "state": "Boaco",
       "country": "Nicaragua",
+      "activeCount": 195,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Enfield",
+      "country": "United Kingdom",
       "activeCount": 195,
       "comingSoonCount": 0
     },
@@ -5227,32 +5479,20 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Oriental",
-      "country": "Morocco",
-      "activeCount": 192,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Carbonia-Iglesias",
-      "country": "Italy",
-      "activeCount": 192,
-      "comingSoonCount": 0
-    },
-    {
       "state": "La Vega",
       "country": "Dominican Republic",
       "activeCount": 191,
       "comingSoonCount": 0
     },
     {
-      "state": "Vibo Valentia",
-      "country": "Italy",
-      "activeCount": 190,
+      "state": "Bexley",
+      "country": "United Kingdom",
+      "activeCount": 187,
       "comingSoonCount": 0
     },
     {
-      "state": "Bexley",
-      "country": "United Kingdom",
+      "state": "Tolmin",
+      "country": "Slovenia",
       "activeCount": 187,
       "comingSoonCount": 0
     },
@@ -5281,26 +5521,26 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Sipaliwini",
-      "country": "Suriname",
-      "activeCount": 184,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Vesturland",
       "country": "Iceland",
       "activeCount": 184,
       "comingSoonCount": 0
     },
     {
-      "state": "Bury",
-      "country": "United Kingdom",
-      "activeCount": 182,
+      "state": "Sipaliwini",
+      "country": "Suriname",
+      "activeCount": 183,
       "comingSoonCount": 0
     },
     {
       "state": "Cerro Largo",
       "country": "Uruguay",
+      "activeCount": 183,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Bury",
+      "country": "United Kingdom",
       "activeCount": 182,
       "comingSoonCount": 0
     },
@@ -5311,8 +5551,14 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Orellana",
-      "country": "Ecuador",
+      "state": "Fermo",
+      "country": "Italy",
+      "activeCount": 180,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "San Vicente",
+      "country": "El Salvador",
       "activeCount": 180,
       "comingSoonCount": 0
     },
@@ -5323,8 +5569,8 @@
       "comingSoonCount": 0
     },
     {
-      "state": "San Vicente",
-      "country": "El Salvador",
+      "state": "Orellana",
+      "country": "Ecuador",
       "activeCount": 180,
       "comingSoonCount": 0
     },
@@ -5347,6 +5593,18 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Livorno",
+      "country": "Italy",
+      "activeCount": 178,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Tlaxcala",
+      "country": "Mexico",
+      "activeCount": 178,
+      "comingSoonCount": 0
+    },
+    {
       "state": "East Lothian",
       "country": "United Kingdom",
       "activeCount": 177,
@@ -5356,6 +5614,12 @@
       "state": "Santa Rosa",
       "country": "Guatemala",
       "activeCount": 177,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Vukovarsko-Srijemska",
+      "country": "Croatia",
+      "activeCount": 175,
       "comingSoonCount": 0
     },
     {
@@ -5377,14 +5641,20 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Sežana",
+      "country": "Slovenia",
+      "activeCount": 172,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Ballymena",
       "country": "United Kingdom",
       "activeCount": 169,
       "comingSoonCount": 0
     },
     {
-      "state": "Luxembourg",
-      "country": "Luxembourg",
+      "state": "Ajdovščina",
+      "country": "Slovenia",
       "activeCount": 169,
       "comingSoonCount": 0
     },
@@ -5419,6 +5689,12 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Kranjska Gora",
+      "country": "Slovenia",
+      "activeCount": 166,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Larne",
       "country": "United Kingdom",
       "activeCount": 165,
@@ -5428,6 +5704,18 @@
       "state": "Genève",
       "country": "Switzerland",
       "activeCount": 165,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Maribor",
+      "country": "Slovenia",
+      "activeCount": 165,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Nayarit",
+      "country": "Mexico",
+      "activeCount": 164,
       "comingSoonCount": 0
     },
     {
@@ -5473,6 +5761,12 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Luxembourg",
+      "country": "Luxembourg",
+      "activeCount": 158,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Havering",
       "country": "United Kingdom",
       "activeCount": 157,
@@ -5497,14 +5791,14 @@
       "comingSoonCount": 0
     },
     {
-      "state": "San Pedro",
-      "country": "Paraguay",
+      "state": "Guaviare",
+      "country": "Colombia",
       "activeCount": 155,
       "comingSoonCount": 0
     },
     {
-      "state": "Guaviare",
-      "country": "Colombia",
+      "state": "San Pedro",
+      "country": "Paraguay",
       "activeCount": 155,
       "comingSoonCount": 0
     },
@@ -5533,12 +5827,6 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Liberecký",
-      "country": "Czech Republic",
-      "activeCount": 151,
-      "comingSoonCount": 0
-    },
-    {
       "state": "La Unión",
       "country": "El Salvador",
       "activeCount": 151,
@@ -5551,6 +5839,12 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Oriental",
+      "country": "Morocco",
+      "activeCount": 149,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Mid Ulster",
       "country": "United Kingdom",
       "activeCount": 149,
@@ -5559,6 +5853,12 @@
     {
       "state": "Harrow",
       "country": "United Kingdom",
+      "activeCount": 148,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Vas",
+      "country": "Hungary",
       "activeCount": 148,
       "comingSoonCount": 0
     },
@@ -5587,20 +5887,14 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Putumayo",
-      "country": "Colombia",
-      "activeCount": 145,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Plzeňský",
-      "country": "Czech Republic",
-      "activeCount": 145,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Concepción",
       "country": "Paraguay",
+      "activeCount": 146,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Putumayo",
+      "country": "Colombia",
       "activeCount": 145,
       "comingSoonCount": 0
     },
@@ -5611,9 +5905,21 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Vaupés",
+      "country": "Colombia",
+      "activeCount": 143,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Canindeyú",
       "country": "Paraguay",
-      "activeCount": 144,
+      "activeCount": 143,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Amazonas",
+      "country": "Colombia",
+      "activeCount": 143,
       "comingSoonCount": 0
     },
     {
@@ -5629,15 +5935,9 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Amazonas",
-      "country": "Colombia",
-      "activeCount": 143,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Waltham Forest",
-      "country": "United Kingdom",
-      "activeCount": 141,
+      "state": "Slovenska Bistrica",
+      "country": "Slovenia",
+      "activeCount": 142,
       "comingSoonCount": 0
     },
     {
@@ -5647,14 +5947,20 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Vaupés",
-      "country": "Colombia",
-      "activeCount": 140,
+      "state": "Waltham Forest",
+      "country": "United Kingdom",
+      "activeCount": 141,
       "comingSoonCount": 0
     },
     {
       "state": "Norðurland vestra",
       "country": "Iceland",
+      "activeCount": 137,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Medimurska",
+      "country": "Croatia",
       "activeCount": 137,
       "comingSoonCount": 0
     },
@@ -5671,8 +5977,8 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Ahuachapán",
-      "country": "El Salvador",
+      "state": "Ilirska Bistrica",
+      "country": "Slovenia",
       "activeCount": 135,
       "comingSoonCount": 0
     },
@@ -5680,6 +5986,18 @@
       "state": "Saint Catherine",
       "country": "Jamaica",
       "activeCount": 135,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Ahuachapán",
+      "country": "El Salvador",
+      "activeCount": 135,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Vibo Valentia",
+      "country": "Italy",
+      "activeCount": 133,
       "comingSoonCount": 0
     },
     {
@@ -5707,6 +6025,12 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Kamnik",
+      "country": "Slovenia",
+      "activeCount": 126,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Madre de Dios",
       "country": "Peru",
       "activeCount": 126,
@@ -5719,9 +6043,21 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Kocevje",
+      "country": "Slovenia",
+      "activeCount": 125,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Vale of Glamorgan",
       "country": "United Kingdom",
       "activeCount": 124,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Postojna",
+      "country": "Slovenia",
+      "activeCount": 123,
       "comingSoonCount": 0
     },
     {
@@ -5733,12 +6069,6 @@
     {
       "state": "Wolverhampton",
       "country": "United Kingdom",
-      "activeCount": 122,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Pando",
-      "country": "Bolivia",
       "activeCount": 122,
       "comingSoonCount": 0
     },
@@ -5761,6 +6091,18 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Carbonia-Iglesias",
+      "country": "Italy",
+      "activeCount": 121,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Slovenj Gradec",
+      "country": "Slovenia",
+      "activeCount": 120,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Pembrokeshire",
       "country": "United Kingdom",
       "activeCount": 119,
@@ -5779,15 +6121,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "El Progreso",
-      "country": "Guatemala",
-      "activeCount": 118,
+      "state": "Pando",
+      "country": "Bolivia",
+      "activeCount": 119,
       "comingSoonCount": 0
     },
     {
-      "state": "Vorarlberg",
-      "country": "Austria",
-      "activeCount": 117,
+      "state": "El Progreso",
+      "country": "Guatemala",
+      "activeCount": 118,
       "comingSoonCount": 0
     },
     {
@@ -5821,6 +6163,12 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Licko-Senjska",
+      "country": "Croatia",
+      "activeCount": 114,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Jalapa",
       "country": "Guatemala",
       "activeCount": 112,
@@ -5845,6 +6193,12 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Bled",
+      "country": "Slovenia",
+      "activeCount": 110,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Nord-Est",
       "country": "Haiti",
       "activeCount": 110,
@@ -5857,8 +6211,20 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Kranj",
+      "country": "Slovenia",
+      "activeCount": 109,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Guairá",
       "country": "Paraguay",
+      "activeCount": 109,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Radovljica",
+      "country": "Slovenia",
       "activeCount": 109,
       "comingSoonCount": 0
     },
@@ -5881,6 +6247,18 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Hrpelje-Kozina",
+      "country": "Slovenia",
+      "activeCount": 107,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Vrhnika",
+      "country": "Slovenia",
+      "activeCount": 106,
+      "comingSoonCount": 0
+    },
+    {
       "state": "San Pedro de Macorís",
       "country": "Dominican Republic",
       "activeCount": 102,
@@ -5899,12 +6277,6 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Swansea",
-      "country": "United Kingdom",
-      "activeCount": 98,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Stann Creek",
       "country": "Belize",
       "activeCount": 98,
@@ -5914,6 +6286,24 @@
       "state": "Intibucá",
       "country": "Honduras",
       "activeCount": 98,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Swansea",
+      "country": "United Kingdom",
+      "activeCount": 98,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Kobarid",
+      "country": "Slovenia",
+      "activeCount": 97,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Komen",
+      "country": "Slovenia",
+      "activeCount": 97,
       "comingSoonCount": 0
     },
     {
@@ -5935,8 +6325,20 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Laško",
+      "country": "Slovenia",
+      "activeCount": 95,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Tumbes",
       "country": "Peru",
+      "activeCount": 94,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Pivka",
+      "country": "Slovenia",
       "activeCount": 94,
       "comingSoonCount": 0
     },
@@ -5953,12 +6355,6 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Crotene",
-      "country": "Italy",
-      "activeCount": 93,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Cuscatlán",
       "country": "El Salvador",
       "activeCount": 91,
@@ -5971,8 +6367,20 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Ptuj",
+      "country": "Slovenia",
+      "activeCount": 91,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Barking and Dagenham",
       "country": "United Kingdom",
+      "activeCount": 90,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Krško",
+      "country": "Slovenia",
       "activeCount": 90,
       "comingSoonCount": 0
     },
@@ -6007,14 +6415,8 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Biella",
-      "country": "Italy",
-      "activeCount": 85,
-      "comingSoonCount": 0
-    },
-    {
-      "state": "Tacuarembó",
-      "country": "Uruguay",
+      "state": "Viroviticko-Podravska",
+      "country": "Croatia",
       "activeCount": 85,
       "comingSoonCount": 0
     },
@@ -6025,8 +6427,32 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Ballymoney",
-      "country": "United Kingdom",
+      "state": "Šentjur pri Celju",
+      "country": "Slovenia",
+      "activeCount": 85,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Tacuarembó",
+      "country": "Uruguay",
+      "activeCount": 85,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Medvode",
+      "country": "Slovenia",
+      "activeCount": 84,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Ulsan",
+      "country": "South Korea",
+      "activeCount": 84,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Miren-Kostanjevica",
+      "country": "Slovenia",
       "activeCount": 83,
       "comingSoonCount": 0
     },
@@ -6034,6 +6460,24 @@
       "state": "Islington",
       "country": "United Kingdom",
       "activeCount": 83,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Trebnje",
+      "country": "Slovenia",
+      "activeCount": 83,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Ballymoney",
+      "country": "United Kingdom",
+      "activeCount": 83,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Idrija",
+      "country": "Slovenia",
+      "activeCount": 82,
       "comingSoonCount": 0
     },
     {
@@ -6049,14 +6493,26 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Potaro-Siparuni",
+      "country": "Guyana",
+      "activeCount": 81,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Ivancna Gorica",
+      "country": "Slovenia",
+      "activeCount": 81,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Trafford",
       "country": "United Kingdom",
       "activeCount": 80,
       "comingSoonCount": 0
     },
     {
-      "state": "Potaro-Siparuni",
-      "country": "Guyana",
+      "state": "Litija",
+      "country": "Slovenia",
       "activeCount": 80,
       "comingSoonCount": 0
     },
@@ -6079,6 +6535,12 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Biella",
+      "country": "Italy",
+      "activeCount": 77,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Peterborough",
       "country": "United Kingdom",
       "activeCount": 76,
@@ -6091,14 +6553,20 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Guainía",
+      "country": "Colombia",
+      "activeCount": 76,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Sefton",
       "country": "United Kingdom",
       "activeCount": 76,
       "comingSoonCount": 0
     },
     {
-      "state": "Guainía",
-      "country": "Colombia",
+      "state": "Novo Mesto",
+      "country": "Slovenia",
       "activeCount": 76,
       "comingSoonCount": 0
     },
@@ -6121,6 +6589,12 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Cerknica",
+      "country": "Slovenia",
+      "activeCount": 73,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Saint James",
       "country": "Jamaica",
       "activeCount": 73,
@@ -6133,15 +6607,27 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Šempeter-Vrtojba",
-      "country": "Slovenia",
-      "activeCount": 73,
-      "comingSoonCount": 0
-    },
-    {
       "state": "Nord-Ouest",
       "country": "Haiti",
       "activeCount": 72,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Vojnik",
+      "country": "Slovenia",
+      "activeCount": 72,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Škofja Loka",
+      "country": "Slovenia",
+      "activeCount": 71,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Dobrova-Polhov Gradec",
+      "country": "Slovenia",
+      "activeCount": 71,
       "comingSoonCount": 0
     },
     {
@@ -6163,14 +6649,14 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Kingston upon Thames",
-      "country": "United Kingdom",
+      "state": "Pomeroon-Supenaam",
+      "country": "Guyana",
       "activeCount": 70,
       "comingSoonCount": 0
     },
     {
-      "state": "Pomeroon-Supenaam",
-      "country": "Guyana",
+      "state": "Kingston upon Thames",
+      "country": "United Kingdom",
       "activeCount": 70,
       "comingSoonCount": 0
     },
@@ -6181,15 +6667,51 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Baja Verapaz",
-      "country": "Guatemala",
-      "activeCount": 66,
+      "state": "Trbovlje",
+      "country": "Slovenia",
+      "activeCount": 68,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Grosuplje",
+      "country": "Slovenia",
+      "activeCount": 68,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Tržič",
+      "country": "Slovenia",
+      "activeCount": 67,
       "comingSoonCount": 0
     },
     {
       "state": "Barima-Waini",
       "country": "Guyana",
       "activeCount": 66,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Crotene",
+      "country": "Italy",
+      "activeCount": 66,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Baja Verapaz",
+      "country": "Guatemala",
+      "activeCount": 66,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Celje",
+      "country": "Slovenia",
+      "activeCount": 62,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Mislinja",
+      "country": "Slovenia",
+      "activeCount": 62,
       "comingSoonCount": 0
     },
     {
@@ -6201,6 +6723,12 @@
     {
       "state": "Demerara-Mahaica",
       "country": "Guyana",
+      "activeCount": 61,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Divaca",
+      "country": "Slovenia",
       "activeCount": 61,
       "comingSoonCount": 0
     },
@@ -6217,15 +6745,15 @@
       "comingSoonCount": 0
     },
     {
-      "state": "Para",
-      "country": "Suriname",
-      "activeCount": 58,
+      "state": "Opole",
+      "country": "Poland",
+      "activeCount": 60,
       "comingSoonCount": 0
     },
     {
-      "state": "Sežana",
-      "country": "Slovenia",
-      "activeCount": 57,
+      "state": "Para",
+      "country": "Suriname",
+      "activeCount": 58,
       "comingSoonCount": 0
     },
     {
@@ -6241,13 +6769,31 @@
       "comingSoonCount": 0
     },
     {
+      "state": "Ormož",
+      "country": "Slovenia",
+      "activeCount": 56,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Železniki",
+      "country": "Slovenia",
+      "activeCount": 56,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Sevnica",
+      "country": "Slovenia",
+      "activeCount": 56,
+      "comingSoonCount": 0
+    },
+    {
       "state": "Paramaribo",
       "country": "Suriname",
       "activeCount": 54,
       "comingSoonCount": 0
     },
     {
-      "state": "Koper",
+      "state": "Šempeter-Vrtojba",
       "country": "Slovenia",
       "activeCount": 53,
       "comingSoonCount": 0
@@ -6256,6 +6802,18 @@
       "state": "Merthyr Tydfil",
       "country": "United Kingdom",
       "activeCount": 52,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Kanal",
+      "country": "Slovenia",
+      "activeCount": 51,
+      "comingSoonCount": 0
+    },
+    {
+      "state": "Logatec",
+      "country": "Slovenia",
+      "activeCount": 51,
       "comingSoonCount": 0
     },
     {
@@ -6269,13 +6827,19 @@
       "country": "Dominican Republic",
       "activeCount": 50,
       "comingSoonCount": 0
+    },
+    {
+      "state": "Žalec",
+      "country": "Slovenia",
+      "activeCount": 50,
+      "comingSoonCount": 0
     }
   ],
-  "totalActiveRaw": 2648669,
-  "totalActive": 2444515,
+  "totalActiveRaw": 2413709,
+  "totalActive": 2232011,
   "totalComingSoon": 0,
-  "totalCountries": 43,
-  "totalActiveCountries": 43,
-  "totalActiveRegions": 1045,
-  "generatedAt": "2026-10-01T15:11:30.688Z"
+  "totalCountries": 46,
+  "totalActiveCountries": 46,
+  "totalActiveRegions": 1139,
+  "generatedAt": "2026-12-07T14:28:21.575Z"
 }
