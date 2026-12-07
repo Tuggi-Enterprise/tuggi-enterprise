@@ -51,7 +51,7 @@ test.use({
 const PARTNER_PATH = "/d/e2e-sem-logo?lang=en";
 const CAMPAIGN_PATH = "/d/e2e-com-logo?lang=en";
 /** A tour page: the only place `AppDownloadButton` is rendered. */
-const TOUR_PATH = "/en/tours/brazil/as-maravilhas-do-rio-em-um-dia";
+const TOUR_PATH = "/en/tours/brazil/rios-wonders-in-a-day";
 
 interface ClipboardWrite {
   text: string;

@@ -31,6 +31,7 @@ import { writeFileSync, readFileSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 import wkx from "wkx";
+import { assignLocaleSlugs, RESERVED_ROUTE_SLUG, slugify } from "./route-slugs.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -86,19 +87,6 @@ const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_R
 });
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
-/** Lowercase, strip accents, keep [a-z0-9-], collapse separators to single hyphen. */
-function slugify(s) {
-  return (s || "")
-    .toString()
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")   // drop diacritics
-    .replace(/[''`]/g, "")             // drop apostrophes
-    .replace(/[^a-z0-9]+/g, "-")       // anything else (em-dash, punctuation, spaces) → hyphen
-    .replace(/^-+|-+$/g, "")           // trim leading/trailing hyphens
-    .replace(/-{2,}/g, "-");           // collapse repeats
-}
-
 /** Normalise the country label into a stable, English-ish slug used in the URL. */
 function countrySlugOf(rawCountry) {
   const s = slugify(rawCountry);
@@ -451,7 +439,7 @@ routes.sort((a, b) => (a.country || "").localeCompare(b.country || "") || a.slug
 // and Next resolves it before the dynamic route slug, so a route slugged "state"
 // would be unreachable. Fail the snapshot rather than ship a dead page.
 {
-  const reserved = routes.filter((r) => r.slug === "state");
+  const reserved = routes.filter((r) => r.slug === RESERVED_ROUTE_SLUG);
   if (reserved.length) {
     console.error(
       `❌  slug reservado pelo hub de estado: ${reserved.map((r) => `${r.countrySlug}/${r.slug}`).join(", ")}`
@@ -459,6 +447,17 @@ routes.sort((a, b) => (a.country || "").localeCompare(b.country || "") || a.slug
     process.exit(1);
   }
 }
+
+// Slug per locale and the slugs each route had before (#1472). The previous
+// snapshot is the history: a route renamed in the CMS keeps its old URLs as 301s.
+const outPath = join(ROOT, "src/data/routes-snapshot.json");
+let previousRoutes = [];
+try {
+  previousRoutes = JSON.parse(readFileSync(outPath, "utf-8")).routes ?? [];
+} catch {
+  console.warn("   ⚠ no previous snapshot: former slugs start empty");
+}
+assignLocaleSlugs(routes, previousRoutes);
 
 const snapshot = {
   generatedAt: new Date().toISOString(),
@@ -468,7 +467,6 @@ const snapshot = {
 
 // Minified: this is a generated artifact (high-resolution geometry would bloat
 // a pretty-printed file by ~3×). Regenerate via `npm run update-routes`.
-const outPath = join(ROOT, "src/data/routes-snapshot.json");
 writeFileSync(outPath, JSON.stringify(snapshot) + "\n", "utf-8");
 
 console.log("");

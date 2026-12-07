@@ -16,6 +16,7 @@ import {
   getGeneratedAt,
   getRoutesByCountry,
   getRoutesByState,
+  routeSlugsByLocale,
 } from "@/lib/routes";
 
 /**
@@ -169,15 +170,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   // Route detail pages — one per (route × eligible locale), hreflang limited to
-  // the route's available locales.
+  // the route's available locales, each with the slug of its own locale (#1472).
   for (const route of getAllRoutes()) {
-    const pagePath = `tours/${route.countrySlug}/${route.slug}`;
-    const alternates = { languages: buildSitemapAlternatesFor(pagePath, route.locales) };
+    const section = `tours/${route.countrySlug}`;
+    const slugs = routeSlugsByLocale(route);
+    const alternates = { languages: buildSitemapAlternatesForLeaf(section, slugs) };
     const routeDate = route.updatedAt ? new Date(route.updatedAt) : snapshotDate;
     const lastModified = isNaN(routeDate.getTime()) ? snapshotDate : routeDate;
     for (const locale of route.locales) {
       entries.push({
-        url: buildUrl(locale, pagePath),
+        url: buildLeafUrl(locale, section, slugs[locale]),
         lastModified,
         changeFrequency: "monthly",
         priority: 0.8,

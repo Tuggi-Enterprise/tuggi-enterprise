@@ -4,6 +4,7 @@ import {
   getAllRoutes,
   getStatesForCountry,
   pickLocaleContent,
+  routePath,
   type RouteSnapshot,
 } from "@/lib/routes";
 import { formatDistance, formatDuration } from "@/lib/tourFormat";
@@ -39,7 +40,7 @@ function routeLine(route: RouteSnapshot): string {
   ]
     .filter(Boolean)
     .join(", ");
-  return `- [${name}](${SITE_URL}/${locale}/tours/${route.countrySlug}/${route.slug}): ${place} — ${facts}`;
+  return `- [${name}](${SITE_URL}${routePath(locale, route)}): ${place} — ${facts}`;
 }
 
 function routesSection(): string {

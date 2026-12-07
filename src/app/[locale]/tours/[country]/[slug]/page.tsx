@@ -10,11 +10,13 @@ import {
   pickLocaleContent,
   pickStopContent,
   relatedRoutes,
+  routeSlug,
+  routeSlugsByLocale,
   siteLocaleToAudioLang,
   stopAudios,
 } from "@/lib/routes";
 import {
-  buildAlternatesFor,
+  buildAlternatesForLeaf,
   buildOpenGraph,
   buildTwitterCard,
   buildUrl,
@@ -52,7 +54,7 @@ export function generateStaticParams(): Params[] {
   const params: Params[] = [];
   for (const locale of routing.locales) {
     for (const route of getRoutesForLocale(locale)) {
-      params.push({ locale, country: route.countrySlug, slug: route.slug });
+      params.push({ locale, country: route.countrySlug, slug: routeSlug(route, locale) });
     }
   }
   return params;
@@ -64,9 +66,9 @@ export async function generateMetadata({
   params: Promise<Params>;
 }): Promise<Metadata> {
   const { locale, country, slug } = await params;
-  const route = getRoute(country, slug);
+  const route = getRoute(country, slug, locale);
 
-  if (!route || !route.locales.includes(locale)) {
+  if (!route) {
     return { robots: { index: false, follow: false } };
   }
 
@@ -88,7 +90,9 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: buildAlternatesFor(locale, pagePath, route.locales),
+    // Each alternate carries the slug of ITS locale (#1472): the leaf is
+    // translated, so one path for the four would point at three 301s.
+    alternates: buildAlternatesForLeaf(locale, `tours/${country}`, routeSlugsByLocale(route)),
     robots: defaultRobots,
     // Social cards can carry the full marketing name (no strict length limit).
     openGraph: buildOpenGraph({
@@ -109,8 +113,8 @@ export default async function RouteDetailPage({
   const { locale, country, slug } = await params;
   setRequestLocale(locale);
 
-  const route = getRoute(country, slug);
-  if (!route || !route.locales.includes(locale)) notFound();
+  const route = getRoute(country, slug, locale);
+  if (!route) notFound();
 
   const t = await getTranslations({ locale, namespace: "Tours" });
   const tA11y = await getTranslations({ locale, namespace: "A11y" });

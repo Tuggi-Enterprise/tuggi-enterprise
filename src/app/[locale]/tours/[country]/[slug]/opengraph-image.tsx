@@ -15,7 +15,7 @@
 import { ImageResponse } from "next/og";
 import { getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
-import { countryName, getRoute, getRoutesForLocale, pickLocaleContent } from "@/lib/routes";
+import { countryName, getRoute, getRoutesForLocale, pickLocaleContent, routeSlug } from "@/lib/routes";
 import { buildRouteTrace } from "@/lib/routeTrace";
 import { formatDistance, formatDuration } from "@/lib/tourFormat";
 
@@ -29,7 +29,7 @@ export function generateStaticParams(): Params[] {
   const params: Params[] = [];
   for (const locale of routing.locales) {
     for (const route of getRoutesForLocale(locale)) {
-      params.push({ locale, country: route.countrySlug, slug: route.slug });
+      params.push({ locale, country: route.countrySlug, slug: routeSlug(route, locale) });
     }
   }
   return params;
@@ -49,7 +49,7 @@ function traceDataUri(d: string, width: number, height: number): string {
 
 export default async function Image({ params }: { params: Promise<Params> }) {
   const { locale, country, slug } = await params;
-  const route = getRoute(country, slug);
+  const route = getRoute(country, slug, locale);
 
   const name = route ? pickLocaleContent(route, locale).name : "TUGGI";
   const place = route

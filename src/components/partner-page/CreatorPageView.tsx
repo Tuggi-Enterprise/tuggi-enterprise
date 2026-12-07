@@ -12,7 +12,7 @@ import { PARTNER_DOWNLOAD_ID, PartnerIdentity, PartnerLogoPlate, PartnerPageFram
 import { lookupPartnerBrand } from "@/lib/partner";
 import { SITE_URL } from "@/lib/app-meta";
 import { creatorPhotoSrc, creatorTitleOf, pickLang, type AccountPage, type FeaturedRoute, type PublicRoute } from "@/lib/public-page";
-import { AUDIO_LANG_LABELS, getAllRoutes, type RouteSnapshot } from "@/lib/routes";
+import { AUDIO_LANG_LABELS, getAllRoutes, routeSlug, type RouteSnapshot } from "@/lib/routes";
 import { formatDistance, formatDuration } from "@/lib/tourFormat";
 
 /** Id the "see the itineraries" link aims at. */
@@ -321,7 +321,10 @@ async function FeaturedRouteCard({
 }) {
   const tTours = await getTranslations({ locale, namespace: "Tours" });
   const routeName = pickLang(route.names, dbLang)?.value ?? route.slug;
-  const published = snapshotOf(route.id);
+  // A page in THIS locale, with its slug (#1472): a route published only in pt
+  // has no /en page to link to.
+  const snapshot = snapshotOf(route.id);
+  const published = snapshot?.locales.includes(locale) ? snapshot : undefined;
 
   const facts = [
     route.distanceKm !== null ? formatDistance(route.distanceKm * 1000, locale) : "",
@@ -334,7 +337,7 @@ async function FeaturedRouteCard({
   const previewName = preview ? pickLang(preview.names, dbLang)?.value : null;
   // The stop's place in the itinerary, from the snapshot's ordered stops; the
   // resolver does not send it, so without the snapshot the number is left out.
-  const stopIndex = preview && published ? published.stops.findIndex((s) => s.attractionId === preview.poiId) : -1;
+  const stopIndex = preview && snapshot ? snapshot.stops.findIndex((s) => s.attractionId === preview.poiId) : -1;
   const tPage = await getTranslations({ locale, namespace: "PartnerPage" });
   const stopTitle =
     previewName && stopIndex >= 0 ? `${tPage("stopLabel", { number: stopIndex + 1 })} · ${previewName}` : previewName;
@@ -356,7 +359,7 @@ async function FeaturedRouteCard({
         <h2 className="mt-1 text-xl font-extrabold leading-snug">
           {published ? (
             <Link
-              href={{ pathname: "/tours/[country]/[slug]", params: { country: published.countrySlug, slug: published.slug } }}
+              href={{ pathname: "/tours/[country]/[slug]", params: { country: published.countrySlug, slug: routeSlug(published, locale) } }}
               className="hover:underline underline-offset-4"
             >
               {routeName}

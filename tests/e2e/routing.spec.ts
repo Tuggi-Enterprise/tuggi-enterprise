@@ -17,6 +17,7 @@ import {
 } from "../../src/lib/segments";
 import { NAV_ITEMS, VISIBLE_NAV_ITEMS, isExternalHref, type NavItem } from "../../src/lib/nav";
 import { PARTNER_PORTAL_URL } from "../../src/lib/partner-portal";
+import { getAllRoutes, routePath, tourRedirects } from "../../src/lib/routes";
 
 /**
  * DS-COPY-006 — "the slug is text shown to the user: translated, unaccented,
@@ -421,6 +422,125 @@ test.describe("URLs that live outside the site", () => {
         expect(response.status(), `/${locale}${route}`).toBe(200);
       }
     }
+  });
+});
+
+/**
+ * #1472 — the route page carries the slug of its locale.
+ *
+ * The slug comes from the route's name in that locale (`routeSlug`), and the
+ * Portuguese slug under /en, /es and /it answers 301 to it. So does every slug
+ * a rename left behind: the curators shortened names, and the long slugs still
+ * indexed (`eletrico-28-pelos-morros-de-lisboa`) answered 404.
+ *
+ * The tables are written by hand on purpose, like `RETIRED` above: the walk over
+ * `tourRedirects()` cannot notice a rule that stopped being generated.
+ */
+test.describe("tour slugs per locale", () => {
+  const NY = "/tours/united-states";
+  const TRANSLATED: Record<string, string> = {
+    [`/en${NY}/cenas-de-cinema-em-nova-york`]: `/en${NY}/movie-scenes-in-new-york`,
+    [`/es${NY}/cenas-de-cinema-em-nova-york`]: `/es${NY}/cenas-de-cine-en-nueva-york`,
+    [`/it${NY}/cenas-de-cinema-em-nova-york`]: `/it${NY}/scene-da-cinema-a-new-york`,
+    // The locale switcher keeps the leaf and swaps the prefix.
+    [`/es${NY}/movie-scenes-in-new-york`]: `/es${NY}/cenas-de-cine-en-nueva-york`,
+    [`/pt${NY}/movie-scenes-in-new-york`]: `/pt${NY}/cenas-de-cinema-em-nova-york`,
+  };
+  const RENAMED: Record<string, string> = {
+    "/pt/tours/portugal/eletrico-28-pelos-morros-de-lisboa": "/pt/tours/portugal/eletrico-28",
+    "/en/tours/portugal/eletrico-28-pelos-morros-de-lisboa": "/en/tours/portugal/the-tram-28",
+    "/pt/tours/brazil/rio-boemio-samba-lapa-santa-teresa-e-a-alma-carioca": "/pt/tours/brazil/rio-boemio",
+    [`/en${NY}/ny-no-cinema-ghostbusters-vingadores-madagascar-spider-man-e-mais`]: `/en${NY}/movie-scenes-in-new-york`,
+  };
+
+  async function expectOneHop(
+    request: import("@playwright/test").APIRequestContext,
+    table: Record<string, string>,
+  ) {
+    for (const [source, destination] of Object.entries(table)) {
+      const response = await request.get(source, { maxRedirects: 0 });
+      expect(response.status(), `${source} should be a permanent redirect`).toBe(301);
+      expect(new URL(response.headers()["location"], "http://x").pathname, source).toBe(destination);
+      const landed = await request.get(destination, { maxRedirects: 0 });
+      expect(landed.status(), `${source} lands on ${destination}`).toBe(200);
+    }
+  }
+
+  test("#1472: the Portuguese slug under another locale answers 301 to the slug of that locale", async ({
+    request,
+  }) => {
+    await expectOneHop(request, TRANSLATED);
+  });
+
+  test("#1472: the long slugs a rename left as 404 answer 301, in one hop, to the current slug", async ({
+    request,
+  }) => {
+    await expectOneHop(request, RENAMED);
+  });
+
+  test("#1472: every generated tour redirect is one 301 hop to a page, and none hides a page", async ({
+    request,
+  }) => {
+    test.setTimeout(240_000);
+    const rules = tourRedirects();
+    const live = new Set(
+      getAllRoutes().flatMap((route) => route.locales.map((locale) => routePath(locale, route))),
+    );
+    expect(rules.length).toBeGreaterThan(0);
+    for (const rule of Object.entries({ ...TRANSLATED, ...RENAMED })) {
+      expect(rules, `${rule[0]} left the generated rules`).toContainEqual({
+        source: rule[0],
+        destination: rule[1],
+      });
+    }
+    const landed = new Map<string, number>();
+    for (const { source, destination } of rules) {
+      expect(live.has(source), `${source} is a page and a redirect`).toBe(false);
+      expect(live.has(destination), `${destination} is not a page`).toBe(true);
+      const response = await request.get(source, { maxRedirects: 0 });
+      expect(response.status(), source).toBe(301);
+      expect(new URL(response.headers()["location"], "http://x").pathname, source).toBe(destination);
+      if (!landed.has(destination)) {
+        landed.set(destination, (await request.get(destination, { maxRedirects: 0 })).status());
+      }
+      expect(landed.get(destination), `${source} lands on ${destination}`).toBe(200);
+    }
+  });
+
+  test("#1472 BR-IDIOMA-001: hreflang of a translated route points at the slug of each locale, and canonical is its own", async ({
+    request,
+  }) => {
+    const expected: Record<string, string> = {
+      en: `/en${NY}/movie-scenes-in-new-york`,
+      es: `/es${NY}/cenas-de-cine-en-nueva-york`,
+      pt: `/pt${NY}/cenas-de-cinema-em-nova-york`,
+      it: `/it${NY}/scene-da-cinema-a-new-york`,
+      "x-default": `/en${NY}/movie-scenes-in-new-york`,
+    };
+    for (const locale of LOCALES) {
+      const target = expected[locale];
+      const response = await request.get(target, { maxRedirects: 0 });
+      expect(response.status(), target).toBe(200);
+      const html = await response.text();
+      const alternates = Object.fromEntries(
+        [...html.matchAll(/<link rel="alternate" hrefLang="([^"]+)" href="([^"]+)"/g)].map(
+          (match) => [match[1], new URL(match[2]).pathname],
+        ),
+      );
+      expect(alternates, `hreflang on ${target}`).toEqual(expected);
+      const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+      expect(canonical && new URL(canonical).pathname, `canonical on ${target}`).toBe(target);
+    }
+  });
+
+  test("#1472: the sitemap lists the slug of each locale, and never the Portuguese one under /en", async ({
+    request,
+  }) => {
+    const xml = await (await request.get("/sitemap.xml")).text();
+    expect(xml).toContain(`https://www.tuggi.app/en${NY}/movie-scenes-in-new-york`);
+    expect(xml).toContain(`https://www.tuggi.app/pt${NY}/cenas-de-cinema-em-nova-york`);
+    expect(xml).not.toContain(`https://www.tuggi.app/en${NY}/cenas-de-cinema-em-nova-york`);
+    expect(xml).not.toContain("eletrico-28-pelos-morros-de-lisboa");
   });
 });
 

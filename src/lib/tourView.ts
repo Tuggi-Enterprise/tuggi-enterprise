@@ -3,7 +3,7 @@
  * view-models from a RouteSnapshot. Keeps the page components declarative.
  */
 import type { RouteCardVM } from "@/components/blocks/RouteCard";
-import { countryName, pickLocaleContent, type RouteSnapshot } from "@/lib/routes";
+import { countryName, pickLocaleContent, routePath, type RouteSnapshot } from "@/lib/routes";
 import { formatDistance, formatDuration } from "@/lib/tourFormat";
 import { buildRouteTrace } from "@/lib/routeTrace";
 
@@ -25,11 +25,6 @@ export function languageLabelsFor(locales: string[]): string[] {
   return locales.map((l) => LANGUAGE_LABELS[l] ?? l.toUpperCase());
 }
 
-/** Locale-prefixed path to a route detail page. */
-export function routeHref(locale: string, route: RouteSnapshot): string {
-  return `/${locale}/tours/${route.countrySlug}/${route.slug}`;
-}
-
 /** Locale-prefixed path to a country hub. */
 export function countryHref(locale: string, countrySlug: string): string {
   return `/${locale}/tours/${countrySlug}`;
@@ -41,7 +36,7 @@ const MAX_CARD_THEMES = 2;
 export function toRouteCardVM(route: RouteSnapshot, locale: string): RouteCardVM {
   const content = pickLocaleContent(route, locale);
   return {
-    href: routeHref(locale, route),
+    href: routePath(locale, route),
     name: content.name,
     region: route.region,
     country: countryName(route, locale),

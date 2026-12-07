@@ -17,7 +17,7 @@ import { basemapFor } from "../../src/lib/basemap";
  * load to, a third-party tile server.
  */
 
-const TOUR_PATH = "/en/tours/brazil/as-maravilhas-do-rio-em-um-dia";
+const TOUR_PATH = "/en/tours/brazil/rios-wonders-in-a-day";
 
 /** Smallest valid PNG, 1x1 transparent. */
 const BLANK_PNG = Buffer.from(

@@ -4,6 +4,7 @@ import { getStorageHost, STORAGE_PUBLIC_PATH, STORAGE_SIGNED_PATH } from "./src/
 import { PARTNER_LOGO_BUCKET } from "./src/lib/partner-brand";
 import { LOCALES } from "./src/i18n/locales";
 import { EXTERNAL_ROUTES, localizedPathname, movedRedirects } from "./src/i18n/pathnames";
+import { tourRedirects } from "./src/lib/routes";
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
@@ -65,6 +66,11 @@ const nextConfig: NextConfig = {
     // indexed and may sit in material already sent to a prospect.
     const MOVED = movedRedirects().map((rule) => ({ ...rule, statusCode: 301 as const }));
 
+    // Tour pages (src/lib/routes.ts, tourRedirects, #1472): the Portuguese slug
+    // under /en, /es and /it goes to the slug of that locale, and every slug a
+    // rename left behind goes to the current one. Derived from the snapshot.
+    const TOURS = tourRedirects().map((rule) => ({ ...rule, statusCode: 301 as const }));
+
     // Routes whose page left for another product (src/i18n/pathnames.ts,
     // EXTERNAL_ROUTES): every public slug, with and without the locale prefix,
     // leaves in one hop. The un-prefixed form is there because the middleware
@@ -102,6 +108,7 @@ const nextConfig: NextConfig = {
       ]),
 
       ...MOVED,
+      ...TOURS,
       ...EXTERNAL,
     ];
   },

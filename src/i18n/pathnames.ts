@@ -27,8 +27,9 @@
  *    map so its old URLs can answer 301 (`EXTERNAL_ROUTES` below).
  *
  * Not translated yet, by cost and not by preference (spec §8.3 and §8.4):
- * `/tours` and its subtree (49 routes × 4 locales = 244 indexable URLs — its
- * own card, with its own measured 301s), `/drive`, `/purpose`, `/contact`,
+ * `/tours` and its country and state segments (the route leaf is translated
+ * since #1472, from the snapshot: `routeSlug` and `tourRedirects` in
+ * src/lib/routes.ts), `/drive`, `/purpose`, `/contact`,
  * `/coverage`, `/trust-center/*` and `/unsubscribe`.
  * The words for `/tours` are already decided in spec §8.4 so that card costs
  * zero decisions.

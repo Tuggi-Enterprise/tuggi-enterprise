@@ -11,8 +11,11 @@
  *   git add src/data/routes-snapshot.json && git commit -m "chore: refresh routes snapshot"
  */
 
-import snapshot from "@/data/routes-snapshot.json";
-import { getCountryDisplayName, localizedCountryName } from "@/lib/countryNames";
+// Relative imports on purpose: next.config.ts reads `tourRedirects()` from this
+// module, and the config is compiled without the `@/` alias.
+import snapshot from "../data/routes-snapshot.json";
+import { getCountryDisplayName, localizedCountryName } from "./countryNames";
+import { localePath } from "../i18n/pathnames";
 
 export interface RouteLocaleContent {
   name: string;
@@ -43,7 +46,16 @@ export interface GeoJSONLineString {
 
 export interface RouteSnapshot {
   id: string;
+  /** The Portuguese slug, from the route's base name. The route's identity in URLs written before #1472. */
   slug: string;
+  /**
+   * Public slug per published locale (#1472): the slug of the route's name in
+   * that locale, or `slug` while the name is not translated. Written by
+   * scripts/route-slugs.mjs; read through `routeSlug()`.
+   */
+  slugs: Record<string, string>;
+  /** Slugs this route had in earlier snapshots. Each answers 301 (`tourRedirects`). */
+  formerSlugs: string[];
   country: string;
   countrySlug: string;
   region: string | null;
@@ -100,14 +112,75 @@ export function getRoutesForLocale(locale: string): RouteSnapshot[] {
   return data.routes.filter((r) => r.locales.includes(locale));
 }
 
-/** A single route by its country slug + route slug (no locale check). */
+/** The public slug of a route in one locale: translated where the name is (#1472). */
+export function routeSlug(route: RouteSnapshot, locale: string): string {
+  return route.slugs[locale] ?? route.slug;
+}
+
+/** The slug of each locale the route is published in, in `route.locales` order. */
+export function routeSlugsByLocale(route: RouteSnapshot): Record<string, string> {
+  return Object.fromEntries(route.locales.map((locale) => [locale, routeSlug(route, locale)]));
+}
+
+/** The internal pathname of a route page in one locale (`tours/<country>/<slug>`). */
+export function routePagePath(route: RouteSnapshot, locale: string): string {
+  return `tours/${route.countrySlug}/${routeSlug(route, locale)}`;
+}
+
+/** Locale-prefixed path to a route page. The one construction for links, sitemap and redirects. */
+export function routePath(locale: string, route: RouteSnapshot): string {
+  return localePath(locale, routePagePath(route, locale));
+}
+
+/**
+ * The route a page URL names: country slug + the slug of THAT locale. The
+ * Portuguese slug under /en is not a page; it is a 301 (`tourRedirects`).
+ */
 export function getRoute(
   countrySlug: string,
-  slug: string
+  slug: string,
+  locale: string
 ): RouteSnapshot | undefined {
   return data.routes.find(
-    (r) => r.countrySlug === countrySlug && r.slug === slug
+    (r) => r.countrySlug === countrySlug && r.locales.includes(locale) && routeSlug(r, locale) === slug
   );
+}
+
+/**
+ * The 301s of the tour pages (#1472), read by next.config.ts.
+ *
+ * For each locale a route is published in, every other slug the route answers
+ * to (its Portuguese slug, the slugs of the other locales, the slugs of earlier
+ * snapshots) goes to the slug of that locale. That covers the Portuguese slug
+ * indexed under /en, the long slugs a rename left as 404, and the locale
+ * switcher, which keeps the leaf and swaps the prefix.
+ *
+ * A redirect runs before the page, so a source that is a live page would hide
+ * it: those are left out, and so is a former slug two routes claim. Neither
+ * happens in today's data; the e2e suite asserts it.
+ */
+export function tourRedirects(): { source: string; destination: string }[] {
+  const live = new Set(
+    data.routes.flatMap((route) => route.locales.map((locale) => routePath(locale, route)))
+  );
+  const rules = new Map<string, string>();
+  const ambiguous = new Set<string>();
+  for (const route of data.routes) {
+    const known = new Set([route.slug, ...Object.values(route.slugs), ...route.formerSlugs]);
+    for (const locale of route.locales) {
+      const destination = routePath(locale, route);
+      for (const slug of known) {
+        const source = localePath(locale, `tours/${route.countrySlug}/${slug}`);
+        if (source === destination || live.has(source)) continue;
+        const claimed = rules.get(source);
+        if (claimed && claimed !== destination) ambiguous.add(source);
+        rules.set(source, destination);
+      }
+    }
+  }
+  return [...rules]
+    .filter(([source]) => !ambiguous.has(source))
+    .map(([source, destination]) => ({ source, destination }));
 }
 
 /**
@@ -230,7 +303,7 @@ export function relatedRoutes(
   n = 3
 ): RouteSnapshot[] {
   const sameCountry = getRoutesByCountry(route.countrySlug, locale).filter(
-    (r) => r.slug !== route.slug
+    (r) => r.id !== route.id
   );
   const rank = (r: RouteSnapshot) => {
     if (route.region && r.region === route.region) return 0;
