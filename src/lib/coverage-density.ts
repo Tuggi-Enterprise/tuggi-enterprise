@@ -269,6 +269,7 @@ export function densityStep(activeCount: number, cuts: [number, number, number])
  */
 export const TOPO_COUNTRY_ALIASES: Record<string, string> = {
   "dominican rep.": "Dominican Republic",
+  czechia: "Czech Republic",
 };
 
 /** The snapshot country a TopoJSON country shape belongs to. */
