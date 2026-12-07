@@ -3,7 +3,8 @@
  *
  * Fetches every active attraction's coordinates from
  * core.attraction_coordinate, runs a point-in-polygon test against the
- * Natural Earth 10m TopoJSON (public/states-world.json), and writes a
+ * Natural Earth 10m TopoJSON (scripts/data/states-world.json, out of
+ * public/ since #1483: the site's map draws countries only), and writes a
  * static snapshot to src/data/coverage-snapshot.json.
  *
  * Why PIP instead of text-based city/state lookups:
@@ -69,7 +70,7 @@ console.log("🌍  Tuggi Coverage Snapshot");
 console.log("────────────────────────────");
 process.stdout.write("   Loading TopoJSON...");
 
-const topoRaw  = JSON.parse(readFileSync(join(ROOT, "public/states-world.json"), "utf-8"));
+const topoRaw  = JSON.parse(readFileSync(join(ROOT, "scripts/data/states-world.json"), "utf-8"));
 const geoFeats = topoFeature(topoRaw, topoRaw.objects.ne_10m_admin_1_states_provinces).features;
 
 // Pre-compute bounding boxes [minLng, minLat, maxLng, maxLat]

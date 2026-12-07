@@ -122,7 +122,8 @@ test.describe("operator adjustment 3 on #1474: all the text in the served HTML, 
     test(`#1476: /${locale} serves every question and every full answer before JavaScript`, async ({ page }) => {
       const messages = messagesFor(locale);
       const html = await servedMarkup(page, locale);
-      expect(html.match(/<details/g)?.length ?? 0, "seven questions plus the country list").toBeGreaterThanOrEqual(8);
+      // The country list is the map's select since #1483, no longer a <details>.
+      expect(html.match(/<details/g)?.length ?? 0, "the seven questions").toBeGreaterThanOrEqual(7);
       for (let i = 1; i <= 7; i++) {
         expect(html).toContain(rendered(messageAt(messages, `Home.FAQ.q${i}`), locale));
         // The answer can be split by the coverage link; each side is checked whole.
@@ -150,18 +151,17 @@ test.describe("operator adjustment 3 on #1474: all the text in the served HTML, 
     });
   }
 
-  test("spec §9 item 7: the country list is in the served HTML, closed, and opens from the keyboard", async ({
+  test("spec §9 item 7, #1483: the country list is the map's select, in the served HTML, closed, and reachable from the keyboard", async ({
     page,
   }) => {
-    const toggle = messageAt(messagesFor("pt"), "Home.Coverage.listToggle");
     await page.goto("/pt");
-    const summary = page.locator("summary", { hasText: toggle });
-    const details = page.locator("details", { has: summary });
-    await expect(details).not.toHaveAttribute("open", /.*/);
-    await summary.focus();
-    await page.keyboard.press("Enter");
-    await expect(details).toHaveAttribute("open", "");
-    await expect(details.locator("li").first()).toBeVisible();
+    const select = page.locator('[data-block="coverage-density"] [data-part="country-select"]');
+    await expect(select).toHaveCount(1);
+    expect(await select.locator("option").count()).toBeGreaterThan(30);
+    // A native select: closed until opened, focusable, operated by the platform's own keys.
+    await expect(select).toHaveValue("");
+    await select.focus();
+    await expect(select).toBeFocused();
   });
 });
 
@@ -322,9 +322,11 @@ test.describe("spec §9 items 8 and 9", () => {
   test("every link and button of the new blocks is at least 44 px tall", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/pt");
-    const blocks = ["hero", "how", "language", "samples", "routes-faq", "coverage-list", "final-cta"];
+    const blocks = ["hero", "how", "language", "samples", "routes-faq", "coverage-density", "final-cta"];
     for (const block of blocks) {
-      const targets = page.locator(`[data-block="${block}"] a, [data-block="${block}"] button, [data-block="${block}"] summary`);
+      const targets = page.locator(
+        `[data-block="${block}"] a, [data-block="${block}"] button, [data-block="${block}"] summary, [data-block="${block}"] select`,
+      );
       for (const box of await targets.evaluateAll((els) =>
         // An inline link inside a sentence is the WCAG 2.5.8 "inline" exception.
         els.filter((el) => (el as HTMLElement).offsetParent !== null && !el.closest("p")).map((el) => ({

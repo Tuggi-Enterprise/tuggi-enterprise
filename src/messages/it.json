@@ -119,9 +119,6 @@
       "title": "Ascolta com'è",
       "lead": "Come senti la storia di ogni luogo passandoci accanto."
     },
-    "Coverage": {
-      "listToggle": "Vedi l'elenco dei paesi"
-    },
     "Routes": {
       "title": "Itinerari da seguire",
       "lead": "Dalla passeggiata a piedi in centro al tour in auto per il weekend: scegline uno, segui il percorso e ascolta la storia di ogni tappa.",
@@ -647,26 +644,17 @@
     },
     "Density": {
       "sectionTitle": "Dove TUGGI è già presente",
-      "sectionSubtitle": "Più l'area è chiara, maggiore è la densità di punti mappati in quella regione.",
       "filterAll": "Tutti i paesi",
-      "legendTitle": "Densità di copertura",
-      "legend": {
-        "lowest": "Copertura iniziale",
-        "low": "Copertura moderata",
-        "high": "Copertura alta",
-        "highest": "Copertura più densa"
-      },
+      "countrySelectLabel": "Scegli un paese per vederlo sulla mappa",
+      "legendCovered": "Dove Tuggi è già",
       "listTitle": "Tutte le destinazioni, regione per regione",
       "listIntro": "L'elenco completo di ciò che la mappa disegna — e le regioni che restano fuori dall'inquadratura. Dove esiste già un itinerario audio, il nome della regione porta a quello.",
-      "countryListTitle": "Controlla se la tua destinazione è già sulla mappa",
-      "countryListIntro": "L'elenco completo, regione per regione, è nella pagina di copertura.",
       "countryListCta": "Vedi la copertura completa",
       "group": {
         "americas": "Americhe",
         "europe": "Europa",
         "other": "Altre destinazioni"
-      },
-      "outOfFrame": "Fuori dall'inquadratura della mappa: {regions}."
+      }
     },
     "CTA": {
       "title": "Porta TUGGI nella tua città.",

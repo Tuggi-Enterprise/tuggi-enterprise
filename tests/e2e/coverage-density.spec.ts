@@ -1,47 +1,37 @@
 import { test, expect, type Page } from "@playwright/test";
+import fs from "node:fs";
+import path from "node:path";
 
 import { getCoverageData, type StateCoverage } from "../../src/lib/coverage";
-import { getCountryDisplayName, localizedCountryLabel } from "../../src/lib/countryNames";
+import { countryCodeOfLabel, getCountryDisplayName, localizedCountryLabel } from "../../src/lib/countryNames";
 import {
+  COUNTRY_MIN_POINTS,
   MAP_FRAME,
   activeCountries,
-  densityCuts,
-  densityStep,
+  countryOptions,
+  cutCountries,
 } from "../../src/lib/coverage-density";
 
 /**
- * `CoverageDensityMap` — o componente 4.3 da repaginação (#193).
+ * `CoverageDensityMap`: where Tuggi is, as a world map and as text.
  *
- * Duas regras mandam neste arquivo, e elas puxam para lados diferentes:
+ * Since #1483 the drawing is the whole world in Equal Earth, every country
+ * grey and each country where Tuggi is painted whole in one colour: no region,
+ * no density. Two rules pull this file in different directions:
  *
- *  - **DS-COMPONENTE-006** exige que a informação do mapa exista como texto no
- *    HTML servido, legível sem JavaScript. O desenho é `aria-hidden` e vive de
- *    um `fetch`; a lista abaixo dele é o conteúdo.
- *  - **BR-COMUNICACAO-002** proíbe que qualquer número saia de
- *    `coverage-snapshot.json` — congelado em 2026-07-13, contado por um limiar
- *    de renderização (`STATE_MIN_COUNT = 50`), e superdeclarando o acervo em
- *    244.120 pontos. O snapshot pode dizer **quais** países e regiões existem
- *    (item "a linha entre afirmação e listagem"); o item 5 mantém preso até
- *    número dentro de listagem, porque o snapshot não foi regerado nesta
- *    entrega (#207). Por isso a lista tem nomes e nenhuma contagem.
- *
- * A âncora dos testes de alternativa textual é a **região dentro do país**, e
- * não o nome do país: as pílulas de filtro acima do mapa já imprimem os nomes
- * de país, então um teste ancorado neles passa contra a coisa errada — é o que
- * o critério verificável da própria DS-COMPONENTE-006 manda fazer.
+ *  - **DS-COMPONENTE-006**: what the map says exists as text in the served
+ *    HTML, readable without JavaScript. The drawing is `aria-hidden` and lives
+ *    off a `fetch`; the select of countries, the legend and the region list of
+ *    /coverage are the content.
+ *  - **BR-COMUNICACAO-002**: no number comes out of `coverage-snapshot.json`.
+ *    The snapshot may say which countries and regions exist, never how many
+ *    points they have. The counts only decide the cut (`COUNTRY_MIN_POINTS`).
  */
 
 const COVERAGE = "/pt/coverage";
 const HOME = "/pt";
 
-/**
- * Desde o #223 o desenho só começa a carregar quando o quadro chega perto da
- * dobra, e os testes do desenho não rolavam a página. Rolar até o quadro é o
- * ajuste: o que cada um prova continua sendo provado depois da rolagem — o que
- * mudou é **quando** o TopoJSON chega, não o que ele desenha. Só o teste de
- * altura reservada mede antes *e* depois de propósito, e por isso chama isto no
- * meio.
- */
+/** The drawing loads only near the fold (#223), so the drawing tests scroll to it. */
 const bringMapIntoView = async (page: Page) => {
   await page.locator('[data-part="map-frame"]').scrollIntoViewIfNeeded();
 };
@@ -61,37 +51,36 @@ const readableText = (page: Page) =>
     return out.join(" ").replace(/\s+/g, " ");
   });
 
-const activeRegions = (states: StateCoverage[]) => states.filter((s) => s.activeCount > 0);
+/** The regions of the countries that make the cut: what /coverage lists. */
+const listedRegions = (states: StateCoverage[]) => {
+  const counted = new Set(activeCountries(states));
+  return states.filter((s) => s.activeCount > 0 && counted.has(s.country));
+};
 
 // ───────────────────────────────────────────────────────────────────────────
-// 1 — A alternativa textual, sem JavaScript nenhum
+// 1. The text, with no JavaScript at all
 // ───────────────────────────────────────────────────────────────────────────
 
-test.describe("sem JavaScript", () => {
+test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("DS-COMPONENTE-006 — cada região que o mapa desenha está legível no HTML servido", async ({
+  test("DS-COMPONENTE-006: every region of every country where Tuggi is is readable on /coverage", async ({
     page,
   }) => {
     await page.goto(COVERAGE);
     const text = await readableText(page);
     const { states } = await getCoverageData();
-    const regions = activeRegions(states);
+    const regions = listedRegions(states);
 
     expect(regions.length).toBeGreaterThan(500);
 
     const missing = regions
       .filter((s) => !text.includes(s.state))
       .map((s) => `${getCountryDisplayName(s.country)} / ${s.state}`);
-
-    expect(
-      missing.slice(0, 20),
-      `${missing.length} regiões ausentes do texto legível de ${COVERAGE} sem JS — a alternativa ` +
-        "é do mapa inteiro, não das quatro maiores de cada país"
-    ).toEqual([]);
+    expect(missing.slice(0, 20), `${missing.length} regions missing from ${COVERAGE} without JS`).toEqual([]);
   });
 
-  test("DS-COMPONENTE-006 — a seção tem título próprio e ele não nasce invisível", async ({
+  test("DS-COMPONENTE-006: the list on /coverage has its own heading, and it is not born invisible", async ({
     page,
   }) => {
     await page.goto(COVERAGE);
@@ -100,21 +89,23 @@ test.describe("sem JavaScript", () => {
     await expect(heading).not.toHaveText("");
   });
 
-  test("§3.2 — as regiões fora do enquadramento fixo estão nomeadas no texto", async ({ page }) => {
-    await page.goto(COVERAGE);
-    const text = await readableText(page);
+  for (const url of [HOME, COVERAGE]) {
+    test(`#1483: ${url} serves every country where Tuggi is as an option of the select, in pt alphabetical order`, async ({
+      page,
+    }) => {
+      await page.goto(url);
+      const { states } = await getCoverageData();
+      const expected = countryOptions(states, "pt").map((option) => option.label);
+      expect(expected.length).toBeGreaterThan(30);
 
-    // Alaska e Havaí têm cobertura ativa e caem fora da caixa fixa. Sem inset,
-    // a única forma de elas não sumirem é esta linha.
-    for (const region of ["Alaska", "Hawaii"]) {
-      expect(text, `${region} não aparece na alternativa textual`).toContain(region);
-    }
-    expect(text).toMatch(/Fora do enquadramento do mapa: Alaska, Hawaii/);
-  });
+      const options = await page.locator('[data-part="country-select"] option').allInnerTexts();
+      // The first option is "all countries"; the rest are the countries.
+      expect(options.slice(1)).toEqual(expected);
+      expect([...expected].sort(new Intl.Collator("pt").compare)).toEqual(expected);
+    });
+  }
 
-  test("BR-COMUNICACAO-002 — nenhum número do snapshot é publicado no bloco de cobertura", async ({
-    page,
-  }) => {
+  test("BR-COMUNICACAO-002: no snapshot number is published in the coverage blocks", async ({ page }) => {
     await page.goto(COVERAGE);
     const { states, totalActive, totalActiveRaw, totalActiveRegions, totalActiveCountries } =
       await getCoverageData();
@@ -123,15 +114,13 @@ test.describe("sem JavaScript", () => {
     await expect(blocks).toHaveCount(2);
     const text = (await blocks.allInnerTexts()).join(" ");
 
-    // Controle positivo: sem isto o teste passa contra um locator vazio. Os
-    // nomes vêm do rótulo localizado, não escritos à mão em inglês — `COVERAGE`
-    // é `/pt`, e desde o #215 o que está na tela é "Brasil".
+    // Positive control: without it the test passes against an empty locator.
     expect(text).toContain(localizedCountryLabel("Brazil", "pt"));
     expect(text).toContain(localizedCountryLabel("Argentina", "pt"));
 
     const perCountryTotal = new Map<string, number>();
     const perCountryRegions = new Map<string, number>();
-    for (const s of activeRegions(states)) {
+    for (const s of states.filter((r) => r.activeCount > 0)) {
       perCountryTotal.set(s.country, (perCountryTotal.get(s.country) ?? 0) + s.activeCount);
       perCountryRegions.set(s.country, (perCountryRegions.get(s.country) ?? 0) + 1);
     }
@@ -141,184 +130,181 @@ test.describe("sem JavaScript", () => {
       totalActiveRaw,
       totalActiveRegions,
       totalActiveCountries,
-      ...activeRegions(states).map((s) => s.activeCount),
+      activeCountries(states).length,
+      ...states.filter((r) => r.activeCount > 0).map((s) => s.activeCount),
       ...perCountryTotal.values(),
       ...perCountryRegions.values(),
     ]);
 
-    // Cada figura nas formas em que ela chegaria à tela: crua, e com os dois
-    // separadores de milhar que `toLocaleString` produz nos idiomas do site.
-    // Sem piso: nome de país e de região não tem dígito nenhum (conferido no
-    // snapshot), então "4 regiões" precisa acender do mesmo jeito que 57.746.
-    const written = [...figures].flatMap((n) => [
-      String(n),
-      n.toLocaleString("pt-BR"),
-      n.toLocaleString("en-US"),
-    ]);
-
+    // Each figure in the forms it would reach the screen: bare, and with the
+    // two thousands separators `toLocaleString` writes in the site's languages.
+    const written = [...figures].flatMap((n) => [String(n), n.toLocaleString("pt-BR"), n.toLocaleString("en-US")]);
     const appears = (form: string) =>
       new RegExp(`(?<!\\d)${form.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\d)`).test(text);
-    const published = [...new Set(written)].filter(appears);
-
-    expect(
-      published.slice(0, 10),
-      "número derivado de coverage-snapshot.json no bloco de cobertura. O snapshot está congelado " +
-        "em 2026-07-13 e não foi regerado nesta entrega (#207): BR-COMUNICACAO-002 itens 5, 9 e 10"
-    ).toEqual([]);
+    expect([...new Set(written)].filter(appears).slice(0, 10)).toEqual([]);
   });
 });
 
 // ───────────────────────────────────────────────────────────────────────────
-// 2 — O adiamento do desenho (#223), e o que ele não pode levar junto
+// 2. Which countries count (#1483)
 // ───────────────────────────────────────────────────────────────────────────
 
-const TOPOJSON = /\/(countries|states)-world\.json$/;
-
-test.describe("#223 — o TopoJSON só é buscado perto da dobra", () => {
-  for (const [nome, url] of [
-    ["a home", HOME],
-    ["/coverage", COVERAGE],
-  ] as const) {
-    test(`${nome} não busca TopoJSON nenhum na carga inicial`, async ({ page }) => {
-      const asked: string[] = [];
-      page.on("request", (request) => {
-        const path = new URL(request.url()).pathname;
-        if (TOPOJSON.test(path)) asked.push(path);
-      });
-
-      await page.goto(url);
-      // "A rede ficou quieta" é literalmente a afirmação sob teste, e é por isso
-      // que aqui o `networkidle` desaconselhado é a espera certa: qualquer
-      // busca disparada na hidratação teria acontecido antes dele.
-      await page.waitForLoadState("networkidle");
-
-      // Controle: o quadro existe e está bem abaixo da dobra. Sem isto o teste
-      // passaria numa página onde o bloco tivesse sumido, ou onde ele estivesse
-      // visível desde o início — e aí "não buscou" não provaria adiamento.
-      const frame = page.locator('[data-part="map-frame"]');
-      await expect(frame).toHaveCount(1);
-      const viewport = page.viewportSize()!.height;
-      const top = (await frame.boundingBox())!.y;
-      expect(top, "o quadro do mapa está na dobra — este teste não prova nada aí").toBeGreaterThan(
-        viewport
-      );
-
-      expect(
-        asked,
-        "o TopoJSON foi buscado sem ninguém ter chegado perto do mapa (#223)"
-      ).toEqual([]);
-
-      // E a outra metade, que é o que impede o adiamento de virar "nunca":
-      // chegando perto, os dois arquivos são buscados e o mapa desenha.
-      await bringMapIntoView(page);
-      await expect(page.locator("[data-country]").first()).toBeVisible({ timeout: 15_000 });
-      expect([...asked].sort()).toEqual(["/countries-world.json", "/states-world.json"]);
-    });
-  }
-
-  test("DS-COMPONENTE-006 — a lista da home continua servida, e sem JavaScript", async ({
-    browser,
+test.describe("#1483: the cut", () => {
+  test(`a country below ${COUNTRY_MIN_POINTS} points is not one where Tuggi is, anywhere on the page`, async ({
+    page,
   }) => {
-    // Contexto próprio em vez de `test.use`: este teste é o par do de cima e
-    // vale lido ao lado dele, não num bloco separado três telas abaixo. O que
-    // ele impede é o modo de falha caro desta entrega — adiar o conteúdo junto
-    // com o desenho, que é exatamente o que a regra proíbe.
-    const context = await browser.newContext({ javaScriptEnabled: false });
-    const page = await context.newPage();
-    try {
-      await page.goto(HOME);
-      const text = await readableText(page);
-      const { states } = await getCoverageData();
-      const countries = activeCountries(states).map((country) =>
-        localizedCountryLabel(country, "pt")
-      );
+    const { states } = await getCoverageData();
+    const cut = cutCountries(states);
+    // Control: today's snapshot has spill-over countries (Morocco off Spain's import).
+    expect(cut).toContain("Morocco");
 
-      expect(countries.length).toBeGreaterThan(30);
-
-      const missing = countries.filter((name) => !text.includes(name));
-      expect(
-        missing,
-        `${missing.length} países ausentes do texto legível da home sem JS. A home usa ` +
-          "`detail=\"countries\"` e não tem pílula de filtro (#217), então esta lista é o único " +
-          "lugar da página onde esses nomes existem: adiá-la é apagá-la"
-      ).toEqual([]);
-
-      const heading = page.locator('[data-block="coverage-list"] h3').first();
-      await expect(heading).toHaveCSS("opacity", "1");
-      await expect(heading).not.toHaveText("");
-    } finally {
-      await context.close();
+    await page.goto(COVERAGE);
+    const options = await page.locator('[data-part="country-select"] option').allInnerTexts();
+    const list = await page.locator('[data-block="coverage-list"]').innerText();
+    for (const country of cut) {
+      const label = localizedCountryLabel(country, "pt");
+      expect(options, `${label} in the select`).not.toContain(label);
+      expect(list, `${label} in the region list`).not.toContain(label);
     }
   });
+
+  test("every country where Tuggi is has an ISO code, so its name follows the page's language", async () => {
+    // The labels come from Intl.DisplayNames, so a country the import brings
+    // in tomorrow is translated with no edit; a label ICU cannot place would
+    // fall back to English, and this is where that shows.
+    const { states } = await getCoverageData();
+    const unplaced = activeCountries(states).filter((country) => !countryCodeOfLabel(country));
+    expect(unplaced).toEqual([]);
+    expect(localizedCountryLabel("Netherlands", "pt")).toBe("Países Baixos");
+    expect(localizedCountryLabel("Czech Republic", "it")).toBe("Cechia");
+  });
 });
 
 // ───────────────────────────────────────────────────────────────────────────
-// 3 — O desenho, com JavaScript
+// 3. The lazy drawing (#223), and what it may not take with it
 // ───────────────────────────────────────────────────────────────────────────
 
-test.describe("o desenho", () => {
-  test("§3.2 — o quadro desenha os países cobertos, e nenhum outro", async ({ page }) => {
+const TOPOJSON = /-world\.json$/;
+
+test.describe("#223: the TopoJSON is fetched only near the fold", () => {
+  test("the home fetches no TopoJSON on the first load, and only the countries one near the map", async ({ page }) => {
+    const asked: string[] = [];
+    page.on("request", (request) => {
+      const requested = new URL(request.url()).pathname;
+      if (TOPOJSON.test(requested)) asked.push(requested);
+    });
+
+    await page.goto(HOME);
+    // "The network went quiet" is the claim under test, so `networkidle` is
+    // the right wait here: a fetch fired during hydration happens before it.
+    await page.waitForLoadState("networkidle");
+
+    // Control: the frame is far below the fold, beyond the load-ahead margin.
+    // On /coverage the map sits right under the fold, so there it loads at once
+    // by design, and this test would prove nothing.
+    const frame = page.locator('[data-part="map-frame"]');
+    await expect(frame).toHaveCount(1);
+    const viewport = page.viewportSize()!.height;
+    expect((await frame.boundingBox())!.y, "the map frame is near the fold: this proves nothing").toBeGreaterThan(
+      viewport * 2
+    );
+    expect(asked, "TopoJSON fetched before anyone came near the map (#223)").toEqual([]);
+
+    await bringMapIntoView(page);
+    await expect(page.locator("[data-country]").first()).toBeVisible({ timeout: 15_000 });
+    // #1483: only the countries file; the 865 KB of regions left public/.
+    expect(asked).toEqual(["/countries-world.json"]);
+  });
+
+  test("#1483: the regions TopoJSON is no longer served", async ({ request }) => {
+    expect((await request.get("/states-world.json")).status()).toBe(404);
+    expect(fs.existsSync(path.join(__dirname, "../../public/states-world.json"))).toBe(false);
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────────────
+// 4. The drawing, with JavaScript
+// ───────────────────────────────────────────────────────────────────────────
+
+test.describe("the drawing", () => {
+  test("#1483: the whole world is drawn, and the countries where Tuggi is are painted, no others", async ({
+    page,
+  }) => {
     await page.goto(COVERAGE);
     await bringMapIntoView(page);
     const shapes = page.locator("[data-country]");
     await expect(shapes.first()).toBeVisible({ timeout: 15_000 });
 
-    const drawn = new Set(
+    const painted = new Set(
       await shapes.evaluateAll((nodes) => nodes.map((n) => n.getAttribute("data-country") ?? ""))
     );
     const { states } = await getCoverageData();
     const covered = new Set(activeCountries(states));
 
-    // Nenhuma Ásia, nenhuma África subsaariana, nenhuma Oceania: a caixa fixa
-    // vai de −125° a +18°, o que põe a África Ocidental entre a América do Sul
-    // e a Europa. Só se desenha onde o TUGGI está (§3.8, §3.9 item 3).
-    const foreign = [...drawn].filter((name) => !covered.has(name));
-    expect(foreign, "país sem cobertura desenhado no quadro").toEqual([]);
-
-    // E o inverso, que é o modo de falha silencioso: nome que deixou de casar
-    // com o TopoJSON some do mapa sem erro nenhum.
-    const lost = [...covered].filter((name) => !drawn.has(name));
-    expect(lost, "país com cobertura que o TopoJSON não desenhou").toEqual([]);
+    expect([...painted].filter((name) => !covered.has(name)), "a country without Tuggi painted").toEqual([]);
+    // The silent failure: a name that stops matching the TopoJSON drops off the map with no error.
+    expect([...covered].filter((name) => !painted.has(name)), "a country with Tuggi the TopoJSON did not draw").toEqual(
+      []
+    );
+    // The rest of the world is drawn too, grey: Asia, Africa, Oceania.
+    expect(await page.locator('[data-part="map-frame"] path').count()).toBeGreaterThan(150);
   });
 
-  test("§3.2 — a caixa fixa preenche o quadro, e o quadro reserva a própria altura", async ({
-    page,
-  }) => {
+  test("the frame reserves its own height, at the projected world's ratio", async ({ page }) => {
     await page.goto(COVERAGE);
     const frame = page.locator('[data-part="map-frame"]');
     await expect(frame).toBeVisible();
 
-    // Antes do TopoJSON chegar: a altura já está reservada (CLS do bloco = 0) e
-    // a proporção é a da caixa projetada, senão o mapa entra com tarja nos dois
-    // lados e "a caixa preenche o viewBox" vira letra morta. Desde o #223 este
-    // "antes" é garantido, e não apenas provável: sem rolar até o quadro nada é
-    // buscado, então a medida abaixo é a do quadro vazio.
     const box = (await frame.boundingBox())!;
     expect(box.width / box.height).toBeCloseTo(MAP_FRAME.width / MAP_FRAME.height, 2);
+    // Wider than tall: the world, not a near-square crop of two continents.
+    expect(box.width / box.height).toBeGreaterThan(2);
 
     await bringMapIntoView(page);
     await expect(frame.locator("[data-country]").first()).toBeVisible({ timeout: 15_000 });
-    const after = (await frame.boundingBox())!;
-    expect(after.height, "o quadro mudou de altura quando o mapa chegou").toBeCloseTo(
+    expect((await frame.boundingBox())!.height, "the frame changed height when the map arrived").toBeCloseTo(
       box.height,
       0
     );
   });
 
-  test("o mapa continua fora da ordem de tabulação (SC 2.4.3, 4.1.2)", async ({ page }) => {
+  test("the map stays out of the tab order (SC 2.4.3, 4.1.2)", async ({ page }) => {
     await page.goto(COVERAGE);
     await bringMapIntoView(page);
     const frame = page.locator('[data-part="map-frame"]');
     await expect(frame.locator("[data-country]").first()).toBeVisible({ timeout: 15_000 });
 
-    // Sem esta contagem o teste abaixo passaria contra um mapa vazio: o
-    // `tabIndex="0"` nasce dentro do react-simple-maps, um por `<path>`.
     expect(await frame.locator("path").count()).toBeGreaterThan(100);
     expect(await frame.locator('[tabindex="0"]').count()).toBe(0);
     await expect(frame.locator("svg")).toHaveAttribute("aria-hidden", "true");
   });
 
-  test("SC 1.4.11 — cada degrau de densidade se distingue da terra não preenchida", async ({
+  test("#1483: picking a country in the select paints it in its own colour", async ({ page }) => {
+    await page.goto(HOME);
+    await bringMapIntoView(page);
+    await expect(page.locator("[data-country]").first()).toBeVisible({ timeout: 15_000 });
+
+    const { states } = await getCoverageData();
+    const [first] = countryOptions(states, "pt");
+    const select = page.locator('[data-part="country-select"]');
+    await select.selectOption(first.country);
+    await expect(select).toHaveValue(first.country);
+
+    const chosen = page.locator(`[data-country="${first.country}"]`);
+    await expect(chosen.first()).toHaveAttribute("data-selected", "");
+    await expect(page.locator("[data-selected]")).toHaveCount(await chosen.count());
+
+    const fills = await page.evaluate((name) => {
+      const fillOf = (el: Element | null) => (el ? getComputedStyle(el).fill : "");
+      return {
+        chosen: fillOf(document.querySelector(`[data-country="${name}"]`)),
+        other: fillOf(document.querySelector(`[data-country]:not([data-country="${name}"])`)),
+      };
+    }, first.country);
+    expect(fills.chosen).not.toBe(fills.other);
+  });
+
+  test("SC 1.4.11: a country where Tuggi is stands out from the grey land, and the legend shows its colour", async ({
     page,
   }) => {
     await page.goto(COVERAGE);
@@ -326,9 +312,8 @@ test.describe("o desenho", () => {
     await expect(page.locator("[data-country]").first()).toBeVisible({ timeout: 15_000 });
 
     const measured = await page.evaluate(() => {
-      // A cor se resolve no canvas do próprio navegador, não por parse de
-      // `getComputedStyle`: `color-mix()` volta em `color(srgb …)` ou `lab()`,
-      // e um parse ingênuo devolve um contraste que não existe.
+      // The colour is resolved by the browser's own canvas: `color-mix()`
+      // comes back as `color(srgb …)` or `lab()`, which a naive parse misreads.
       const srgb = (color: string, background: string) => {
         const canvas = document.createElement("canvas");
         canvas.width = canvas.height = 1;
@@ -339,20 +324,13 @@ test.describe("o desenho", () => {
         ctx.fillRect(0, 0, 1, 1);
         return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3);
       };
-
       const section = document.querySelector('[data-block="coverage-density"]')!;
       const background = getComputedStyle(section).backgroundColor;
-      const swatches = [...document.querySelectorAll("[data-density-swatch]")];
-      const land = document.querySelector("[data-country]")!;
-
+      const land = document.querySelector('[data-part="map-frame"] path:not([data-country])')!;
       return {
-        steps: swatches.map((el) => srgb(getComputedStyle(el).backgroundColor, background)),
-        stroke: srgb(getComputedStyle(swatches[0]).outlineColor, background),
+        swatch: srgb(getComputedStyle(document.querySelector("[data-covered-swatch]")!).backgroundColor, background),
         land: srgb(getComputedStyle(land).fill, background),
-        painted: [...document.querySelectorAll("[data-step]")].map((el) => ({
-          step: Number(el.getAttribute("data-step")),
-          fill: srgb(getComputedStyle(el).fill, background),
-        })),
+        painted: [...document.querySelectorAll("[data-country]")].map((el) => srgb(getComputedStyle(el).fill, background)),
       };
     });
 
@@ -368,84 +346,40 @@ test.describe("o desenho", () => {
       return (hi + 0.05) / (lo + 0.05);
     };
 
-    expect(measured.steps).toHaveLength(4);
-
-    // Objeto gráfico é 3:1 (SC 1.4.11), não 4,5:1 — 4,5:1 é texto.
-    const strokeVsLand = ratio(measured.stroke, measured.land);
-    for (const [index, fill] of measured.steps.entries()) {
-      const fillVsLand = ratio(fill, measured.land);
-      const strokeVsFill = ratio(measured.stroke, fill);
-      const distinguishable = fillVsLand >= 3 || (strokeVsFill >= 3 && strokeVsLand >= 3);
-      expect(
-        distinguishable,
-        `degrau ${index}: preenchimento ${fillVsLand.toFixed(2)}:1 contra a terra, e a fronteira ` +
-          `${strokeVsFill.toFixed(2)}:1 contra ele (${strokeVsLand.toFixed(2)}:1 contra a terra). ` +
-          "Nenhum dos dois chega a 3:1, então esse degrau some no fundo."
-      ).toBe(true);
+    // A graphic object is 3:1 (SC 1.4.11), not 4.5:1.
+    expect(ratio(measured.swatch, measured.land)).toBeGreaterThanOrEqual(3);
+    expect(measured.painted.length).toBeGreaterThan(30);
+    for (const fill of measured.painted) {
+      expect(fill, "a painted country does not use the legend's colour").toEqual(measured.swatch);
     }
-
-    // A legenda é a chave do desenho; se ela mostrar outra cor, ela mente.
-    expect(measured.painted.length).toBeGreaterThan(50);
-    for (const { step, fill } of measured.painted) {
-      expect(fill, `região pintada no degrau ${step} não usa a cor da legenda`).toEqual(
-        measured.steps[step]
-      );
-    }
-  });
-
-  test("§3.3 — a densidade é ordinal: os quatro degraus saem dos quartis do snapshot", async () => {
-    const { states } = await getCoverageData();
-    const cuts = densityCuts(states);
-    const regions = activeRegions(states);
-
-    expect(cuts[0]).toBeLessThan(cuts[1]);
-    expect(cuts[1]).toBeLessThan(cuts[2]);
-
-    const used = new Set(regions.map((s) => densityStep(s.activeCount, cuts)));
-    expect([...used].sort(), "quartil que não pinta região nenhuma").toEqual([0, 1, 2, 3]);
-
-    // Monotônica: região mais densa nunca cai num degrau mais baixo.
-    const ordered = [...regions].sort((a, b) => a.activeCount - b.activeCount);
-    const steps = ordered.map((s) => densityStep(s.activeCount, cuts));
-    expect(steps.every((step, i) => i === 0 || step >= steps[i - 1])).toBe(true);
   });
 });
 
 test.describe("360 px", () => {
   test.use({ viewport: { width: 360, height: 780 } });
 
-  test("§3.9 — a faixa de países rola sozinha, e a página não (SC 1.4.10)", async ({ page }) => {
+  test("the page does not scroll sideways (SC 1.4.10)", async ({ page }) => {
     await page.goto(COVERAGE);
     await expect(page.locator('[data-part="map-frame"]')).toBeVisible();
-
-    // A faixa de filtros é um rolador horizontal deliberado em 360 px — 39
-    // pílulas empilhadas empurravam o mapa 15 linhas abaixo da dobra. O que não
-    // pode acontecer é ela vazar para o documento.
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth
     );
-    expect(overflow, "a página inteira rola na horizontal em 360 px").toBeLessThanOrEqual(0);
+    expect(overflow, "the whole page scrolls sideways at 360 px").toBeLessThanOrEqual(0);
   });
 });
 
 // ───────────────────────────────────────────────────────────────────────────
-// 4 — A legenda, nos quatro idiomas
+// 5. The legend and the select, in the four languages
 // ───────────────────────────────────────────────────────────────────────────
 
 for (const locale of ["pt", "en", "es", "it"]) {
-  test(`§3.3 — a legenda tem quatro degraus rotulados em texto em /${locale} (SC 1.4.1)`, async ({
-    page,
-  }) => {
-    // `/coverage` tem o mesmo slug nos quatro idiomas (src/i18n/pathnames.ts).
+  test(`#1483: /${locale} has one legend line and a labelled select (SC 1.4.1, 1.3.1)`, async ({ page }) => {
     await page.goto(`/${locale}/coverage`);
-    const labels = page.locator('[data-block="coverage-density"] [data-density-swatch]');
-    await expect(labels).toHaveCount(4);
-
-    const texts = await page
-      .locator('[data-block="coverage-density"] [data-density-swatch] + span')
-      .allInnerTexts();
-    expect(texts).toHaveLength(4);
-    expect(texts.every((t) => t.trim().length > 2)).toBe(true);
-    expect(new Set(texts).size, "dois degraus com o mesmo rótulo").toBe(4);
+    const block = page.locator('[data-block="coverage-density"]');
+    await expect(block.locator("[data-covered-swatch]")).toHaveCount(1);
+    expect((await block.locator("[data-covered-swatch] + span").innerText()).trim().length).toBeGreaterThan(5);
+    const select = block.getByRole("combobox");
+    await expect(select).toHaveCount(1);
+    expect(await select.evaluate((el) => (el as HTMLSelectElement).labels?.[0]?.textContent?.trim().length ?? 0)).toBeGreaterThan(5);
   });
 }

@@ -119,9 +119,6 @@
       "title": "Hear what it's like",
       "lead": "The way you hear each place's story as you pass by."
     },
-    "Coverage": {
-      "listToggle": "See the list of countries"
-    },
     "Routes": {
       "title": "Routes to follow",
       "lead": "From a walking tour downtown to a driving route for a weekend trip: pick one, follow the way and hear the story of each stop.",
@@ -647,26 +644,17 @@
     },
     "Density": {
       "sectionTitle": "Where TUGGI already is",
-      "sectionSubtitle": "The lighter the area, the denser the mapped points in that region.",
       "filterAll": "All countries",
-      "legendTitle": "Coverage density",
-      "legend": {
-        "lowest": "Early coverage",
-        "low": "Moderate coverage",
-        "high": "High coverage",
-        "highest": "Densest coverage"
-      },
+      "countrySelectLabel": "Pick a country to see it on the map",
+      "legendCovered": "Where Tuggi already is",
       "listTitle": "Every destination, region by region",
       "listIntro": "The full list of what the map draws — and the regions the frame leaves out. Where an audio route already exists, the region name takes you to it.",
-      "countryListTitle": "See if your destination is already on the map",
-      "countryListIntro": "The full list, region by region, is on the coverage page.",
       "countryListCta": "See full coverage",
       "group": {
         "americas": "Americas",
         "europe": "Europe",
         "other": "Other destinations"
-      },
-      "outOfFrame": "Outside the map frame: {regions}."
+      }
     },
     "CTA": {
       "title": "Bring TUGGI to your city.",

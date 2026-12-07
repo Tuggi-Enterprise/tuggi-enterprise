@@ -104,7 +104,6 @@ export default async function HomePage({
         states={coverage.states}
         tourHubs={getStateHubPaths(locale)}
         detail="countries"
-        listToggle={home("Coverage.listToggle")}
       />
       <HomeRoutesAndFaq />
       {CREATORS_PAGE_PUBLISHED && <HomeCreatorsDoor />}

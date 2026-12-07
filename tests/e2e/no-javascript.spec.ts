@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { localizedPathname } from "../../src/i18n/pathnames";
 import { getCoverageData } from "../../src/lib/coverage";
+import { activeCountries } from "../../src/lib/coverage-density";
 import { localizedCountryLabel } from "../../src/lib/countryNames";
 
 /**
@@ -168,9 +169,12 @@ test.describe("sem JavaScript", () => {
     // existe dentro da alternativa é a região dentro do país, e é nela que
     // este teste ancora.
     const { states } = await getCoverageData();
+    // Only the countries where Tuggi is: one below the floor is spill-over and
+    // is not listed (#1483, COUNTRY_MIN_POINTS).
+    const counted = new Set(activeCountries(states));
     const topRegionByCountry = new Map<string, string>();
     for (const s of states) {
-      if (s.activeCount === 0) continue;
+      if (s.activeCount === 0 || !counted.has(s.country)) continue;
       // O agrupamento é pelo rótulo cru do snapshot — a identidade —, e o que
       // se procura na página é o nome escrito em português, que é o que o
       // leitor de `/pt/coverage` vê desde o #215.

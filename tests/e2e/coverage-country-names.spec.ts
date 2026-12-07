@@ -38,7 +38,7 @@ test.describe("#215 — o país é escrito na língua da página", () => {
   test.use({ javaScriptEnabled: false });
 
   for (const locale of LOCALES) {
-    test(`/${locale}/coverage: os 39 países saem em ${locale}, nas pílulas e na lista`, async ({
+    test(`/${locale}/coverage: every country comes out in ${locale}, in the select and in the list`, async ({
       page,
     }) => {
       await page.goto(`/${locale}/coverage`, { waitUntil: "domcontentloaded" });
@@ -47,26 +47,28 @@ test.describe("#215 — o país é escrito na língua da página", () => {
       expect(countries.length, "controle: o snapshot precisa ter país ativo").toBeGreaterThan(30);
 
       const list = await page.locator('[data-block="coverage-list"]').innerText();
-      const pills = await page.locator('[data-block="coverage-density"] button').allInnerTexts();
-      const pillSet = new Set(pills.map((text) => text.trim()));
+      // The pills became the map's select in #1483.
+      const options = await page.locator('[data-block="coverage-density"] [data-part="country-select"] option').allInnerTexts();
+      const optionSet = new Set(options.map((text) => text.trim()));
 
       const missingFromList = countries
         .map((country) => localizedCountryLabel(country, locale))
         .filter((label) => !list.includes(label));
       expect(missingFromList, `país ausente da lista de /${locale}/coverage`).toEqual([]);
 
-      const missingFromPills = countries
+      const missingFromSelect = countries
         .map((country) => localizedCountryLabel(country, locale))
-        .filter((label) => !pillSet.has(label));
-      expect(missingFromPills, `país ausente das pílulas de /${locale}/coverage`).toEqual([]);
+        .filter((label) => !optionSet.has(label));
+      expect(missingFromSelect, `country missing from the select of /${locale}/coverage`).toEqual([]);
     });
 
-    test(`/${locale}: a lista da home sai em ${locale}`, async ({ page }) => {
+    test(`/${locale}: the home's country list comes out in ${locale}`, async ({ page }) => {
       await page.goto(listText(locale), { waitUntil: "domcontentloaded" });
       const { states } = await getCoverageData();
-      // Since #1476 the home folds the list into a closed <details>: the names
-      // are in the served HTML, read here as text, not as what is painted.
-      const list = (await page.locator('[data-block="coverage-list"]').textContent()) ?? "";
+      // Since #1483 the home's list is the map's select: the names are in the
+      // served HTML, read here as text, not as what is painted.
+      const list =
+        (await page.locator('[data-block="coverage-density"] [data-part="country-select"]').textContent()) ?? "";
 
       const missing = activeCountries(states)
         .map((country) => localizedCountryLabel(country, locale))

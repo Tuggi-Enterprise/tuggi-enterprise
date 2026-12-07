@@ -43,58 +43,47 @@ export function getCountryDisplayName(country: string): string {
 
 /**
  * DB country label → ISO 3166-1 alpha-2, the only input `Intl.DisplayNames`
- * accepts. Covers every country the coverage snapshot has active today; a new
- * one appearing there falls back to the English label instead of breaking the
- * page (#215).
+ * accepts.
+ *
+ * Derived, not typed (#1483): the snapshot labels are the English names, so
+ * the code is whichever region code ICU writes with that same English name. A
+ * country the import brings in tomorrow gets its translated name with no edit
+ * here, which a hand table could not promise (it left Netherlands, Czechia,
+ * South Korea and four more in English on the pt page). The aliases are the
+ * labels the database writes differently from ICU's English.
  *
  * Keyed by the label and not by the slug because the coverage snapshot has no
- * slug — `state_coverage_cache` carries the label the database wrote, and
+ * slug: `state_coverage_cache` carries the label the database wrote, and
  * `countrySlugOf()` in scripts/update-routes.mjs derives its slugs from raw
- * country strings that are not always English ("Brasil" → `brazil`). The two
- * maps below therefore answer the same question from two keys that cannot be
- * derived from one another, which is why both exist.
+ * country strings that are not always English ("Brasil" → `brazil`).
  */
-const COUNTRY_CODES_BY_LABEL: Record<string, string> = {
-  "United States of America": "US",
-  France: "FR",
-  Canada: "CA",
-  Italy: "IT",
-  Spain: "ES",
-  "United Kingdom": "GB",
-  Brazil: "BR",
-  Mexico: "MX",
-  Argentina: "AR",
-  Ireland: "IE",
-  Peru: "PE",
-  Chile: "CL",
-  Colombia: "CO",
-  Portugal: "PT",
-  Venezuela: "VE",
-  Ecuador: "EC",
-  "Costa Rica": "CR",
-  Nicaragua: "NI",
-  Bolivia: "BO",
-  Guatemala: "GT",
-  Cuba: "CU",
-  Honduras: "HN",
-  "El Salvador": "SV",
-  Paraguay: "PY",
-  Panama: "PA",
-  "Dominican Republic": "DO",
-  Haiti: "HT",
-  Uruguay: "UY",
-  Switzerland: "CH",
-  Belgium: "BE",
-  Belize: "BZ",
-  Jamaica: "JM",
-  Guyana: "GY",
-  Austria: "AT",
-  Germany: "DE",
-  Suriname: "SR",
-  Morocco: "MA",
-  Slovenia: "SI",
-  Luxembourg: "LU",
+const COUNTRY_CODE_ALIASES: Record<string, string> = {
+  "united states of america": "US",
+  "czech republic": "CZ",
 };
+
+let codesByEnglishName: Map<string, string> | null = null;
+
+/** ISO code of a DB country label, or undefined when ICU has no region by that English name. */
+export function countryCodeOfLabel(label: string): string | undefined {
+  const key = label.trim().toLowerCase();
+  if (COUNTRY_CODE_ALIASES[key]) return COUNTRY_CODE_ALIASES[key];
+  if (!codesByEnglishName) {
+    codesByEnglishName = new Map();
+    const english = displayNamesFor("en");
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    for (const first of letters) {
+      for (const second of letters) {
+        const code = first + second;
+        const name = english?.of(code)?.toLowerCase();
+        // The first code wins: real countries come before the private-use and
+        // grouping codes (EU, UN, QO) that share no name with them anyway.
+        if (name && !codesByEnglishName.has(name)) codesByEnglishName.set(name, code);
+      }
+    }
+  }
+  return codesByEnglishName.get(key);
+}
 
 /**
  * countrySlug → ISO 3166-1 alpha-2, the only input `Intl.DisplayNames` accepts.
@@ -183,5 +172,5 @@ export function localizedCountryName(
  * be used as a key: `getCountryDisplayName()` is the identity (#215).
  */
 export function localizedCountryLabel(country: string, locale: string): string {
-  return writeCountry(COUNTRY_CODES_BY_LABEL[country], locale, country);
+  return writeCountry(countryCodeOfLabel(country), locale, country);
 }
