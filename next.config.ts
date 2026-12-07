@@ -26,6 +26,13 @@ const nextConfig: NextConfig = {
   distDir: process.env.TUGGI_DIST_DIR || ".next",
   reactCompiler: false,
   images: {
+    // The e2e build only (playwright.config.ts). Production does not run
+    // Next's optimizer: OpenNext hands `/_next/image` to the Cloudflare Images
+    // binding (wrangler "images"). Next 16.1.6's own one, under `next start`,
+    // never answers a size again once the first request for it was aborted
+    // mid-resize, and a test that closes its page while a lazy screenshot
+    // loads leaves the next test's home waiting on "load" forever (#1476).
+    unoptimized: process.env.TUGGI_IMAGES_UNOPTIMIZED === "1",
     remotePatterns: storageHost
       ? [
           {

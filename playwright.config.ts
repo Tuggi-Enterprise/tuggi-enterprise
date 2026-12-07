@@ -112,6 +112,8 @@ export default defineConfig({
         // `next build`, which runs inside this very `webServer` command.
         NEXT_PUBLIC_ATTRIBUTION_IP_ORIGIN: `http://127.0.0.1:${APP_PORT}`,
         TUGGI_DIST_DIR: DIST_DIR,
+        // Serves the image files as they are; next.config.ts says why.
+        TUGGI_IMAGES_UNOPTIMIZED: "1",
       },
       stdout: "pipe",
     },
