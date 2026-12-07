@@ -552,15 +552,17 @@ test.describe("tour slugs per locale", () => {
  *
  * The chrome draws "Download app" four times — the header at two breakpoints,
  * the mobile drawer, and the footer — and each writes its own href, which is
- * how they drifted apart before. They point at the Tuggi landing, which plays
- * our own welcome audio, and not at the bare `/download`, which with no `?ID=`
- * resolves nobody. The anchor is the data attribute and not the visible label,
- * which is copy and moves.
+ * how they drifted apart before. On a computer (this suite's browser) they
+ * point at the Tuggi landing, which plays our own welcome audio, and not at
+ * the bare `/download`, which with no `?ID=` resolves nobody. Since #1476 the
+ * three header ones are `AppDownloadButton` (the store on a phone, the landing
+ * here), and the anchor is the data attribute, which is also the `placement`
+ * of `click_store`.
  */
 test("the four download CTAs in the chrome point at the Tuggi landing", async ({ page }) => {
-  await page.goto(`/${DEFAULT_LOCALE}`);
+  await page.goto(`/${DEFAULT_LOCALE}/purpose`);
 
-  const scopes = ["header-desktop", "header-compact", "header-drawer", "footer"];
+  const scopes = ["header", "header_compact", "header_drawer", "footer"];
   // The mobile drawer lives in the DOM at every width — it slides, it does not
   // mount — so all four are there without opening anything.
   await expect(page.locator("[data-download-cta]")).toHaveCount(scopes.length);
@@ -570,7 +572,7 @@ test("the four download CTAs in the chrome point at the Tuggi landing", async ({
     await expect(
       page.locator(`[data-download-cta="${scope}"]`),
       `${scope} href`
-    ).toHaveAttribute("href", `/${DEFAULT_LOCALE}/d/tuggi`);
+    ).toHaveAttribute("href", new RegExp(`^(/${DEFAULT_LOCALE})?/d/tuggi$`));
   }
 });
 

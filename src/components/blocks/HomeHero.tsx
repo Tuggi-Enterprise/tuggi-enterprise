@@ -1,152 +1,137 @@
-"use client";
-
-import { useTranslations } from "next-intl";
 import Image from "next/image";
-import { motion } from "framer-motion";
-import { buildPlayStoreUrl } from "@/lib/app-meta";
-import {
-  useAttributionClickId,
-  useAttributionClipboardWrite,
-  useStoreCampaign,
-} from "@/lib/conversionHooks";
+import { useLocale, useTranslations } from "next-intl";
+import { Headphones, Star } from "lucide-react";
+import { AudioSampleCard } from "./AudioSampleCard";
+import { DownloadCta } from "./DownloadCta";
 import { PhoneFrame } from "./PhoneFrame";
 import { PRODUCT_FACTS } from "@/lib/product-facts";
+import { HERO_SAMPLE_ID, heroClipFor } from "@/lib/audio-samples";
+import { formatRating, type StoreRating } from "@/lib/store-rating";
 
-const EASE: [number, number, number, number] = [0.21, 0.47, 0.32, 0.98];
-
-// Store-badge hover/press micro-interaction (transform + opacity only; disabled
-// under reduced motion via Tailwind's motion-reduce variant).
-const BADGE_LINK =
-  "hover:-translate-y-0.5 hover:opacity-90 active:scale-[0.97] transition-[transform,opacity] duration-150 " +
-  "motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 " +
-  "focus:outline-none focus-visible:ring-2 focus-visible:ring-tuggi-primary-text focus-visible:ring-offset-2 rounded-xl shrink-0";
+const STAT_PRE = "h-4 text-[11px] font-semibold uppercase leading-4 tracking-wide text-tuggi-slate";
+const STAT_FIGURE = "text-lg sm:text-xl font-extrabold leading-tight text-tuggi-dark whitespace-nowrap";
+const STAT_LABEL = "text-xs sm:text-sm leading-snug text-tuggi-slate";
 
 /**
- * B2C homepage hero: copy on the left, a real app screenshot in a phone frame
- * on the right, with a GPS radar pulse looping behind it.
+ * The home hero (spec-site-home-e-criadores-2026-12 §4, row 1; #1476).
  *
- * **The screenshot is the point card, not the map** — spec §6.4, card #194. The
- * card is *drawn over* the map, so the frame keeps the container and gains the
- * product on top of it: the name of the place, the distance, the first
- * paragraph of the story and the two actions, "Ouvir a história" and "Ler
- * transcrição". The hero goes from "we have a map" to "this is what you get",
- * and the same pair of actions is what the player two screens down repeats
- * (Nielsen, consistency and standards).
+ * Everything a visitor needs before scrolling, at 390 x 844: the promise, the
+ * one button, three figures and a story to hear without installing anything.
+ * Server-rendered and never animation-gated: the `h1` is the LCP element.
  *
- * **The simulated "now playing" pill went with it.** It existed to say that a
- * story arrives on its own, over a map that showed no point at all; over the
- * card it reprinted the name of the place that is already printed in the
- * screenshot, 200 px away in the same viewport. What it said is now said by the
- * screenshot and by "Comece a ouvir em um minuto", which the new order puts
- * directly below. The GPS rings stay: they carry the location trigger without
- * text. Gone with it: a `useState` and a 1.8 s `setTimeout` in the fold that
- * decides LCP and CLS.
- *
- * LCP is protected: the H1, subtitle, trust line and store badges are NOT
- * animation-gated (they paint immediately). Only the phone animates.
+ * - The map is the app's own, cropped from a capture of Rio, with the Google
+ *   attribution in HTML inside the panel (Geo Guidelines: the crop never cuts
+ *   it). The panel's height is fixed, so nothing shifts while it loads.
+ * - The audio card plays the cable car story in the page's language, only on a
+ *   press, and loads nothing before it (`preload="none"`, operator on #1474).
+ * - The App Store score is shown only from a fresh read (BR-COMUNICACAO-003,
+ *   6.b); without one the row has two figures and no gap.
+ * - No GPS rings: a pulsing area reads as a detection radius (BR-AUDIO-028).
  */
-export function HomeHero() {
+export function HomeHero({ rating }: { rating: StoreRating | null }) {
   const t = useTranslations("Home.Hero");
-  // The Play link carries this visitor's first touch when there is one, and the
-  // App Store badge writes the same token to the pasteboard inside the tap —
-  // iOS has no install-referrer equivalent (BR-B2B-002, contract §5). With no
-  // first touch both are the bare store URL and nothing is written.
-  const clickId = useAttributionClickId();
-  const writeClipboardToken = useAttributionClipboardWrite();
-  const { appStoreUrl, playOrigin, trackStoreClick } = useStoreCampaign();
+  const tm = useTranslations("Home");
+  const locale = useLocale();
+  const clip = heroClipFor(locale);
 
   return (
-    <section className="bg-tuggi-bg pt-28 pb-20 lg:pt-32 lg:pb-28 overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-16 items-center">
-          {/* Copy — intentionally NOT wrapped in any entrance animation (LCP). */}
-          <div className="max-w-2xl mx-auto lg:mx-0 text-center lg:text-left">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-tuggi-dark tracking-tight mb-6 leading-[1.1]">
+    <section data-block="hero" className="overflow-hidden bg-tuggi-bg pb-14 pt-5 lg:pb-24 lg:pt-14">
+      <div className="page-shell">
+        <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)] lg:gap-14">
+          <div className="max-w-xl">
+            <p className="mb-3 text-xs font-bold uppercase tracking-widest text-tuggi-primary-text sm:text-sm lg:mb-5">
+              {t("eyebrow")}
+            </p>
+            <h1 className="mb-3 text-[2rem] font-extrabold leading-[1.1] tracking-tight text-tuggi-dark sm:text-5xl lg:mb-6 lg:text-6xl">
               {t("title")}
             </h1>
-            <p className="text-lg sm:text-xl text-tuggi-slate mb-8 leading-relaxed">
-              {t("subtitle")}
+            <p className="mb-5 text-base leading-relaxed text-tuggi-slate sm:text-lg lg:mb-8 lg:text-xl">
+              {t("lead")}
             </p>
+            <DownloadCta placement="home_hero" qr />
+            <p className="mt-2.5 text-sm font-medium text-tuggi-slate">{tm("micro")}</p>
 
-            <div className="flex flex-row flex-wrap gap-4 items-center justify-center lg:justify-start">
-              <a
-                href={appStoreUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => {
-                  void writeClipboardToken();
-                  trackStoreClick("app_store", "home_hero");
-                }}
-                className={BADGE_LINK}
-              >
-                <Image
-                  src="/images/badges/app-store-badge.svg"
-                  alt={t("appStoreAlt")}
-                  width={140}
-                  height={42}
-                  className="h-11 w-auto"
-                />
-              </a>
-
-              <a
-                href={buildPlayStoreUrl(clickId, playOrigin)}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackStoreClick("play_store", "home_hero")}
-                className={BADGE_LINK}
-              >
-                <Image
-                  src="/images/badges/google-play-badge.svg"
-                  alt={t("playStoreAlt")}
-                  width={140}
-                  height={42}
-                  className="h-11 w-auto"
-                />
-              </a>
-            </div>
-
-            {/* The audio-language count is a product fact, not copy: the
-                sentence lives in Home.Hero.trustLine and the number comes
-                from lib/product-facts (BR-IDIOMA-001, DS-COPY-005). */}
-            <p className="mt-6 text-sm font-medium text-tuggi-slate">
-              {t("trustLine", PRODUCT_FACTS)}
-            </p>
+            <ul
+              aria-label={t("statsA11y")}
+              className={`mt-4 grid max-w-md gap-3 border-t border-gray-200 pt-4 sm:gap-8 lg:mt-8 lg:max-w-lg lg:pt-6 ${
+                rating ? "grid-cols-3" : "grid-cols-2"
+              }`}
+            >
+              {rating && (
+                <li className="flex flex-col" data-store-rating={rating.country}>
+                  <span className={STAT_PRE} aria-hidden="true" />
+                  <strong className={`flex items-center gap-1 ${STAT_FIGURE}`}>
+                    <span className="sr-only">
+                      {t("ratingA11y", { rating: formatRating(rating.value, locale) })}
+                    </span>
+                    <span aria-hidden="true">{formatRating(rating.value, locale)}</span>
+                    <Star
+                      aria-hidden="true"
+                      className="h-4 w-4 fill-tuggi-secondary text-tuggi-secondary sm:h-5 sm:w-5"
+                    />
+                  </strong>
+                  <span className={STAT_LABEL} aria-hidden="true">
+                    {t("ratingLabel")}
+                  </span>
+                </li>
+              )}
+              <li className="flex flex-col">
+                <span className={STAT_PRE}>{t("pointsPre")}</span>
+                <strong className={STAT_FIGURE}>{t("pointsFigure", PRODUCT_FACTS)}</strong>
+                <span className={STAT_LABEL}>{t("pointsLabel")}</span>
+              </li>
+              <li className="flex flex-col">
+                <span className={STAT_PRE} aria-hidden="true" />
+                <strong className={STAT_FIGURE}>{t("languagesFigure", PRODUCT_FACTS)}</strong>
+                <span className={STAT_LABEL}>{t("languagesLabel")}</span>
+              </li>
+            </ul>
           </div>
 
-          {/* Phone + overlays. The wrapper is sized to the phone so the
-              absolute GPS rings align to it. */}
-          <div className="flex justify-center lg:justify-end">
-            <div className="relative w-full max-w-[280px] sm:max-w-[300px] lg:max-w-[320px]">
-              {/* GPS radar pings (CSS loop; hidden under reduced motion). The
-                  keyframe owns transform, so the pings stay centred as they scale. */}
-              <span
-                aria-hidden="true"
-                className="tuggi-gps-ring pointer-events-none absolute left-1/2 top-[42%] h-28 w-28 rounded-full border border-tuggi-primary/40"
+          <div className="relative lg:h-[600px]">
+            <div className="relative h-[240px] overflow-hidden rounded-3xl bg-[#e9eff4] ring-1 ring-black/5 lg:absolute lg:inset-x-0 lg:inset-y-5 lg:h-auto lg:rounded-[2rem]">
+              <Image
+                src="/images/app/home/rio-map.webp"
+                alt={t("mapAlt")}
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 640px"
+                className="object-cover object-top"
               />
-              <span
+              <div
                 aria-hidden="true"
-                className="tuggi-gps-ring tuggi-gps-ring--delayed pointer-events-none absolute left-1/2 top-[42%] h-28 w-28 rounded-full border border-tuggi-primary/40"
+                className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-tuggi-dark/35 to-transparent lg:hidden"
               />
+              <p className="absolute right-2 top-2 rounded bg-white/85 px-1.5 py-0.5 text-[10px] font-medium leading-4 text-slate-700 lg:bottom-2 lg:left-3 lg:right-auto lg:top-auto">
+                {t("mapAttribution")}
+              </p>
+            </div>
 
-              {/* Phone rises into place on mount. The screenshot keeps
-                  `priority`; the H1 (not this) is the LCP element.
-                  Transform only: it used to fade from opacity 0, which meant
-                  the product screenshot in the first fold did not exist for a
-                  reader without JavaScript (#191). */}
-              <motion.div
-                initial={{ y: 24 }}
-                animate={{ y: 0 }}
-                transition={{ duration: 0.5, delay: 0.15, ease: EASE }}
-                className="relative"
-              >
-                <PhoneFrame
-                  src="/images/app/poi-story.jpg"
-                  alt={t("phoneAlt")}
-                  priority
-                  sizes="(max-width: 1024px) 70vw, 320px"
-                  className="max-w-none w-full"
-                />
-              </motion.div>
+            <div className="absolute right-10 top-1/2 hidden w-[280px] -translate-y-1/2 lg:block">
+              <PhoneFrame
+                src={`/images/app/home/${locale}/guide-narrating.webp`}
+                alt={t("phoneAlt")}
+                sizes="280px"
+                className="max-w-none"
+              />
+            </div>
+
+            <div className="absolute inset-x-3 bottom-3 lg:inset-x-auto lg:-left-12 lg:bottom-14 lg:w-[336px]">
+              <p className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-tuggi-dark px-3 py-1.5 text-xs font-bold text-white shadow-md">
+                <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
+                {t("audioLabel")}
+              </p>
+              <AudioSampleCard
+                variant="inline"
+                preload="none"
+                sample={{
+                  id: HERO_SAMPLE_ID,
+                  placeName: t("audioName"),
+                  city: t("audioPlace"),
+                  transcript: null,
+                  clips: [clip],
+                }}
+              />
             </div>
           </div>
         </div>

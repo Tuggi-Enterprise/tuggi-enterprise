@@ -64,7 +64,9 @@ test.describe("#215 — o país é escrito na língua da página", () => {
     test(`/${locale}: a lista da home sai em ${locale}`, async ({ page }) => {
       await page.goto(listText(locale), { waitUntil: "domcontentloaded" });
       const { states } = await getCoverageData();
-      const list = await page.locator('[data-block="coverage-list"]').innerText();
+      // Since #1476 the home folds the list into a closed <details>: the names
+      // are in the served HTML, read here as text, not as what is painted.
+      const list = (await page.locator('[data-block="coverage-list"]').textContent()) ?? "";
 
       const missing = activeCountries(states)
         .map((country) => localizedCountryLabel(country, locale))

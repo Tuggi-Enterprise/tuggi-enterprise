@@ -126,3 +126,27 @@ export const AUDIO_SAMPLE_FILES = [
 export function storyOf(file: AudioSampleFile): AudioClipFile {
   return file.clips[file.clips.length - 1];
 }
+
+/**
+ * The hero's story on the home: the Sugarloaf Mountain cable car, the place the
+ * phone in the pt hero shows, in the page's language (#1476, operator's
+ * adjustment 2 on #1474). The files are the app's own narration of that point
+ * (`master_audio/e7a9de20-…`), copied byte for byte from the public bucket.
+ *
+ * Italian has no recording of this point yet, so the Italian page plays the
+ * English one and the card names the language it plays (`audioLang`), the same
+ * fallback the app applies when a story does not exist in the listener's
+ * language. When the it-IT file exists, it takes the `it` line here.
+ */
+const HERO_CLIP_BY_LOCALE: Record<string, AudioClipFile> = {
+  pt: { src: "/audio/sugarloaf-cable-car-pt-br.mp3", part: "story", audioLang: "pt-BR" },
+  en: { src: "/audio/sugarloaf-cable-car-en-us.mp3", part: "story", audioLang: "en-US" },
+  es: { src: "/audio/sugarloaf-cable-car-es-es.mp3", part: "story", audioLang: "es-ES" },
+  it: { src: "/audio/sugarloaf-cable-car-en-us.mp3", part: "story", audioLang: "en-US" },
+};
+
+export const HERO_SAMPLE_ID = "sugarloaf_cable_car";
+
+export function heroClipFor(locale: string): AudioClipFile {
+  return HERO_CLIP_BY_LOCALE[locale] ?? HERO_CLIP_BY_LOCALE.en;
+}

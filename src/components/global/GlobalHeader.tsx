@@ -5,7 +5,8 @@ import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { Link, usePathname } from "@/i18n/routing";
 import Image from "next/image";
-import { ChevronDown, Menu, X, Smartphone } from "lucide-react";
+import { ChevronDown, Menu, X, Download } from "lucide-react";
+import { AppDownloadButton } from "@/components/blocks/AppDownloadButton";
 import { VISIBLE_NAV_ITEMS, isExternalHref, type NavItem } from "@/lib/nav";
 import type { SiteLocale } from "@/i18n/locales";
 
@@ -305,22 +306,25 @@ export function GlobalHeader({ currentLocale }: { currentLocale: string }) {
               </div>
             </div>
 
-            <Link
-              href={{ pathname: "/d/[slug]", params: { slug: "tuggi" } }}
-              data-download-cta="header-desktop"
-              className="hidden sm:block bg-tuggi-secondary text-tuggi-dark font-bold rounded-xl px-7 py-3 hover:bg-tuggi-secondary-hover transition-all shadow-md hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-tuggi-dark focus-visible:ring-offset-2 active:scale-95"
+            {/* The page's one button, in the chrome (spec-site-home-e-criadores
+                -2026-12 §6, #1476): the store on a phone, /d/tuggi on a computer
+                (AppDownloadButton), white ink on brand orange (DS-COR-002).
+                On a phone it says the word instead of a phone icon, which did
+                not say what the button does. */}
+            <AppDownloadButton
+              placement="header"
+              className="hidden sm:inline-flex min-h-12 items-center bg-tuggi-secondary text-white font-bold rounded-xl px-7 hover:bg-tuggi-secondary-hover transition-all shadow-md hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-tuggi-dark focus-visible:ring-offset-2 active:scale-95"
             >
               {t("downloadApp")}
-            </Link>
+            </AppDownloadButton>
 
-            <Link
-              href={{ pathname: "/d/[slug]", params: { slug: "tuggi" } }}
-              data-download-cta="header-compact"
-              className="sm:hidden bg-tuggi-secondary text-tuggi-dark p-3 rounded-xl hover:bg-tuggi-secondary-hover transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-tuggi-dark active:scale-95"
-              aria-label={t("downloadApp")}
+            <AppDownloadButton
+              placement="header_compact"
+              ariaLabel={t("downloadApp")}
+              className="sm:hidden inline-flex min-h-11 items-center bg-tuggi-secondary text-white text-sm font-bold px-4 rounded-xl hover:bg-tuggi-secondary-hover transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-tuggi-dark active:scale-95"
             >
-              <Smartphone className="w-5 h-5" />
-            </Link>
+              {t("downloadShort")}
+            </AppDownloadButton>
           </div>
         </nav>
       </header>
@@ -390,15 +394,14 @@ export function GlobalHeader({ currentLocale }: { currentLocale: string }) {
 
         {/* Corporate CTA Footer */}
         <div className="p-6 bg-slate-50 border-t border-gray-100 shrink-0">
-          <Link
-            href={{ pathname: "/d/[slug]", params: { slug: "tuggi" } }}
-            data-download-cta="header-drawer"
+          <AppDownloadButton
+            placement="header_drawer"
             onClick={() => setIsMobileMenuOpen(false)}
-            className="flex items-center justify-center gap-2 bg-tuggi-secondary text-tuggi-dark font-bold rounded-xl px-6 py-4 text-sm transition-all hover:bg-tuggi-secondary-hover shadow-lg shadow-orange-500/10 active:scale-[0.98]"
+            className="flex items-center justify-center gap-2 bg-tuggi-secondary text-white font-bold rounded-xl px-6 py-4 text-sm transition-all hover:bg-tuggi-secondary-hover shadow-lg shadow-orange-500/10 active:scale-[0.98]"
           >
-            <Smartphone className="w-4 h-4" />
+            <Download className="w-4 h-4" aria-hidden="true" />
             {t("downloadApp")}
-          </Link>
+          </AppDownloadButton>
         </div>
       </div>
     </>

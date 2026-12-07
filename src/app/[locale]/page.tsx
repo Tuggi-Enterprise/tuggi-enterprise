@@ -2,21 +2,25 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Metadata } from "next";
 import { HomeHero } from "@/components/blocks/HomeHero";
 import { HomeHowItWorks } from "@/components/blocks/HomeHowItWorks";
-import { HomeSceneBlock } from "@/components/blocks/HomeSceneBlock";
-import { HomeFeatureShowcase } from "@/components/blocks/HomeFeatureShowcase";
-import { HomeAudioSample } from "@/components/blocks/HomeAudioSample";
-import { HomeMotionConfig } from "@/components/blocks/HomeMotionConfig";
+import { HomeLanguage } from "@/components/blocks/HomeLanguage";
+import { HomeSamples } from "@/components/blocks/HomeSamples";
 import { ProofBlock } from "@/components/blocks/ProofBlock";
 import { CoverageDensityMap } from "@/components/blocks/CoverageDensityMap";
-import { ProseSection } from "@/components/blocks/ProseSection";
-import { FaqSection } from "@/components/blocks/FaqSection";
+import { HOME_FAQ_COUNT, HomeRoutesAndFaq } from "@/components/blocks/HomeRoutesAndFaq";
+import { FinalCta } from "@/components/blocks/FinalCta";
 import { buildAlternates, buildOpenGraph, buildTwitterCard, defaultRobots } from "@/lib/seo";
 import { getCoverageData } from "@/lib/coverage";
 import { getStateHubPaths } from "@/lib/routes";
 import { PRODUCT_FACTS } from "@/lib/product-facts";
+import { readAppStoreRating } from "@/lib/store-rating-server";
 import { MobileAppJsonLd } from "@/components/global/MobileAppJsonLd";
 
-const HOME_FAQ_COUNT = 7;
+/**
+ * The page is regenerated once a day, so the App Store score it shows is never
+ * older than the seven days BR-COMUNICACAO-003, 6.b(iv) allows, even without a
+ * deploy. Everything else on it is fixed at build.
+ */
+export const revalidate = 86400;
 
 export async function generateMetadata({
   params,
@@ -45,6 +49,14 @@ export async function generateMetadata({
   };
 }
 
+/**
+ * The home (spec-site-home-e-criadores-2026-12 §4, with the operator's
+ * adjustments on #1474; #1476). One action, download the app, repeated five
+ * times: header, hero, "in your language", "hear what it's like" and the final
+ * card. Every word, the FAQ answers included, is in the HTML the server sends;
+ * only media waits (images below the fold, the audio on a press, the coverage
+ * drawing when it comes into view).
+ */
 export default async function HomePage({
   params,
 }: {
@@ -53,27 +65,26 @@ export default async function HomePage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  // FAQPage JSON-LD built server-side from the same translations the FAQ renders,
-  // so AI engines and search can cite the answers.
+  // FAQPage JSON-LD built server-side from the same translations the FAQ
+  // renders, so AI engines and search can cite the answers. The `<link>` of an
+  // answer is a link on the page and plain text here.
   const faq = await getTranslations({ locale, namespace: "Home.FAQ" });
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    "mainEntity": Array.from({ length: HOME_FAQ_COUNT }, (_, idx) => idx + 1).map((i) => ({
+    mainEntity: Array.from({ length: HOME_FAQ_COUNT }, (_, idx) => idx + 1).map((i) => ({
       "@type": "Question",
-      "name": faq(`q${i}`),
-      "acceptedAnswer": {
+      name: faq(`q${i}`),
+      acceptedAnswer: {
         "@type": "Answer",
-        "text": faq(`a${i}`, PRODUCT_FACTS),
+        text: faq.markup(`a${i}`, { ...PRODUCT_FACTS, link: (chunks) => chunks }),
       },
     })),
   };
 
-  // Coverage on the home is the same block /coverage carries (component 4.3),
-  // with the shorter of its two textual alternatives — see the `detail` prop.
-  // No figure comes out of the snapshot: it feeds navigation only, which is
-  // what BR-COMUNICACAO-002 item 5 allows while it is frozen (#207).
+  const home = await getTranslations({ locale, namespace: "Home" });
   const coverage = await getCoverageData();
+  const rating = await readAppStoreRating();
 
   return (
     <>
@@ -82,41 +93,25 @@ export default async function HomePage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
-      {/*
-        The order is the operator's, spec §6.1 (card #194). It reads as an
-        argument rather than as a catalogue: what it is (1–2), why it matters
-        (3), what it sounds like (4), what it does (5), that it is real (6–7),
-        and only then the long text search comes for (8–9). The business block
-        that sat at 8 left with Fleets and Destinations (#1470).
-
-        Three moves are worth naming because reversing them silently would look
-        like a tidy-up:
-
-         - **The scene block (3) buys the samples (4).** They are a pair: the
-           reason "Ouça o TUGGI na prática" came up from below the fold is that
-           it now lands right after the paragraph that makes a visitor want to
-           hear something.
-         - **Proof (6) and coverage (7) come after the product, not before it.**
-           Proof of scale answers a question the visitor only has once he wants
-           the thing.
-         - **"O que é o TUGGI" (8) went down.** It is the SEO body, and it was
-           sitting in the position where the page converts.
-      */}
-      <HomeMotionConfig>
-        <HomeHero />
-        <HomeHowItWorks />
-        <HomeSceneBlock />
-        <HomeAudioSample />
-        <HomeFeatureShowcase />
-        <ProofBlock />
-        <CoverageDensityMap
-          states={coverage.states}
-          tourHubs={getStateHubPaths(locale)}
-          detail="countries"
-        />
-        <ProseSection namespace="Home.Context" />
-        <FaqSection namespace="Home.FAQ" count={HOME_FAQ_COUNT} />
-      </HomeMotionConfig>
+      <HomeHero rating={rating} />
+      <HomeHowItWorks />
+      <HomeLanguage />
+      <HomeSamples />
+      <ProofBlock />
+      <CoverageDensityMap
+        states={coverage.states}
+        tourHubs={getStateHubPaths(locale)}
+        detail="countries"
+        listToggle={home("Coverage.listToggle")}
+      />
+      <HomeRoutesAndFaq />
+      <FinalCta
+        title={home("Final.title")}
+        body={home("Final.body")}
+        micro={home("micro")}
+        placement="home_final"
+      />
+      <p className="bg-tuggi-bg pb-8 text-center text-xs text-tuggi-slate">{home("trademarks")}</p>
     </>
   );
 }

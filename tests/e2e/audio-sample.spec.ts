@@ -75,7 +75,7 @@ test.describe("spec §1.10 item 1 — one player, and nothing plays audio outsid
       ) as Record<string, Record<string, Record<string, unknown>>>;
 
       for (const dead of ["sample1Title", "sample1Loc", "play", "pause"]) {
-        expect(all.Home.AudioSample[dead], `${locale}: Home.AudioSample.${dead}`).toBeUndefined();
+        expect(all.Home.AudioSample?.[dead], `${locale}: Home.AudioSample.${dead}`).toBeUndefined();
         expect(all.Drive.Samples[dead], `${locale}: Drive.Samples.${dead}`).toBeUndefined();
       }
       for (const dead of ["audioPause", "audioPreviewFor", "audioSeek"]) {
@@ -98,7 +98,7 @@ test.describe("SC 1.2.1 — the textual alternative, in the state the site is in
       const messages = messagesFor(locale);
       await page.goto(`/${locale}`);
 
-      const section = page.locator("section").filter({ has: page.locator("audio") });
+      const section = page.locator("section:not([data-block=hero])").filter({ has: page.locator("audio") });
       await expect(section.locator("audio")).toHaveCount(3);
       await expect(section.getByRole("button", { name: messages.transcriptShow })).toHaveCount(0);
       // Nor an empty region left behind by the button that is not there.
@@ -131,7 +131,7 @@ test.describe("spec §1.10 item 4 / SC 1.4.2 — one clip at a time, and never o
 
     await page.locator("audio").first().waitFor({ state: "attached" });
     const anyPlaying = await page.evaluate(() =>
-      [...document.querySelectorAll("audio")].some((el) => !el.paused),
+      [...document.querySelectorAll<HTMLAudioElement>("section:not([data-block=hero]) audio")].some((el) => !el.paused),
     );
     expect(anyPlaying).toBe(false);
   });
@@ -142,7 +142,7 @@ test.describe("spec §1.10 item 4 / SC 1.4.2 — one clip at a time, and never o
     // Located by card, not by label: the label is the *action*, so the first
     // button stops matching "play" the moment it starts playing — which is the
     // point of SC 4.1.2 and would make a label locator lose the second card.
-    const cards = page.locator("section article").filter({ has: page.locator("audio") });
+    const cards = page.locator("section:not([data-block=hero]) article").filter({ has: page.locator("audio") });
     await expect(cards).toHaveCount(3);
 
     // Focus + Enter, not click: the cookie banner sits over the fold this
@@ -152,7 +152,7 @@ test.describe("spec §1.10 item 4 / SC 1.4.2 — one clip at a time, and never o
     await cards.nth(0).getByRole("button").first().focus();
     await page.keyboard.press("Enter");
     await expect
-      .poll(() => page.evaluate(() => !document.querySelectorAll("audio")[0].paused), {
+      .poll(() => page.evaluate(() => !document.querySelectorAll<HTMLAudioElement>("section:not([data-block=hero]) audio")[0].paused), {
         timeout: 10_000,
       })
       .toBe(true);
@@ -160,7 +160,7 @@ test.describe("spec §1.10 item 4 / SC 1.4.2 — one clip at a time, and never o
     await cards.nth(1).getByRole("button").first().focus();
     await page.keyboard.press("Enter");
     await expect
-      .poll(() => page.evaluate(() => document.querySelectorAll("audio")[0].paused), {
+      .poll(() => page.evaluate(() => document.querySelectorAll<HTMLAudioElement>("section:not([data-block=hero]) audio")[0].paused), {
         timeout: 10_000,
       })
       .toBe(true);
@@ -202,16 +202,14 @@ test.describe("SC 2.1.1 and 4.1.2 — operable, and it says what it is", () => {
   });
 
   /**
-   * SC 1.4.11, and the reason the audit named it: the glyph is the only thing
-   * that says what the control does. `bg-tuggi-primary text-tuggi-dark` is
-   * 6.92:1 — inherited from RouteStopAudio, which was the only one of the three
-   * that had it right, and the pair DS-COR-004 requires of any filled brand
-   * surface. White on cyan is 2.70:1 and fails.
+   * Brand cyan carries white ink, by the operator's identity decision
+   * (DS-COR-002, 2026-10-05 and 2026-10-19). The dark ink this test used to
+   * demand is the revoked half of DS-COR-004 (#1476).
    */
-  test("DS-COR-004 / SC 1.4.11: the button carries dark ink on brand cyan", () => {
+  test("DS-COR-002: the button carries white ink on brand cyan", () => {
     const code = stripComments(fs.readFileSync(CARD, "utf8"));
-    expect(code).toContain("bg-tuggi-primary text-tuggi-dark");
-    expect(code).not.toMatch(/bg-tuggi-primary[^"`]*text-white/);
+    expect(code).toMatch(/bg-tuggi-primary text-white/);
+    expect(code).not.toMatch(/bg-tuggi-primary[^"`]*text-tuggi-dark/);
     // The seek accent is the darker token: brand cyan on the track is 2.70:1.
     expect(code).toContain("accent-tuggi-primary-text");
   });
@@ -223,7 +221,7 @@ test.describe("spec §1.2 and §1.6 — the anatomy survives the longest languag
     // preload="metadata" is what makes the idle card able to say how long the
     // clip is; a translated "1:24" would be a figure written by hand.
     await expect
-      .poll(async () => (await page.locator("section article p.text-sm").first().innerText()).trim(), {
+      .poll(async () => (await page.locator("section:not([data-block=hero]) article p.text-sm").first().innerText()).trim(), {
         timeout: 10_000,
       })
       .toMatch(/\d+:\d\d/);
@@ -236,7 +234,7 @@ test.describe("spec §1.2 and §1.6 — the anatomy survives the longest languag
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto(`/it${localizedPathname("it", "/drive")}`);
 
-    const cards = page.locator("section article").filter({ has: page.locator("audio") });
+    const cards = page.locator("section:not([data-block=hero]) article").filter({ has: page.locator("audio") });
     await expect(cards).toHaveCount(3);
 
     for (let index = 0; index < 3; index += 1) {
@@ -282,7 +280,7 @@ test.describe("spec §1.6 and card #211 — the name owns the card at every widt
           const where = `${locale} ${surface} @${width}`;
           await page.goto(`/${locale}${pathname}`);
 
-          const cards = page.locator("section article").filter({ has: page.locator("audio") });
+          const cards = page.locator("section:not([data-block=hero]) article").filter({ has: page.locator("audio") });
           // An empty locator is the failure this assertion has to survive
           // first: three cards on both surfaces since #194 mounted the third
           // one on the home (spec §6.5).
@@ -291,7 +289,7 @@ test.describe("spec §1.6 and card #211 — the name owns the card at every widt
           // The duration only joins the metadata line once the file's header
           // is in, and it is the part that makes the line long. Measuring
           // before it lands measures a string the visitor never sees.
-          const metadata = page.locator("section article p.line-clamp-2 + p");
+          const metadata = page.locator("section:not([data-block=hero]) article p.line-clamp-2 + p");
           await expect
             .poll(async () => (await metadata.allInnerTexts()).every((text) => /\d+:\d\d/.test(text)), {
               timeout: 15_000,
@@ -391,7 +389,7 @@ test.describe("spec §6.5 — the published order, and the file behind each name
       const messages = messagesFor(locale);
       await page.goto(`/${locale}`);
 
-      const cards = page.locator("section article").filter({ has: page.locator("audio") });
+      const cards = page.locator("section:not([data-block=hero]) article").filter({ has: page.locator("audio") });
       await expect(cards).toHaveCount(3);
 
       expect(await cards.locator("p.line-clamp-2").allInnerTexts()).toEqual(
@@ -511,7 +509,7 @@ const readPlayed = (page: Page) =>
 
 /** Focus + Enter, never click: the reason is in the note on SC 1.4.2 above. */
 async function press(page: Page, index: number) {
-  const cards = page.locator("section article").filter({ has: page.locator("audio") });
+  const cards = page.locator("section:not([data-block=hero]) article").filter({ has: page.locator("audio") });
   await cards.nth(index).getByRole("button").first().focus();
   await page.keyboard.press("Enter");
 }
@@ -540,7 +538,7 @@ test.describe("#213 — the cue plays, and the story follows it", () => {
     test.setTimeout(90_000);
     await page.goto(`/pt${localizedPathname("pt", "/drive")}`);
 
-    const cards = page.locator("section article").filter({ has: page.locator("audio") });
+    const cards = page.locator("section:not([data-block=hero]) article").filter({ has: page.locator("audio") });
     await expect(cards).toHaveCount(3);
     await watchCard(page, 0);
     await press(page, 0);
@@ -553,7 +551,7 @@ test.describe("#213 — the cue plays, and the story follows it", () => {
 
     expect(
       await page.evaluate(() => {
-        const el = [...document.querySelectorAll("audio")][0] as HTMLAudioElement;
+        const el = [...document.querySelectorAll<HTMLAudioElement>("section:not([data-block=hero]) audio")][0] as HTMLAudioElement;
         return { paused: el.paused, playing: el.currentTime > 0 };
       }),
     ).toEqual({ paused: false, playing: true });
@@ -564,7 +562,7 @@ test.describe("#213 — the cue plays, and the story follows it", () => {
     const messages = messagesFor("pt");
     await page.goto(`/pt${localizedPathname("pt", "/drive")}`);
 
-    const cards = page.locator("section article").filter({ has: page.locator("audio") });
+    const cards = page.locator("section:not([data-block=hero]) article").filter({ has: page.locator("audio") });
     await expect(cards).toHaveCount(3);
     // At rest nothing is marked: `aria-current` says what is playing, and a
     // card that is not playing has no current half to point at.
@@ -588,7 +586,7 @@ test.describe("#213 — the cue plays, and the story follows it", () => {
     page,
   }) => {
     await page.goto(`/pt${localizedPathname("pt", "/drive")}`);
-    const cards = page.locator("section article").filter({ has: page.locator("audio") });
+    const cards = page.locator("section:not([data-block=hero]) article").filter({ has: page.locator("audio") });
 
     // What a crawler and a visitor with no JavaScript get, and what the
     // metadata line is measuring: the narration, never the one-second cue in
@@ -715,7 +713,7 @@ test.describe("#224 — a refused continuation never costs the narration", () =>
       await refuseUngesturedPlay(page);
       await page.goto(`/${locale}${localizedPathname(locale, "/drive")}`);
 
-      const cards = page.locator("section article").filter({ has: page.locator("audio") });
+      const cards = page.locator("section:not([data-block=hero]) article").filter({ has: page.locator("audio") });
       await expect(cards).toHaveCount(3);
       await watchCard(page, 0);
 
@@ -787,13 +785,13 @@ test.describe("#225 — the card keeps its height while the sample plays", () =>
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`/${locale}${localizedPathname(locale, "/drive")}`);
 
-      const cards = page.locator("section article").filter({ has: page.locator("audio") });
+      const cards = page.locator("section:not([data-block=hero]) article").filter({ has: page.locator("audio") });
       await expect(cards).toHaveCount(3);
 
       // Measured only once the line is complete: the duration lands with the
       // file's header, and a card measured before it is a card in a state no
       // visitor decides in.
-      const metadata = page.locator("section article p.line-clamp-2 + p");
+      const metadata = page.locator("section:not([data-block=hero]) article p.line-clamp-2 + p");
       await expect
         .poll(async () => (await metadata.allInnerTexts()).every((text) => /\d+:\d\d/.test(text)), {
           timeout: 15_000,
@@ -945,9 +943,10 @@ const HAND_WRITTEN_COUNT = new RegExp(
 function homeAudioSampleMessages(locale: string): Record<string, string> {
   const file = path.join(SRC, "messages", `${locale}.json`);
   const all = JSON.parse(fs.readFileSync(file, "utf8")) as {
-    Home: { AudioSample: Record<string, string> };
+    Home: { Samples: Record<string, string> };
   };
-  return all.Home.AudioSample;
+  // The home's sample block since #1476 (`HomeSamples`).
+  return all.Home.Samples;
 }
 
 test.describe("BR-COMUNICACAO-002 item 2 / DS-COPY-005 — the sample block states no count of its own", () => {
@@ -968,10 +967,10 @@ test.describe("BR-COMUNICACAO-002 item 2 / DS-COPY-005 — the sample block stat
   });
 
   for (const locale of LOCALES) {
-    test(`BR-COMUNICACAO-002 item 2: Home.AudioSample in ${locale} writes down no number of samples`, () => {
+    test(`BR-COMUNICACAO-002 item 2: Home.Samples in ${locale} writes down no number of samples`, () => {
       const offenders = Object.entries(homeAudioSampleMessages(locale))
         .filter(([, value]) => HAND_WRITTEN_COUNT.test(value))
-        .map(([key, value]) => `Home.AudioSample.${key} — "${value}"`);
+        .map(([key, value]) => `Home.Samples.${key} — "${value}"`);
 
       expect(
         offenders,

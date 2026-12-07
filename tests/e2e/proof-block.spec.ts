@@ -213,9 +213,9 @@ test.describe("DS-COPY-005 — every number in the block comes from the module",
   });
 
   test("BR-COMUNICACAO-002 item 4: the two floors are announced as floors", () => {
-    // "Mais de", "More than", "Más de", "Oltre". A floor rendered bare reads
-    // as an exact count, which is the whole reason item 4 exists.
-    const FLOOR_WORDS = /mais de|more than|m[áa]s de|oltre/i;
+    // "Mais de", "More than" or "Over", "Más de", "Oltre". A floor rendered
+    // bare reads as an exact count, which is the whole reason item 4 exists.
+    const FLOOR_WORDS = /mais de|more than|over|m[áa]s de|oltre/i;
     for (const locale of LOCALES) {
       const messages = proofMessages(locale);
       for (const key of ["points", "guides"]) {

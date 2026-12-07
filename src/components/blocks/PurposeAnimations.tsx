@@ -10,7 +10,7 @@ import { motion, useReducedMotion } from "framer-motion";
  * that. This page is not under HomeMotionConfig, so the gate has to be local:
  * `useReducedMotion` reads prefers-reduced-motion and the animation resolves to
  * its finished state instead of looping. Same shape, no movement — which is
- * what globals.css already does for .tuggi-gps-ring and .tuggi-eq-bar.
+ * what globals.css already does for .tuggi-eq-bar.
  *
  * The svg is aria-hidden: it carries no information, only mood.
  */

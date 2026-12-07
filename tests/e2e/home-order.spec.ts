@@ -2,69 +2,61 @@ import { test, expect, type Page } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 
-import { getCoverageData } from "../../src/lib/coverage";
-import { localizedCountryLabel } from "../../src/lib/countryNames";
-import { activeCountries } from "../../src/lib/coverage-density";
+import { PRODUCT_FACTS } from "../../src/lib/product-facts";
+import { heroClipFor } from "../../src/lib/audio-samples";
+import {
+  STORE_RATING_MAX_AGE_MS,
+  formatRating,
+  freshRating,
+  parseLookup,
+} from "../../src/lib/store-rating";
 
 /**
- * A home na ordem nova — card #194, §6 de
- * `docs/design/spec-repaginacao-site-2026-08.md`.
+ * The new home (#1476): docs/design/spec-site-home-e-criadores-2026-12.md §4
+ * and §9, with the operator's adjustments on #1474, and the copy of #1475.
  *
- * O que este arquivo mede é a lista "pronto quando" da §6.6, e o que ele
- * **não** mede é o que já tem dono: as três amostras e a etiqueta do clipe
- * estão em `audio-sample.spec.ts`, as frases do bloco de prova em
- * `proof-block.spec.ts` e `product-facts.spec.ts`, e a alternativa textual de
- * `/coverage` em `coverage-density.spec.ts`. Aqui fica o que só existe quando
- * os nove blocos são montados na mesma página, nesta ordem.
- *
- * A âncora de cada bloco é **o texto que o visitante lê**, tirado do arquivo de
- * mensagens — não um `data-*` que eu escreveria dos dois lados. Trocar dois
- * blocos de lugar acende o teste; renomear uma classe, não.
- *
- * Uma armadilha do next-intl mora aqui: o payload RSC carrega o arquivo de
- * mensagens **inteiro**, então `page.content()` contém a copy de todas as
- * páginas do site. A leitura é sempre de texto visível.
+ * Anchors are the text a visitor reads, taken from the message files, never a
+ * class name. `page.content()` carries the whole message file in the RSC
+ * payload, so a served-HTML check reads the markup with scripts removed.
  */
 
 const REPO_ROOT = path.resolve(__dirname, "../..");
 const LOCALES = ["pt", "en", "es", "it"] as const;
-
-type Messages = { [key: string]: string | Messages };
+type Messages = { [key: string]: string | string[] | Messages };
 
 function messagesFor(locale: string): Messages {
-  return JSON.parse(
-    fs.readFileSync(path.join(REPO_ROOT, "src/messages", `${locale}.json`), "utf8"),
-  ) as Messages;
+  return JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "src/messages", `${locale}.json`), "utf8"));
 }
 
 function messageAt(messages: Messages, dotted: string): string {
   const value = dotted
     .split(".")
-    .reduce<string | Messages | undefined>(
-      (node, part) => (typeof node === "object" && node ? node[part] : undefined),
-      messages,
-    );
-  expect(typeof value, `${dotted} existe e é string`).toBe("string");
+    .reduce<unknown>((node, part) => (node && typeof node === "object" ? (node as Messages)[part] : undefined), messages);
+  expect(typeof value, `${dotted} exists and is a string`).toBe("string");
   return value as string;
 }
 
-/**
- * O maior pedaço literal de uma mensagem ICU: sem tag rica, sem placeholder e
- * sem quebra de linha.
- *
- * `Proof.points` é *"<strong>Mais de {mappedPointMillions} milhões</strong> de
- * pontos mapeados, em {coverageCountries} países."* — procurar a string inteira
- * no texto renderizado nunca casaria, e resolver o ICU aqui seria reimplementar
- * o formatador. O maior trecho literal é único na página e sobrevive à tradução.
- */
-function literalChunk(message: string): string {
-  return message
-    .split(/<[^>]*>|\{[^}]*\}|\n/)
-    .map((part) => part.trim())
-    .sort((a, b) => b.length - a.length)[0];
+/** A message with the product figures filled in and rich tags dropped, as the page renders it. */
+function rendered(message: string, locale: string): string {
+  let out = message.replace(/<\/?[a-z]+>/g, "");
+  for (const [name, value] of Object.entries(PRODUCT_FACTS)) {
+    const text = typeof value === "number" ? value.toLocaleString(locale) : String(value);
+    out = out.replace(new RegExp(`\\{\\s*${name}\\s*(,\\s*number\\s*)?\\}`, "g"), text);
+  }
+  return out;
 }
 
-/** O texto que um leitor vê: sem script, sem template, sem `<head>`. */
+/** The served HTML without scripts: what a crawler indexes, before any JavaScript runs. */
+async function servedMarkup(page: Page, locale: string): Promise<string> {
+  const res = await page.request.get(`/${locale}`);
+  expect(res.status()).toBe(200);
+  return (await res.text())
+    .replace(/<script[\s\S]*?<\/script>/g, "")
+    .replace(/&#x27;|&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&");
+}
+
 const visibleText = (page: Page) =>
   page.evaluate(() => {
     const body = document.body.cloneNode(true) as HTMLElement;
@@ -72,377 +64,285 @@ const visibleText = (page: Page) =>
     return (body.innerText ?? "").replace(/\s+/g, " ");
   });
 
-/**
- * Os blocos da §6.1, na ordem, cada um pela frase que só ele publica. O bloco de
- * negócio, que era o 8, saiu com Frotas e Destinos no #1470 (operador, 2026-12-07).
- */
 const ORDER = [
-  { block: "1 hero", key: "Home.Hero.title" },
-  { block: "2 como funciona", key: "Home.HowItWorks.title" },
-  { block: "3 cena", key: "Home.Scene.lead" },
-  { block: "4 amostras", key: "Home.AudioSample.title" },
-  { block: "5 blocos de produto", key: "Home.Showcase.feat2Title" },
-  { block: "6 prova", key: "Proof.points" },
-  { block: "7 cobertura", key: "Coverage.Density.sectionTitle" },
-  { block: "8 o que é o TUGGI", key: "Home.Context.title" },
-  { block: "9 perguntas frequentes", key: "Home.FAQ.title" },
+  { block: "hero", key: "Home.Hero.title" },
+  { block: "how", key: "Home.How.title" },
+  { block: "language", key: "Home.Language.title" },
+  { block: "samples", key: "Home.Samples.title" },
+  { block: "coverage", key: "Coverage.Density.sectionTitle" },
+  { block: "routes", key: "Home.Routes.title" },
+  { block: "faq", key: "Home.FAQ.title" },
+  { block: "final", key: "Home.Final.title" },
 ] as const;
 
-test.describe("spec §6.1 — a ordem da home é a da tabela, nos quatro idiomas", () => {
+test.describe("spec §4: the home, in order, in four languages", () => {
   for (const locale of LOCALES) {
-    test(`spec §6.6 item 1: /${locale} publica os nove blocos na ordem ditada`, async ({ page }) => {
+    test(`#1476: /${locale} renders the blocks in the approved order`, async ({ page }) => {
       const messages = messagesFor(locale);
       await page.goto(`/${locale}`);
       const text = await visibleText(page);
-
       const positions = ORDER.map(({ block, key }) => {
-        const anchor = literalChunk(messageAt(messages, key)).replace(/\s+/g, " ");
+        const anchor = rendered(messageAt(messages, key), locale);
         const at = text.indexOf(anchor);
-        expect(at, `${locale}: "${anchor}" (${block}) não está na página`).toBeGreaterThan(-1);
+        expect(at, `${locale}: "${anchor}" (${block}) is not on the page`).toBeGreaterThan(-1);
         return { block, at };
       });
-
-      expect(
-        positions.map((p) => p.block),
-        `ordem lida em /${locale}`,
-      ).toEqual([...positions].sort((a, b) => a.at - b.at).map((p) => p.block));
+      expect(positions.map((p) => p.block)).toEqual([...positions].sort((a, b) => a.at - b.at).map((p) => p.block));
     });
   }
-});
 
-test.describe("spec §6.3 — cinco blocos de produto, e dois deles num par", () => {
-  test("spec §6.6 item 2: a home mostra cinco blocos e feat1 não existe mais", async ({ page }) => {
-    for (const locale of LOCALES) {
-      const messages = messagesFor(locale) as unknown as {
-        Home: { Showcase: Record<string, string> };
-      };
-      const showcase = messages.Home.Showcase;
-
-      // A chave órfã é o defeito, não o bloco ausente: um `feat1Title` que
-      // ninguém renderiza volta para a página no primeiro `feat${n}` que
-      // alguém escrever num laço (CLAUDE.md §6).
-      for (const dead of ["feat1Title", "feat1Body", "feat1Alt"]) {
-        expect(showcase[dead], `${locale}: Home.Showcase.${dead}`).toBeUndefined();
-      }
-
-      // O sujeito é o HTML servido, e esperar o evento `load` de uma página com
-      // três clipes e cinco capturas é esperar o que este teste não mede.
-      await page.goto(`/${locale}`, { waitUntil: "domcontentloaded" });
-      const text = await visibleText(page);
-      const shown = ["feat2Title", "feat3Title", "feat4Title", "feat5Title", "feat6Title"].filter(
-        (key) => text.includes(showcase[key].replace(/\s+/g, " ")),
-      );
-      expect(shown, `${locale}: títulos de bloco de produto na página`).toHaveLength(5);
-    }
-  });
-
-  test("spec §6.3: feat3 e feat4 dividem uma linha em md, e o passaporte fecha", async ({
+  test("#1476 operator adjustment 1: at 1440 px the routes sit left of the questions, aligned by the top", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1024, height: 900 });
-    await page.goto("/pt");
-    const showcase = (messagesFor("pt") as unknown as { Home: { Showcase: Record<string, string> } })
-      .Home.Showcase;
-
-    const topOf = async (title: string) =>
-      (await page.getByRole("heading", { name: title, exact: true }).boundingBox())!.y;
-
-    const [feat3, feat4] = await Promise.all([
-      topOf(showcase.feat3Title),
-      topOf(showcase.feat4Title),
-    ]);
-    // Lado a lado: os dois títulos começam na mesma altura. Empilhados, a
-    // diferença é a altura de um card inteiro.
-    expect(Math.abs(feat3 - feat4), "feat3 e feat4 não estão na mesma linha").toBeLessThan(8);
-
-    const tops = await Promise.all(
-      ["feat2Title", "feat3Title", "feat6Title", "feat5Title"].map((key) => topOf(showcase[key])),
-    );
-    expect(tops, "a ordem vertical dos blocos restantes").toEqual([...tops].sort((a, b) => a - b));
-  });
-
-  test("spec §6.3: nenhuma linha telefone-e-texto repete o lado da anterior", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/pt");
-    const showcase = (messagesFor("pt") as unknown as { Home: { Showcase: Record<string, string> } })
-      .Home.Showcase;
-
-    const sides: ("left" | "right")[] = [];
-    for (const key of ["feat2Title", "feat6Title", "feat5Title"]) {
-      const heading = page.getByRole("heading", { name: showcase[key], exact: true });
-      const copy = (await heading.boundingBox())!;
-      const row = (await heading.locator("xpath=ancestor::div[contains(@class,'grid')][1]").boundingBox())!;
-      sides.push(copy.x - row.x < row.width / 2 ? "right" : "left");
-    }
-
-    expect(sides[0], "feat2: telefone à direita").toBe("right");
-    for (let i = 1; i < sides.length; i += 1) {
-      expect(sides[i], `linha ${i + 1} repete o lado da anterior`).not.toBe(sides[i - 1]);
-    }
-  });
-});
-
-test.describe("spec §6.2 — o bloco de cena não pede nada", () => {
-  test("sem imagem, sem link, sem botão", async ({ page }) => {
-    await page.goto("/pt");
-    const scene = page.locator('[data-block="scene"]');
-
-    await expect(scene).toHaveCount(1);
-    await expect(scene.locator("img, svg, a, button")).toHaveCount(0);
-  });
-
-  test("DS-COR-004 / SC 1.4.3: texto branco sobre o fundo escuro, nunca o slate", async ({
-    page,
-  }) => {
-    await page.goto("/pt");
-    const measured = await page.locator('[data-block="scene"]').evaluate((section) => {
-      const background = getComputedStyle(section).backgroundColor;
-      return [...section.querySelectorAll("p")].map((p) => ({
-        color: getComputedStyle(p).color,
-        background,
-      }));
-    });
-
-    // Medido no navegador, não deduzido do token: `--color-tuggi-slate` sobre
-    // `--color-tuggi-dark` dá 3,13:1 e reprova, e é o erro que a §6.2 nomeia.
-    const luminance = (rgb: string) => {
-      const [r, g, b] = rgb.match(/\d+(\.\d+)?/g)!.slice(0, 3).map(Number);
-      const channel = (v: number) => {
-        const s = v / 255;
-        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-      };
-      return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
-    };
-
-    expect(measured.length, "o bloco de cena tem duas partes").toBe(2);
-    for (const { color, background } of measured) {
-      const [a, b] = [luminance(color), luminance(background)].sort((x, y) => y - x);
-      expect((a + 0.05) / (b + 0.05)).toBeGreaterThanOrEqual(4.5);
-    }
-  });
-
-  test("spec §6.2: o golpe fica na própria linha", async ({ page }) => {
-    await page.goto("/pt");
-    // A quebra vive na mensagem, e é `whitespace-pre-line` que a preserva:
-    // "Ouviu nenhuma." não pode chegar no meio de uma linha.
-    const lead = page.locator('[data-block="scene"] p').first();
-    await expect(lead).toHaveCSS("white-space", "pre-line");
-    expect(messageAt(messagesFor("pt"), "Home.Scene.lead")).toContain("\n");
-  });
-});
-
-test.describe("spec §6.4 — o hero mostra a ficha, não o mapa", () => {
-  test("a captura é poi-story.jpg e a pílula não existe mais", async ({ page }) => {
-    for (const locale of LOCALES) {
-      await page.goto(`/${locale}`);
-      const hero = page.locator("section").first();
-
-      const src = await hero.locator("img").last().getAttribute("src");
-      expect(src, `${locale}: captura do hero`).toContain("poi-story");
-
-      // A pílula repetia, a 200 px de distância, o nome do lugar impresso na
-      // própria captura. A chave saiu com ela.
-      expect(
-        (messagesFor(locale) as unknown as { Home: { Hero: Record<string, string> } }).Home.Hero
-          .nowPlaying,
-        `${locale}: Home.Hero.nowPlaying`,
-      ).toBeUndefined();
-    }
-  });
-
-  test("SC 1.1.1: o alt descreve a ficha, não o mapa", async ({ page }) => {
-    for (const locale of LOCALES) {
-      await page.goto(`/${locale}`);
-      const alt = await page.locator("section").first().locator("img").last().getAttribute("alt");
-      const expected = messageAt(messagesFor(locale), "Home.Hero.phoneAlt");
-      expect(alt, `${locale}: alt do hero`).toBe(expected);
-      // O alt antigo descrevia "mapa mostrando histórias, eventos e trilhas".
-      // O critério é o que a ficha acrescenta: o lugar e as duas ações.
-      expect(expected.length, `${locale}: alt curto demais para descrever a ficha`).toBeGreaterThan(
-        60,
-      );
-    }
-  });
-});
-
-test.describe("spec §6.1 item 7 — a cobertura da home responde sem JavaScript", () => {
-  test.use({ javaScriptEnabled: false });
-
-  test("DS-COMPONENTE-006: os países cobertos estão no HTML servido, com a saída para a lista inteira", async ({
-    page,
-  }) => {
-    await page.goto("/pt", { waitUntil: "domcontentloaded" });
-    const text = await visibleText(page);
-    const { states } = await getCoverageData();
-    const countries = activeCountries(states);
-
-    expect(countries.length).toBeGreaterThan(30);
-    // Em português, porque é a língua de `/pt`: desde o #215 o nome do país é
-    // escrito na língua da página, e procurar "United States" aqui deixaria de
-    // provar que a alternativa textual está servida — provaria o inglês.
-    const missing = countries
-      .map((country) => localizedCountryLabel(country, "pt"))
-      .filter((name) => !text.includes(name));
-    expect(missing, "países ausentes do texto servido da home").toEqual([]);
-
-    // A lista curta só é honesta enquanto aponta para a completa.
-    await expect(page.locator('[data-block="coverage-list"] a[href$="/coverage"]')).toHaveCount(1);
-  });
-
-  test("BR-COMUNICACAO-002 item 5: a home não publica número nenhum do snapshot", async ({
-    page,
-  }) => {
-    await page.goto("/pt", { waitUntil: "domcontentloaded" });
-    const list = await page.locator('[data-block="coverage-list"]').innerText();
-    const { states } = await getCoverageData();
-
-    // O snapshot está congelado desde 2026-07-13 (#207): ele diz *quais*
-    // lugares existem, e nenhum número dele chega ao ar.
-    expect(list).not.toMatch(/\d/);
-    const total = states.reduce((sum, state) => sum + state.activeCount, 0);
-    expect(list).not.toContain(String(total));
-  });
-});
-
-/**
- * #217 — a home imprimia os 39 nomes de país duas vezes: as pílulas de filtro
- * do bloco escuro e a lista agrupada logo abaixo. Interseção medida pelo
- * `design`: 39 de 39, nos quatro idiomas.
- *
- * O que a correção **não** pode fazer é tirar a resposta do HTML servido: o
- * que some é o controle de filtro, não a informação, e `DS-COMPONENTE-006`
- * continua exigindo a alternativa textual sem JavaScript (#191). Por isso os
- * três testes abaixo rodam com JavaScript desligado, e o primeiro deles mede
- * a interseção contra a lista que sobrou — se ela também tivesse sumido, a
- * interseção seria zero pelo motivo errado.
- */
-test.describe("#217 — a home não publica os mesmos nomes duas vezes", () => {
-  test.use({ javaScriptEnabled: false });
-
-  /** Palavras que carregam sentido: sem acento, sem artigo, sem preposição. */
-  const significantWords = (phrase: string) =>
-    new Set(
-      phrase
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[̀-ͯ]/g, "")
-        .split(/[^a-z0-9]+/)
-        .filter((word) => word.length >= 4),
+    // Both boxes in one frame: images above still loading move the row
+    // between two separate reads.
+    const [routes, faq] = await page.evaluate(() =>
+      ['[data-block="routes"]', '[data-block="faq"]'].map((selector) => {
+        const box = document.querySelector(selector)!.getBoundingClientRect();
+        return { x: box.x, y: box.y, width: box.width };
+      }),
     );
-
-  for (const locale of LOCALES) {
-    test(`/${locale}: a interseção entre as pílulas e a lista de países é zero`, async ({
-      page,
-    }) => {
-      await page.goto(`/${locale}`, { waitUntil: "domcontentloaded" });
-      const { states } = await getCoverageData();
-      const countries = activeCountries(states).map((country) =>
-        localizedCountryLabel(country, locale),
-      );
-
-      // Controle: a lista é a metade que fica, e ela responde a pergunta da
-      // home ("meu destino está?"). Se ela sumir, o card foi resolvido pela
-      // ponta errada.
-      const list = await page.locator('[data-block="coverage-list"]').innerText();
-      expect(
-        countries.filter((name) => !list.includes(name)),
-        "país que a lista servida da home deixou de imprimir",
-      ).toEqual([]);
-
-      const pills = await page
-        .locator('[data-block="coverage-density"] button')
-        .allInnerTexts();
-      const repeated = pills
-        .map((text) => text.trim())
-        .filter((text) => countries.includes(text));
-      expect(repeated, "nome de país impresso nas duas seções da home").toEqual([]);
-    });
-  }
-
-  test("/coverage continua com a fila de filtro e a lista região a região", async ({ page }) => {
-    for (const locale of LOCALES) {
-      await page.goto(`/${locale}/coverage`, { waitUntil: "domcontentloaded" });
-      const { states } = await getCoverageData();
-      const countries = activeCountries(states).map((country) =>
-        localizedCountryLabel(country, locale),
-      );
-
-      const pills = new Set(
-        (await page.locator('[data-block="coverage-density"] button').allInnerTexts()).map((t) =>
-          t.trim(),
-        ),
-      );
-      expect(
-        countries.filter((name) => !pills.has(name)),
-        `/${locale}/coverage perdeu pílula de país — lá as duas seções dizem coisas diferentes`,
-      ).toEqual([]);
-
-      // E a lista continua sendo a de regiões, não a de países: a região é o
-      // que só existe dentro dela.
-      const list = await page.locator('[data-block="coverage-list"]').innerText();
-      const busiest = [...states]
-        .filter((s) => s.activeCount > 0)
-        .sort((a, b) => b.activeCount - a.activeCount)[0];
-      expect(list, `/${locale}/coverage deixou de listar região`).toContain(busiest.state);
-    }
+    expect(routes.x + routes.width).toBeLessThanOrEqual(faq.x);
+    expect(Math.abs(routes.y - faq.y)).toBeLessThanOrEqual(2);
   });
 
-  for (const locale of LOCALES) {
-    test(`/${locale}: nenhum título repete o vizinho imediato`, async ({ page }) => {
-      await page.goto(`/${locale}`, { waitUntil: "domcontentloaded" });
-      const headings = await page.locator("h2, h3").allInnerTexts();
-      expect(headings.length, "controle: a home tem títulos para comparar").toBeGreaterThan(5);
+  test("#1476 operator adjustment 1: at 390 px the routes come first and the questions after", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/pt");
+    const routes = (await page.locator('[data-block="routes"]').boundingBox())!;
+    const faq = (await page.locator('[data-block="faq"]').boundingBox())!;
+    expect(faq.y).toBeGreaterThan(routes.y + routes.height - 1);
+  });
+});
 
-      const offenders: string[] = [];
-      for (let i = 1; i < headings.length; i += 1) {
-        const previous = significantWords(headings[i - 1]);
-        const shared = [...significantWords(headings[i])].filter((word) => previous.has(word));
-        if (shared.length > 2) {
-          offenders.push(`"${headings[i - 1]}" × "${headings[i]}" → ${shared.join(", ")}`);
+test.describe("operator adjustment 3 on #1474: all the text in the served HTML, questions in <details>", () => {
+  for (const locale of LOCALES) {
+    test(`#1476: /${locale} serves every question and every full answer before JavaScript`, async ({ page }) => {
+      const messages = messagesFor(locale);
+      const html = await servedMarkup(page, locale);
+      expect(html.match(/<details/g)?.length ?? 0, "seven questions plus the country list").toBeGreaterThanOrEqual(8);
+      for (let i = 1; i <= 7; i++) {
+        expect(html).toContain(rendered(messageAt(messages, `Home.FAQ.q${i}`), locale));
+        // The answer can be split by the coverage link; each side is checked whole.
+        for (const part of messageAt(messages, `Home.FAQ.a${i}`).split(/<\/?link>/)) {
+          if (part.trim()) expect(html, `a${i} in ${locale}`).toContain(rendered(part, locale));
         }
       }
-      expect(offenders, "títulos vizinhos dizendo a mesma frase").toEqual([]);
+      expect(html).not.toMatch(/<details\b[^>]*\sopen(=""|\s|>)/);
+    });
+
+    test(`#1476: /${locale} FAQPage JSON-LD carries the same seven answers, links as plain text`, async ({ page }) => {
+      const messages = messagesFor(locale);
+      const raw = await (await page.request.get(`/${locale}`)).text();
+      const blocks = [...raw.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map(
+        (m) => JSON.parse(m[1]),
+      );
+      const faq = blocks.find((b) => b["@type"] === "FAQPage");
+      expect(faq, "FAQPage block").toBeTruthy();
+      expect(faq.mainEntity).toHaveLength(7);
+      faq.mainEntity.forEach((q: { name: string; acceptedAnswer: { text: string } }, idx: number) => {
+        expect(q.name).toBe(messageAt(messages, `Home.FAQ.q${idx + 1}`));
+        expect(q.acceptedAnswer.text).toBe(rendered(messageAt(messages, `Home.FAQ.a${idx + 1}`), locale));
+      });
+      expect(blocks.some((b) => b["@type"] === "MobileApplication"), "#1472 MobileApplication stays").toBe(true);
     });
   }
-});
 
-test.describe("#1470 — a home não vende Frotas nem Destinos", () => {
-  test("o bloco de negócio saiu, e nenhum link da home leva às páginas retiradas", async ({ page }) => {
+  test("spec §9 item 7: the country list is in the served HTML, closed, and opens from the keyboard", async ({
+    page,
+  }) => {
+    const toggle = messageAt(messagesFor("pt"), "Home.Coverage.listToggle");
     await page.goto("/pt");
-    await expect(page.locator('[data-block="business"]')).toHaveCount(0);
-
-    const hrefs = await page
-      .locator("a")
-      .evaluateAll((nodes) => nodes.map((node) => (node as HTMLAnchorElement).getAttribute("href") ?? ""));
-    const retired = hrefs.filter((href) => /\/(enterprise\/fleets|destinos|tecnologia)$/.test(href));
-    expect(retired, "link para página retirada").toEqual([]);
+    const summary = page.locator("summary", { hasText: toggle });
+    const details = page.locator("details", { has: summary });
+    await expect(details).not.toHaveAttribute("open", /.*/);
+    await summary.focus();
+    await page.keyboard.press("Enter");
+    await expect(details).toHaveAttribute("open", "");
+    await expect(details.locator("li").first()).toBeVisible();
   });
 });
 
-test.describe("spec §6.6 itens 6 e 7 — a página cabe em 360 px e ninguém inventa trilho", () => {
-  test("em italiano, a 360 px, nenhum dos nove blocos rola na horizontal", async ({ page }) => {
-    await page.setViewportSize({ width: 360, height: 800 });
-    await page.goto("/it");
-    await page.waitForLoadState("networkidle");
-
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
+test.describe("the hero (spec §4 row 1, §9)", () => {
+  test("BR-AUDIO-028 item 8: no pulsing GPS ring anywhere on the home", async ({ page }) => {
+    await page.goto("/pt");
+    await expect(page.locator(".tuggi-gps-ring")).toHaveCount(0);
   });
 
-  test("DS-LAYOUT-002: os blocos novos sentam no trilho do cabeçalho", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/pt");
-    const rail = (await page.locator("header nav").first().boundingBox())!;
+  for (const locale of LOCALES) {
+    test(`operator adjustment 2: /${locale} hero plays the cable car story only on a press, preload none`, async ({
+      page,
+    }) => {
+      const audioRequests: string[] = [];
+      page.on("request", (req) => {
+        if (req.url().includes("/audio/sugarloaf-cable-car")) audioRequests.push(req.url());
+      });
+      await page.goto(`/${locale}`);
+      const hero = page.locator('[data-block="hero"]');
+      const audio = hero.locator("audio");
+      await expect(audio).toHaveAttribute("preload", "none");
+      await expect(audio).toHaveAttribute("src", heroClipFor(locale).src);
+      await page.waitForLoadState("load");
+      expect(audioRequests, "nothing loads before the press").toEqual([]);
+      const name = messageAt(messagesFor(locale), "Home.Hero.audioName");
+      await expect(hero.getByText(name)).toBeVisible();
+      expect(fs.existsSync(path.join(REPO_ROOT, "public", heroClipFor(locale).src))).toBe(true);
+    });
+  }
 
-    for (const block of ["scene"]) {
-      const shell = (await page
-        .locator(`[data-block="${block}"] > div`)
-        .first()
-        .boundingBox())!;
-      expect(Math.abs(shell.x - rail.x), `${block}: borda esquerda`).toBeLessThan(2);
-      expect(Math.abs(shell.width - rail.width), `${block}: largura`).toBeLessThan(2);
+  test("spec §9 item 1: at 390 x 844 the button, the figures and the whole audio card show without scrolling", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => localStorage.setItem("tuggi_cookie_consent", "false"));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/pt");
+    const hero = page.locator('[data-block="hero"]');
+    for (const target of [
+      hero.locator('[data-download-cta="home_hero"]'),
+      hero.locator("ul[aria-label]"),
+      hero.locator("article"),
+    ]) {
+      const box = (await target.boundingBox())!;
+      expect(box.y + box.height, "inside the first fold").toBeLessThanOrEqual(844);
     }
+  });
+
+  test("spec §9 item 6: the Google attribution is legible inside the map panel", async ({ page }) => {
+    for (const locale of LOCALES) {
+      await page.goto(`/${locale}`);
+      await expect(
+        page.locator('[data-block="hero"]').getByText(messageAt(messagesFor(locale), "Home.Hero.mapAttribution")),
+      ).toBeVisible();
+    }
+  });
+
+  test("BR-IDIOMA-002: the language figure says options, never languages", () => {
+    for (const locale of LOCALES) {
+      const figure = messageAt(messagesFor(locale), "Home.Hero.languagesFigure");
+      expect(figure).toContain("{contentLanguages}");
+      expect(figure.replace("{contentLanguages}", "")).not.toMatch(/idiomas|languages|lingue/i);
+    }
+  });
+});
+
+test.describe("BR-COMUNICACAO-003 item 6.b: the App Store score is read, never written", () => {
+  const LOOKUP = { resultCount: 1, results: [{ averageUserRating: 4.66667, userRatingCount: 12 }] };
+  const READ_AT = "2026-12-07T12:00:00.000Z";
+
+  test("6.b(i): the score comes from the store's answer, with any count", () => {
+    expect(parseLookup(LOOKUP, READ_AT)).toEqual({
+      store: "app_store",
+      country: "br",
+      value: 4.66667,
+      count: 12,
+      readAt: READ_AT,
+    });
+    expect(parseLookup({ resultCount: 0, results: [] }, READ_AT)).toBeNull();
+    expect(parseLookup({ results: [{ averageUserRating: 0, userRatingCount: 0 }] }, READ_AT)).toBeNull();
+    expect(parseLookup("not json", READ_AT)).toBeNull();
+  });
+
+  test("6.b(iii): the same one decimal the store page shows, in the page's number format", () => {
+    expect(formatRating(4.66667, "pt")).toBe("4,7");
+    expect(formatRating(4.66667, "en")).toBe("4.7");
+    expect(formatRating(5, "it")).toBe("5,0");
+  });
+
+  test("6.b(iv): a read older than seven days leaves the slot empty", () => {
+    const rating = parseLookup(LOOKUP, READ_AT);
+    const readAt = Date.parse(READ_AT);
+    expect(freshRating(rating, new Date(readAt + STORE_RATING_MAX_AGE_MS - 1))).toEqual(rating);
+    expect(freshRating(rating, new Date(readAt + STORE_RATING_MAX_AGE_MS + 1))).toBeNull();
+    expect(freshRating(null, new Date(readAt))).toBeNull();
+  });
+
+  test("6.b(i): no message, constant or component writes a score down", () => {
+    for (const locale of LOCALES) {
+      const raw = fs.readFileSync(path.join(REPO_ROOT, "src/messages", `${locale}.json`), "utf8");
+      expect(raw).not.toMatch(/[1-5][.,][0-9]\s*(na|on the|en la|su) App Store/);
+    }
+    // The hero prints the score through formatRating and nowhere else.
+    const hero = fs.readFileSync(path.join(REPO_ROOT, "src/components/blocks/HomeHero.tsx"), "utf8");
+    expect(hero.match(/formatRating\(rating\.value, locale\)/g)).toHaveLength(2);
+    expect(hero).not.toMatch(/rating[^.\n]*[=:]\s*[1-5][.,][0-9]/);
+  });
+
+  test("spec §9 item 5 and 6.b(ii): with a score the row has three figures and names the store; without, two", async ({
+    page,
+  }) => {
+    await page.goto("/pt");
+    const stats = page.locator('[data-block="hero"] ul[aria-label] > li');
+    const withRating = (await page.locator("[data-store-rating]").count()) > 0;
+    await expect(stats).toHaveCount(withRating ? 3 : 2);
+    if (withRating) {
+      await expect(page.locator("[data-store-rating]")).toContainText("App Store");
+      await expect(page.locator("[data-store-rating]")).toContainText(/[1-5],[0-9]/);
+    }
+  });
+});
+
+test.describe("spec §9 item 2: one label, and every button sends click_store with its placement", () => {
+  test.use({
+    userAgent:
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    viewport: { width: 1280, height: 900 },
+  });
+
+  test("#1476: header, hero, language, samples and final card each report their own placement", async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __events: unknown[][]; gtag: (...a: unknown[]) => void };
+      w.__events = [];
+      w.gtag = (...args: unknown[]) => w.__events.push(args);
+      localStorage.setItem("tuggi_cookie_consent", "false");
+    });
+    await page.context().route(/apps\.apple\.com|play\.google\.com/, (route) => route.fulfill({ status: 204 }));
+    await page.goto("/pt");
+    const placements = ["header", "home_hero", "home_language", "home_samples", "home_final"];
+    for (const placement of placements) {
+      const button = page.locator(`[data-download-cta="${placement}"]`);
+      await expect(button).toHaveAttribute("href", /^https:\/\/apps\.apple\.com\//);
+      await button.evaluate((el) => (el as HTMLAnchorElement).dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })));
+    }
+    const events = await page.evaluate(() => (window as unknown as { __events: unknown[][] }).__events);
+    const sent = events
+      .filter((e) => e[0] === "event" && e[1] === "click_store")
+      .map((e) => (e[2] as { placement: string }).placement);
+    for (const placement of placements) expect(sent).toContain(placement);
+  });
+
+  test("spec §9 item 2: no store badge outside the footer", async ({ page }) => {
+    await page.goto("/pt");
+    await expect(page.locator('main img[src*="badges"], main img[srcset*="badges"]')).toHaveCount(0);
+  });
+});
+
+test.describe("spec §9 items 8 and 9", () => {
+  test("every link and button of the new blocks is at least 44 px tall", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/pt");
+    const blocks = ["hero", "how", "language", "samples", "routes-faq", "coverage-list", "final-cta"];
+    for (const block of blocks) {
+      const targets = page.locator(`[data-block="${block}"] a, [data-block="${block}"] button, [data-block="${block}"] summary`);
+      for (const box of await targets.evaluateAll((els) =>
+        // An inline link inside a sentence is the WCAG 2.5.8 "inline" exception.
+        els.filter((el) => (el as HTMLElement).offsetParent !== null && !el.closest("p")).map((el) => ({
+          h: el.getBoundingClientRect().height,
+          text: (el.textContent ?? "").trim().slice(0, 40),
+        })),
+      )) {
+        expect(box.h, `${block}: "${box.text}"`).toBeGreaterThanOrEqual(44);
+      }
+    }
+  });
+
+  test("with prefers-reduced-motion nothing on the home animates", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/pt");
+    const running = await page.evaluate(() =>
+      document.getAnimations().filter((a) => a.playState === "running").length,
+    );
+    expect(running).toBe(0);
   });
 });

@@ -391,3 +391,26 @@ export function stopAudios(stop: RouteStop): StopAudio[] {
       : [];
   });
 }
+
+/** The country each site language is first spoken in, for the home's routes (#1476). */
+const HOME_ROUTE_COUNTRY: Record<string, string> = {
+  pt: "brazil",
+  en: "united-states",
+  es: "spain",
+  it: "italy",
+};
+
+/**
+ * The routes the home shows (spec-site-home-e-criadores-2026-12 §4, row 6):
+ * `count` routes of the country of the page's language, in snapshot order.
+ * When that country has fewer than `count` in the language, the country with
+ * the most routes in it stands in; when none has `count`, the answer is empty
+ * and the section does not render (spec §7).
+ */
+export function homeRoutes(locale: string, count = 3): RouteSnapshot[] {
+  const preferred = getRoutesByCountry(HOME_ROUTE_COUNTRY[locale] ?? "", locale);
+  if (preferred.length >= count) return preferred.slice(0, count);
+  const largest = [...getCountriesForLocale(locale)].sort((a, b) => b.count - a.count)[0];
+  if (!largest || largest.count < count) return [];
+  return getRoutesByCountry(largest.countrySlug, locale).slice(0, count);
+}

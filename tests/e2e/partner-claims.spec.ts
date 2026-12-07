@@ -994,13 +994,14 @@ const CLAIM_FAMILIES: ClaimFamily[] = [
           "site has to agree with the store. Reported, not cut.",
       },
       {
-        keys: ["Metadata.driveTitle", "Metadata.driveDescription", "Home.FAQ.a2"],
+        keys: ["Metadata.driveTitle", "Metadata.driveDescription"],
         why:
           'The "never" is "the hours never expire", and BR-MONETIZACAO-050 is behind ' +
           "it: purchased balance has no validity, because App Store Review Guideline " +
           "3.1.1 forbids expiring credit bought as a Consumable. It is the same fact " +
-          "the `Drive` waiver above covers, in the three keys that carry it from " +
-          "outside that namespace — the page title, its description and the home FAQ. " +
+          "the `Drive` waiver above covers, in the two keys that carry it from " +
+          "outside that namespace, the page title and its description. The home FAQ " +
+          "of #1476 says it without the absolute (\"don't expire\"). " +
           "An absolute with a rule behind it is what this family says it does not ban.",
       },
       {

@@ -430,12 +430,16 @@ test.describe("BR-COMUNICACAO-002 / BR-COMUNICACAO-003 — a decision and its co
  * message block went with #196.
  */
 const PUBLISHED_ON: Record<string, string[]> = {
+  // The home rebuilt by #1476: the hero figures, the language block and two
+  // answers, which are also in the FAQPage JSON-LD. `rootDescription` is the
+  // site-wide description the Organization JSON-LD carries on every page.
   "/": [
-    "Home.Hero.trustLine",
-    "Home.Showcase.feat6Body",
-    "Home.Context.p3",
-    "Home.FAQ.a1",
-    "Home.FAQ.a5",
+    "Home.Hero.pointsFigure",
+    "Home.Hero.languagesFigure",
+    "Home.Language.body",
+    "Home.FAQ.a3",
+    "Home.FAQ.a6",
+    "Metadata.rootDescription",
     // The proof block, mounted by #194. `Proof.since` is the third line and it
     // is here for the same reason as the other two: the block drops a line
     // whose value the module does not have, so a sentence that stops being

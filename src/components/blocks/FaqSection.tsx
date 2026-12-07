@@ -1,96 +1,100 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { sendGAEvent } from "@next/third-parties/google";
 import { PRODUCT_FACTS } from "@/lib/product-facts";
+import { Link } from "@/i18n/routing";
+import type { StaticAppPathname } from "@/i18n/pathnames";
 
 /**
- * Accessible FAQ accordion driven by a next-intl namespace with enumerated
- * keys: `title`, `q1..qN`, `a1..aN`. Pair it with a FAQPage JSON-LD built from
- * the same keys (see drive/page.tsx and page.tsx) for AI/search citation.
+ * FAQ driven by a next-intl namespace with enumerated keys: `title`,
+ * `q1..qN`, `a1..aN`. Pair it with a FAQPage JSON-LD built from the same keys
+ * (see drive/page.tsx and page.tsx) for AI and search citation.
  *
- * `analyticsId` is opt-in and card #306 is the first caller — hypothesis 4 of
- * §7 of the conversion spec, and the only instrumentation on the partner funnel
- * that says **which** anxiety stops it instead of guessing. Absent means no
- * event and identical behaviour, which is what keeps the home and `/drive`
- * untouched by this card.
+ * Each question is a native `<details>` (#1476, operator on #1474): the answer
+ * is in the served HTML, open or closed, it opens from the keyboard without a
+ * line of script, and the browser's find-in-page opens it on a match.
+ *
+ * `analyticsId` is opt-in (#306): opening a question sends `faq_open`, closing
+ * does not. `linkHref` is where an answer's `<link>` tag points, when one has it.
+ * `embedded` drops the section frame, for a page that sets the FAQ inside its
+ * own column (the home, beside the routes).
  */
 export function FaqSection({
   namespace,
   count,
   analyticsId,
+  linkHref,
+  embedded = false,
 }: {
   namespace: string;
   count: number;
   analyticsId?: string;
+  linkHref?: StaticAppPathname;
+  embedded?: boolean;
 }) {
   const t = useTranslations(namespace);
   const items = Array.from({ length: count }, (_, i) => i + 1);
-  const [open, setOpen] = useState<number | null>(null);
 
-  function toggle(index: number, isOpen: boolean) {
-    setOpen(isOpen ? null : index);
-    // Opening is the signal; closing is not. A question nobody opens comes off
-    // the list, and the most opened one moves up into the body of the page.
-    if (!isOpen && analyticsId) {
-      sendGAEvent({ event: "faq_open", analytics_id: analyticsId, question: index });
-    }
+  const list = (
+    <div className="flex flex-col gap-4">
+      {items.map((i) => (
+        <details
+          key={i}
+          onToggle={(event) => {
+            // Opening is the signal; closing is not. A question nobody opens
+            // comes off the list, and the most opened one moves up.
+            if (analyticsId && event.currentTarget.open) {
+              sendGAEvent({ event: "faq_open", analytics_id: analyticsId, question: i });
+            }
+          }}
+          className="group rounded-2xl border border-gray-200 bg-white transition-colors open:border-tuggi-primary/40 open:bg-tuggi-bg hover:border-tuggi-primary/20"
+        >
+          <summary className="flex min-h-11 w-full cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-6 py-5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-tuggi-primary-text focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
+            <span className="text-base font-bold leading-snug text-tuggi-dark">{t(`q${i}`)}</span>
+            <ChevronDown
+              aria-hidden="true"
+              className="h-5 w-5 flex-shrink-0 text-tuggi-primary-text transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+            />
+          </summary>
+          <p className="px-6 pb-5 text-sm leading-relaxed text-slate-600">
+            {t.rich(`a${i}`, {
+              ...PRODUCT_FACTS,
+              link: (chunks) =>
+                linkHref ? (
+                  <Link
+                    href={linkHref}
+                    className="font-semibold text-tuggi-primary-text underline underline-offset-2"
+                  >
+                    {chunks}
+                  </Link>
+                ) : (
+                  chunks
+                ),
+            })}
+          </p>
+        </details>
+      ))}
+    </div>
+  );
+
+  if (embedded) {
+    return (
+      <div data-block="faq">
+        <h2 className="mb-8 text-3xl font-extrabold tracking-tight text-tuggi-dark sm:text-4xl">{t("title")}</h2>
+        {list}
+      </div>
+    );
   }
 
   return (
-    <section data-block="faq" className="py-24 bg-white border-t border-gray-100">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl sm:text-4xl font-extrabold text-tuggi-dark tracking-tight mb-12 text-center">
+    <section data-block="faq" className="border-t border-gray-100 bg-white py-24">
+      <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+        <h2 className="mb-12 text-center text-3xl font-extrabold tracking-tight text-tuggi-dark sm:text-4xl">
           {t("title")}
         </h2>
-
-        <dl className="flex flex-col gap-4">
-          {items.map((i) => {
-            const isOpen = open === i;
-            return (
-              <div
-                key={i}
-                className={`rounded-2xl border transition-all duration-200 ${
-                  isOpen
-                    ? "border-tuggi-primary/40 bg-tuggi-bg shadow-sm"
-                    : "border-gray-200 bg-white hover:border-tuggi-primary/20"
-                }`}
-              >
-                <dt>
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    aria-controls={`faq-answer-${i}`}
-                    onClick={() => toggle(i, isOpen)}
-                    className="w-full flex items-center justify-between gap-4 px-6 py-5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-tuggi-primary-text focus-visible:ring-offset-2 rounded-2xl"
-                  >
-                    <span className="text-base font-bold text-tuggi-dark leading-snug">
-                      {t(`q${i}`)}
-                    </span>
-                    <ChevronDown
-                      aria-hidden="true"
-                      className={`w-5 h-5 flex-shrink-0 text-tuggi-primary transition-transform duration-200 ${
-                        isOpen ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
-                </dt>
-                <dd
-                  id={`faq-answer-${i}`}
-                  className={`overflow-hidden transition-all duration-200 ${
-                    isOpen ? "max-h-96" : "max-h-0"
-                  }`}
-                >
-                  <p className="px-6 pb-5 text-slate-600 leading-relaxed text-sm">
-                    {t(`a${i}`, PRODUCT_FACTS)}
-                  </p>
-                </dd>
-              </div>
-            );
-          })}
-        </dl>
+        {list}
       </div>
     </section>
   );

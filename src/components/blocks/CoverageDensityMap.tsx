@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 
 import { Link as LocalizedLink } from "@/i18n/routing";
 import type { StateCoverage } from "@/lib/coverage";
@@ -15,6 +15,13 @@ import { CoverageDensityCanvas } from "./CoverageDensityCanvas";
 
 interface Props {
   states: StateCoverage[];
+  /**
+   * With `detail="countries"`, folds the country list into a closed
+   * `<details>` with this label, beside the link to /coverage (the home since
+   * #1476, spec-site-home-e-criadores-2026-12 §4 row 5). The names stay in the
+   * served HTML; only their display waits for the press.
+   */
+  listToggle?: string;
   /** "<country>|<region>" → route hub path, built on the server. */
   tourHubs?: Record<string, string>;
   /**
@@ -68,6 +75,7 @@ export async function CoverageDensityMap({
   states,
   tourHubs = {},
   detail = "regions",
+  listToggle,
 }: Props) {
   const t = await getTranslations("Coverage.Density");
   const locale = await getLocale();
@@ -128,6 +136,47 @@ export async function CoverageDensityMap({
         </div>
       </section>
 
+      {detail === "countries" && listToggle ? (
+        <section data-block="coverage-list" className="border-t border-gray-100 bg-white py-8 lg:py-10">
+          <div className="page-shell flex flex-col items-stretch gap-3 sm:flex-row sm:items-start sm:justify-center sm:gap-8">
+            <details className="group sm:max-w-3xl">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 rounded-xl border border-gray-200 px-5 font-semibold text-tuggi-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-tuggi-primary-text focus-visible:ring-offset-2 sm:justify-center [&::-webkit-details-marker]:hidden">
+                {listToggle}
+                <ChevronDown
+                  aria-hidden="true"
+                  className="h-5 w-5 text-tuggi-primary-text transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                />
+              </summary>
+              <div className="pt-6">
+                {groups.map((group) => (
+                  <div key={group.id} className="mb-8 last:mb-0">
+                    <h3 className="mb-4 border-b border-gray-200 pb-2 text-xs font-bold uppercase tracking-widest text-tuggi-slate">
+                      {t(`group.${group.id}`)}
+                    </h3>
+                    <ul className="flex flex-wrap gap-2">
+                      {group.countries.map((country) => (
+                        <li
+                          key={country.country}
+                          className="rounded-full border border-gray-200 bg-tuggi-bg px-4 py-2 text-sm font-semibold text-tuggi-dark"
+                        >
+                          {country.label}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </details>
+            <LocalizedLink
+              href="/coverage"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded font-semibold text-tuggi-primary-text focus:outline-none focus-visible:ring-2 focus-visible:ring-tuggi-primary-text focus-visible:ring-offset-2"
+            >
+              {t("countryListCta")}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </LocalizedLink>
+          </div>
+        </section>
+      ) : (
       <section data-block="coverage-list" className="py-20 bg-white border-t border-gray-100">
         <div className="container mx-auto px-6">
           <div className="text-center mb-12">
@@ -213,6 +262,7 @@ export async function CoverageDensityMap({
           )}
         </div>
       </section>
+      )}
     </>
   );
 }

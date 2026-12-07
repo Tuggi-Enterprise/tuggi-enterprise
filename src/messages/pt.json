@@ -45,7 +45,8 @@
     "navPlans": "Passes",
     "navAudioGuides": "Áudio-guias",
     "navPurpose": "Propósito",
-    "downloadApp": "Baixar App"
+    "downloadApp": "Baixar o app",
+    "downloadShort": "Baixar"
   },
   "Footer": {
     "tagline": "Conectando pessoas ao contexto do mundo físico",
@@ -68,69 +69,82 @@
     "licenses": "Créditos de terceiros"
   },
   "Home": {
-    "FAQ": {
-      "title": "Perguntas frequentes",
-      "q1": "Qual é o melhor app de áudio-guia autoguiado?",
-      "a1": "O TUGGI é um áudio-guia de viagem autoguiado para iOS e Android. Ele toca histórias em áudio sobre os lugares ao seu redor automaticamente, ativadas por GPS — sem usar as mãos e sem olhar a tela — enquanto você dirige, caminha ou pedala. Funciona offline, tem {contentLanguages} idiomas com legendas e é grátis para começar.",
-      "q2": "Existe um app de áudio-guia de viagem grátis?",
-      "a2": "Sim. O TUGGI é grátis para baixar e já começa com histórias todo dia. Para ouvir sem limite diário, um Passe Tuggi dá 10, 25 ou 45 horas de uso, com pagamento único. As horas não expiram e você vê o preço na App Store ou no Google Play.",
-      "q3": "Qual é um bom app de viagem para road trip?",
-      "a3": "O TUGGI foi feito para road trips: roda junto com a sua navegação e música e narra automaticamente os pontos, as cidades e a história por onde você passa — sem tela, sem procurar nada. Baixe a rota antes e use offline, sem roaming.",
-      "q4": "Dá para explorar uma cidade sem guia turístico?",
-      "a4": "Sim. O TUGGI funciona como um áudio-guia autoguiado para você explorar no seu ritmo, sem contratar guia humano nem tour fixo. As histórias tocam sozinhas ao chegar em cada ponto de interesse, a pé ou de carro.",
-      "q5": "O TUGGI funciona offline e no meu idioma?",
-      "a5": "Sim. Baixe a rota antes e ouça sem sinal e sem custo de roaming. O TUGGI oferece áudio em {contentLanguages} idiomas com legendas sincronizadas para viajantes surdos e com deficiência auditiva.",
-      "q6": "Como o TUGGI é diferente do Google Maps ou de um guia humano?",
-      "a6": "O TUGGI não é um app de navegação e não substitui o seu GPS — ele roda junto e adiciona narração em áudio autoguiada sobre os lugares por onde você passa. Diferente de um guia humano, está disponível 24/7, em vários idiomas, sem usar as mãos e grátis para começar.",
-      "q7": "Para quem o TUGGI é indicado?",
-      "a7": "Para qualquer pessoa que gosta de explorar em movimento: turistas, moradores curiosos, ciclistas, caminhantes, passageiros de ônibus, trem ou van e também motoristas. Funciona em roteiro de carro, no city tour a pé, no passeio de bike ou de patinete e no transporte público. Como o áudio é acionado por GPS e roda offline, a experiência é a mesma em qualquer meio de transporte."
-    },
     "Hero": {
-      "title": "Você se move, o TUGGI conta a história de cada lugar.",
-      "subtitle": "Ligue o TUGGI, comece a se mover e guarde o celular. Pelo GPS ele reconhece cada ponto turístico do caminho e conta a história em voz alta. Vale a pé, de bike, de carro ou no transporte público, offline e no seu idioma.",
-      "trustLine": "Comece grátis · Funciona offline · Áudio em {contentLanguages} idiomas",
       "appStoreAlt": "Baixe o TUGGI na App Store",
       "playStoreAlt": "Baixe o TUGGI no Google Play",
-      "phoneAlt": "Ficha de um ponto no app TUGGI, aberta sobre o mapa: o nome do lugar, a distância, o começo da história e os botões para ouvir a história ou ler a transcrição."
+      "eyebrow": "Audioguia de viagem",
+      "title": "O Tuggi conta a história dos lugares por onde você passa, a pé ou de carro.",
+      "lead": "É um audioguia autoguiado que narra sozinho, em português, enquanto você anda ou dirige, sem você digitar nem olhar a tela.",
+      "statsA11y": "O Tuggi em números",
+      "ratingLabel": "na App Store",
+      "ratingA11y": "Nota {rating} de 5 na App Store",
+      "pointsPre": "mais de",
+      "pointsFigure": "{mappedPointMillions} milhões",
+      "pointsLabel": "de pontos mapeados",
+      "languagesFigure": "{contentLanguages} opções",
+      "languagesLabel": "de idioma no áudio",
+      "audioLabel": "Ouça uma história, sem instalar nada",
+      "audioName": "Teleférico do Pão de Açúcar",
+      "audioPlace": "Rio de Janeiro, Brasil",
+      "mapAttribution": "Dados do mapa ©2026 Google",
+      "mapAlt": "Mapa do Tuggi no Rio de Janeiro, cheio de pontos com história.",
+      "phoneAlt": "Tela do Tuggi com o guia ligado, tocando a história do Teleférico do Pão de Açúcar sobre o mapa do Rio."
     },
-    "Scene": {
-      "lead": "Hoje você passou por quarenta histórias.\nOuviu nenhuma.",
-      "body": "O forte na entrada da cidade, a igreja do século XVIII, a serra que tem nome e motivo. Tudo passou pela janela calado, porque ninguém para no acostamento pra pesquisar sobre o que acabou de passar."
+    "micro": "Grátis para começar · iPhone e Android",
+    "How": {
+      "title": "É só ligar o guia. O resto ele faz.",
+      "lead": "Você não digita, não procura e não precisa olhar a tela.",
+      "step1Title": "Baixe o Tuggi",
+      "step1Text": "Para iPhone e Android.",
+      "step2Title": "Toque em Iniciar Guia",
+      "step2Text": "Uma vez, antes de sair.",
+      "step3Title": "Guarde o telefone",
+      "step3Text": "Quando você passa perto de um lugar que vale ouvir, a história começa sozinha.",
+      "withNavigation": "Junto com o Google Maps ou o Waze",
+      "withMusic": "Junto com a música que já está tocando",
+      "phoneAlt": "Tela do Tuggi logo depois de ligar o guia, com o aviso \"Pode guardar o telefone\" e a primeira história tocando."
     },
-    "HowItWorks": {
-      "title": "Comece a ouvir em um minuto",
-      "step1": "Baixe o app e escolha seu idioma.",
-      "step2": "Inicie o guia e guarde o celular.",
-      "step3": "As histórias tocam sozinhas conforme você passa por cada lugar."
+    "Language": {
+      "eyebrow": "No seu idioma",
+      "title": "Conheça um país sem falar a língua.",
+      "body": "Com um passe, você escolhe o idioma do áudio entre {contentLanguages} opções, do português ao coreano.",
+      "read": "Se preferir ler, abra o texto da história na tela.",
+      "phoneAlt": "Tela do Tuggi com o texto da história do Morro do Pão de Açúcar aberto sobre o mapa."
     },
-    "Showcase": {
-      "feat2Title": "Parado, ele mostra. Em movimento, ele fala.",
-      "feat2Body": "Quando você para, abre o mapa e vê o que tem por perto: pontos turísticos, eventos e trilhas, com a distância de cada um. Voltou a se mover? O TUGGI volta a narrar: diz o nome do lugar e então conta a história.",
-      "feat2Alt": "Lista \"explorar ao redor\" do TUGGI com pontos de interesse próximos e suas distâncias",
-      "feat3Title": "Saiba o que está rolando agora",
-      "feat3Body": "Festivais, feiras e eventos da cidade aparecem no seu mapa com data e lembrete. Achou algo que te interessa? Toca em \"me leva até lá\" e segue.",
-      "feat3Alt": "Cartão de detalhe de evento do TUGGI com a data, um lembrete e o botão \"me leva até lá\"",
-      "feat4Title": "Tem roteiro pronto, mas quem manda é você",
-      "feat4Body": "Se quiser, siga uma trilha montada por tema, tipo a Rota Religiosa de Búzios, com as paradas e as histórias já no lugar. Se não quiser, esquece o roteiro: o TUGGI narra por onde você for.",
-      "feat4Alt": "Detalhe de trilha do TUGGI com a rota desenhada no mapa e suas paradas",
-      "feat5Title": "Cada viagem fica registrada no seu passaporte",
-      "feat5Body": "O app soma tudo: lugares descobertos, cidades, quilômetros percorridos e horas de áudio. Vira um histórico das suas viagens que dá pra mostrar pros amigos.",
-      "feat5Alt": "Passaporte do explorador no TUGGI com descobertas, cidades, quilômetros e horas de áudio",
-      "feat6Title": "Feito pra levar pra qualquer lugar",
-      "feat6Body": "Baixe os mapas e use tudo sem internet. Controle o guia por voz com a Siri ou o Google, sem tirar o celular do bolso. E ouça em {contentLanguages} idiomas, do jeito que for melhor pra você.",
-      "feat6AltTools": "Ferramentas do explorador no TUGGI, incluindo mapas offline e comandos de voz",
-      "feat6AltLanguages": "Seletor de idioma de áudio do TUGGI com inglês, espanhol, italiano, português e mais"
+    "Samples": {
+      "title": "Ouça como é",
+      "lead": "Do jeito que você ouve a história passando por cada lugar."
     },
-    "AudioSample": {
-      "title": "Ouça o TUGGI na prática",
-      "subtitle": "Histórias curtas, do jeito que você ouve enquanto explora."
+    "Coverage": {
+      "listToggle": "Ver a lista de países"
     },
-    "Context": {
-      "title": "O que é o TUGGI",
-      "p1": "O TUGGI é um áudio-guia de viagem autoguiado para iPhone e Android. Ele usa o GPS para reconhecer os lugares por onde você passa e conta a história de cada um em voz alta, na hora certa, sem você precisar procurar nada na tela. Funciona do jeito que você viaja: a pé, de bike, de carro, de ônibus ou no metrô.",
-      "p2": "As histórias tocam sozinhas quando você se aproxima de um ponto turístico. Como tudo funciona offline, você baixa a cidade antes de sair e ouve sem internet e sem gastar dados em roaming. E como o áudio vem com legenda sincronizada, viajantes surdos ou com baixa audição acompanham cada história pela tela.",
-      "p3": "O TUGGI não substitui o seu GPS de navegação: ele roda junto, sem atrapalhar o mapa nem a música, e só adiciona a narração cultural do caminho. Comece grátis, escolha entre {contentLanguages} idiomas e transforme qualquer trajeto em uma viagem com história."
-    }
+    "Routes": {
+      "title": "Roteiros para seguir",
+      "lead": "Do passeio a pé pelo centro ao roteiro de carro para o fim de semana: escolha um, siga o caminho e ouça a história de cada parada.",
+      "seeAll": "Ver todos os roteiros"
+    },
+    "FAQ": {
+      "title": "Perguntas frequentes",
+      "q1": "O Tuggi é grátis?",
+      "a1": "Para começar, sim. Com a conta grátis você explora o mapa e os roteiros, lê o nome e a descrição de qualquer lugar e ouve, com um toque, as histórias que já existem. Para o guia narrar sozinho enquanto você anda ou dirige, você usa horas de escuta de um passe, com pagamento único, e a hora comprada não vence.",
+      "q2": "Funciona sem internet?",
+      "a2": "Funciona, se você baixar a região antes de sair. Baixar uma região para ouvir offline vem com o passe, e assim o passeio não depende de sinal nem de roaming.",
+      "q3": "Em que idioma eu ouço as histórias?",
+      "a3": "Com um passe, você escolhe o idioma do áudio entre {contentLanguages} opções, do português ao coreano. Na conta grátis, as histórias tocam no idioma do seu aparelho, ou em inglês quando a história ainda não existe nele. Se preferir ler, o texto de cada história abre na tela.",
+      "q4": "Dá para fazer um passeio a pé sozinho?",
+      "a4": "Dá. O Tuggi é um audioguia autoguiado: você anda no seu ritmo, sem guia nem grupo, e ouve a história dos lugares por onde passa. Nos roteiros a pé ou de bicicleta, o mapa mostra o caminho até a próxima parada.",
+      "q5": "Funciona no carro?",
+      "a5": "Funciona. Você liga o guia antes de sair, guarda o telefone e as histórias tocam sozinhas, junto com o Google Maps ou o Waze e com a música que já está tocando. O Tuggi não substitui o seu app de navegação, que continua mostrando o caminho.",
+      "q6": "Em quais lugares o Tuggi funciona?",
+      "a6": "O Tuggi tem mais de {mappedPointMillions} milhões de pontos mapeados em {coverageCountries} países. A lista completa, região por região, está na <link>página de cobertura</link>.",
+      "q7": "Tem para iPhone e Android?",
+      "a7": "Tem. O Tuggi é grátis para baixar na App Store e no Google Play."
+    },
+    "Final": {
+      "title": "Sua próxima viagem já tem guia.",
+      "body": "Baixe o Tuggi antes de sair. Na rua ou na estrada, ele conta o resto."
+    },
+    "trademarks": "Google Maps e Waze são marcas da Google LLC."
   },
   "AudioSample": {
     "play": "Tocar a história de {name}",
@@ -150,7 +164,7 @@
   },
   "Proof": {
     "points": "<strong>Mais de {mappedPointMillions} milhões</strong> de pontos mapeados, em {coverageCountries} países.",
-    "guides": "<strong>Mais de {audioGuidesFloor, number}</strong> áudio-guias produzidos, com áudio em {contentLanguages} idiomas.",
+    "guides": "<strong>Mais de {audioGuidesFloor, number}</strong> áudio-guias produzidos, com {contentLanguages} opções de idioma no áudio.",
     "since": "Operando desde {operatingSince}."
   },
   "Segments": {
@@ -568,9 +582,9 @@
   },
   "Metadata": {
     "rootTitle": "TUGGI — Guia de Viagem em Áudio",
-    "rootDescription": "O TUGGI conta a história de um lugar em voz alta assim que você chega perto. Funciona offline e é grátis para começar no iOS e no Android.",
-    "homeTitle": "Guia de Viagem em Áudio - Histórias que Tocam Enquanto Você Passa | TUGGI",
-    "homeDescription": "O TUGGI conta a história de cada lugar em voz alta enquanto você passa, viaje como viajar. Áudio-guia de viagem autoguiado, offline e no seu idioma. Comece grátis.",
+    "rootDescription": "O Tuggi conta sozinho a história dos lugares por onde você passa, a pé ou de carro, sem você olhar a tela. Com um passe, você escolhe o idioma do áudio entre {contentLanguages} opções e ouve offline. Grátis para começar no iPhone e no Android.",
+    "homeTitle": "Audioguia de viagem a pé e de carro, em português | Tuggi",
+    "homeDescription": "O Tuggi conta sozinho, em português, a história de cada lugar por onde você passa. Passeios autoguiados a pé e de carro, com áudio offline. Comece grátis.",
     "driveTitle": "Passes Tuggi — horas de guia que não expiram",
     "driveDescription": "Comece grátis, sem cartão: o guia completo você ativa dentro do app. Depois, passes de 10, 25 ou 45 horas de uso — pagamento único, e as horas não expiram.",
     "purposeTitle": "Nosso Propósito",
@@ -982,5 +996,10 @@
     "howStep1Title": "Veja o que tem por perto",
     "howStep1Text": "O mapa mostra os lugares com história ao seu redor.",
     "metaTitlePartner": "{partner}: histórias em áudio dos lugares por perto"
+  },
+  "DownloadCta": {
+    "label": "Baixar o app",
+    "qr": "No computador? Aponte a câmera do celular para o código.",
+    "qrAlt": "Código QR para baixar o Tuggi"
   }
 }

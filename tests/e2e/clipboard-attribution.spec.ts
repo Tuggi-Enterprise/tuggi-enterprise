@@ -162,6 +162,9 @@ async function tapEveryAppStoreLink(page: Page): Promise<number> {
     const reachable = await link.evaluate((el) => {
       const box = el.getBoundingClientRect();
       if (!box.width || !box.height) return false;
+      // The closed mobile drawer slides off the side of the page (#1476 put a
+      // store button in it); off the viewport sideways is not a tap target.
+      if (box.right <= 0 || box.left >= window.innerWidth) return false;
       for (let node: Element | null = el; node; node = node.parentElement) {
         const style = getComputedStyle(node);
         if (
@@ -312,7 +315,9 @@ test.describe("every App Store CTA writes the token, inside the tap", () => {
     const clickId = await captureFirstTouch(page);
 
     await page.goto("/en");
-    await page.locator(`a[href^="${APP_STORE_URL}"]`).first().click();
+    // The hero's button: since #1476 the first App Store link in the DOM is
+    // the header's compact one, hidden at this width.
+    await page.locator(`[data-download-cta="home_hero"][href^="${APP_STORE_URL}"]`).click();
 
     // The spy delegates to the real API, so this reads what an iPhone would
     // hand `InstallReferrerService.readClipboardToken` on first launch.

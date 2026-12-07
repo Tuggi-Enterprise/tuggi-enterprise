@@ -234,13 +234,17 @@ export const SOCIAL_PROFILES: string[] = [
  * the sentence a visitor reads (BR-IDIOMA-001, DS-COPY-005).
  */
 export const APP_FEATURES = [
-  "Self-guided audio stories that trigger automatically by GPS location",
-  "Screen-off playback while you drive, walk, or cycle",
-  "Works offline — download routes in advance, no roaming",
+  // The copy of #1475 (BR-AUDIO-028 items 1 and 2: it narrates on its own as
+  // you pass, with no radius; offline and the language choice are pass benefits,
+  // BR-MONETIZACAO-019, 030 and 071).
+  "Self-guided audio stories that start on their own as you pass near a place",
+  "Plays with the screen off while you walk, cycle or drive",
+  "Runs alongside your navigation app and your music",
+  "With a pass, download an area before you leave and listen offline",
   // BR-IDIOMA-002: the figure and its noun go together ("options", never
-  // "languages"), and choosing is a pass benefit (BR-MONETIZACAO-030 and 071).
-  // BR-AUDIO-028 item 9: no captions that follow the speech, so none named here.
-  `Choose the audio language from ${CONTENT_LANGUAGES} options with a pass`,
+  // "languages"). BR-AUDIO-028 item 9: no captions that follow the speech.
+  `With a pass, choose the audio language from ${CONTENT_LANGUAGES} options`,
+  "Open the full text of any story on screen",
   // BR-MONETIZACAO-048 and 061: three Consumables, named by hours, one-time
   // purchase. BR-MONETIZACAO-050: the balance has no validity, which is why the
   // sentence says so instead of naming a window.

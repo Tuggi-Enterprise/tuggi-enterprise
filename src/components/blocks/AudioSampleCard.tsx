@@ -30,13 +30,10 @@ import type { Surface } from "./surface";
  *  - **A textual alternative per clip** (SC 1.2.1) — the transcript disclosure
  *    below. See the note on `transcript` for what happens while the site has
  *    none.
- *  - **The button's colour pair comes from RouteStopAudio, never white on
- *    cyan** (SC 1.4.11) — `bg-tuggi-primary text-tuggi-dark` measures 6.92:1,
- *    which is also what DS-COR-004 requires of any filled brand surface. The
- *    background does not change on hover: the only cyan dark enough to keep a
- *    dark glyph legible is `--color-tuggi-primary-text` at 3.89:1, and
- *    DS-COR-004 says the hover token is born the day the hover exists, not
- *    before. Hover is scale.
+ *  - **The button is brand cyan with white ink** (DS-COR-002: "azul Tug ...
+ *    com a fonte branca", operator 2026-10-05 and 2026-10-19). It measures
+ *    2.70:1, decided by identity; dark ink on the brand fill is revoked. The
+ *    background does not change on hover; hover is scale.
  *  - **Playback state announced by something other than colour** (SC 1.3.1,
  *    4.1.2, DS-A11Y-003) — the button's `aria-label` names the action, the
  *    icon changes shape, and the chip of the half that is playing carries
@@ -154,6 +151,12 @@ type AudioSampleCardProps = {
    * requests on a phone abroad buys a duration nobody asked for.
    */
   preload?: "none" | "metadata";
+  /**
+   * `"inline"` is the hero's card (spec-site-home-e-criadores-2026-12 §4): one
+   * row, a 48 px button, no chips, lifted over the map with a shadow. Same
+   * player, same states; only the frame is smaller.
+   */
+  variant?: "card" | "inline";
 };
 
 /**
@@ -161,9 +164,7 @@ type AudioSampleCardProps = {
  * on `--color-tuggi-dark`, `--color-tuggi-slate` is 3.13:1 and fails SC 1.4.3,
  * which is the trap this table exists to keep closed (spec §1.7).
  *
- * `tagPlaying` is the button's pair, and for the same reason: it is the one
- * filled brand surface this repository has measured (6.92:1), and DS-COR-004
- * requires exactly it of any other.
+ * `tagPlaying` is the button's pair: brand cyan with white ink (DS-COR-002).
  */
 const SURFACE = {
   light: {
@@ -172,7 +173,7 @@ const SURFACE = {
     meta: "text-tuggi-slate",
     body: "text-tuggi-slate",
     tag: "bg-tuggi-bg text-tuggi-slate border-gray-200",
-    tagPlaying: "bg-tuggi-primary text-tuggi-dark border-tuggi-primary",
+    tagPlaying: "bg-tuggi-primary text-white border-tuggi-primary",
     ring: "focus-visible:ring-tuggi-primary-text focus-visible:ring-offset-2",
   },
   dark: {
@@ -181,7 +182,7 @@ const SURFACE = {
     meta: "text-slate-300",
     body: "text-slate-300",
     tag: "bg-slate-800 text-slate-300 border-slate-700",
-    tagPlaying: "bg-tuggi-primary text-tuggi-dark border-tuggi-primary",
+    tagPlaying: "bg-tuggi-primary text-white border-tuggi-primary",
     ring: "focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-tuggi-dark",
   },
 } as const satisfies Record<Surface, Record<string, string>>;
@@ -190,7 +191,9 @@ export function AudioSampleCard({
   sample,
   surface = "light",
   preload = "metadata",
+  variant = "card",
 }: AudioSampleCardProps) {
+  const inline = variant === "inline";
   const t = useTranslations("AudioSample");
   const locale = useLocale();
   const skin = SURFACE[surface];
@@ -478,10 +481,16 @@ export function AudioSampleCard({
     ? (new Intl.DisplayNames([locale], { type: "region" }).of(sample.countryCode) ??
       sample.countryCode)
     : null;
-  const languageName = story.audioLang
-    ? (new Intl.DisplayNames([story.audioLang], { type: "language" }).of(story.audioLang) ??
-      story.audioLang)
-    : null;
+  // The inline card names the language only when it is not the page's: the
+  // hero plays the page's own language, and the one fallback (Italian page,
+  // English recording) is the case the visitor needs told (#1476).
+  const sameAsPage =
+    inline && story.audioLang?.split("-")[0].toLowerCase() === locale.split("-")[0].toLowerCase();
+  const languageName =
+    story.audioLang && !sameAsPage
+      ? (new Intl.DisplayNames([story.audioLang], { type: "language" }).of(story.audioLang) ??
+        story.audioLang)
+      : null;
 
   const metadata = [
     [sample.city, countryName].filter(Boolean).join(", ") || null,
@@ -491,17 +500,21 @@ export function AudioSampleCard({
 
   return (
     <article
-      className={`flex flex-col gap-4 rounded-2xl border p-5 sm:flex-row sm:items-start ${skin.card}`}
+      className={`flex rounded-2xl border ${
+        inline
+          ? "flex-row items-start gap-3.5 p-4 shadow-[0_20px_45px_-12px_rgba(11,18,32,0.35)]"
+          : "flex-col gap-4 p-5 sm:flex-row sm:items-start"
+      } ${skin.card}`}
     >
       <button
         type="button"
         onClick={toggle}
         aria-label={playing ? t("pause", { name: sample.placeName }) : t("play", { name: sample.placeName })}
         aria-busy={loading || undefined}
-        // 56×56 (DS-A11Y-002 asks 44). The dark glyph on brand cyan is 6.92:1
-        // and it is the only thing that says what the control does — the
-        // background stays put on hover for the reason in the header note.
-        className={`grid h-14 w-14 shrink-0 place-items-center rounded-full bg-tuggi-primary text-tuggi-dark transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100 focus:outline-none focus-visible:ring-2 ${skin.ring}`}
+        // 56×56, 48×48 inline (DS-A11Y-002 asks 44). White ink on brand cyan
+        // is the operator's identity decision (DS-COR-002, 2026-10-05), the
+        // same as every filled brand button of the site.
+        className={`grid ${inline ? "h-12 w-12" : "h-14 w-14"} shrink-0 place-items-center rounded-full bg-tuggi-primary text-white transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100 focus:outline-none focus-visible:ring-2 ${skin.ring}`}
       >
         {loading ? (
           // A progress indicator keeps moving under reduced motion: it is
@@ -514,7 +527,7 @@ export function AudioSampleCard({
         )}
       </button>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
+      <div className={`flex min-w-0 flex-1 flex-col ${inline ? "gap-1" : "gap-2"}`}>
         {/* The name owns the full inner width of the card, and the tags sit
             under the metadata line at every width (card #211).
 
@@ -544,7 +557,7 @@ export function AudioSampleCard({
           <p className={`text-sm ${skin.meta}`}>{metadata.join(" · ")}</p>
         </div>
 
-        {sample.tags && sample.tags.length > 0 && (
+        {!inline && sample.tags && sample.tags.length > 0 && (
           <ul className="flex flex-wrap gap-1.5">
             {sample.tags.map((tag) => {
               const Icon = TAG[tag].icon;

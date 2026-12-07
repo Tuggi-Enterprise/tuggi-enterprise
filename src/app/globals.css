@@ -85,30 +85,6 @@ body:has([data-lp-chrome="off"]) #fat-footer {
 
 /* --- Home motion pass: GPU-friendly CSS loops (transform/opacity only) --- */
 
-/* GPS "radar" ping behind the hero phone — suggests location-triggered audio.
-   The keyframe owns the transform (centres via translate + scales up). */
-@keyframes tuggi-gps-ping {
-  0% {
-    transform: translate(-50%, -50%) scale(0.45);
-    opacity: 0.22;
-  }
-  75% {
-    opacity: 0;
-  }
-  100% {
-    transform: translate(-50%, -50%) scale(2.2);
-    opacity: 0;
-  }
-}
-.tuggi-gps-ring {
-  /* `backwards` keeps the delayed ring in its centred 0% state during the
-     delay instead of flashing off-centre at full opacity. */
-  animation: tuggi-gps-ping 3s cubic-bezier(0.21, 0.47, 0.32, 0.98) infinite backwards;
-}
-.tuggi-gps-ring--delayed {
-  animation-delay: 1.5s;
-}
-
 /* 4-bar equalizer shown while an audio sample plays. */
 @keyframes tuggi-eq {
   0%,
@@ -133,13 +109,9 @@ body:has([data-lp-chrome="off"]) #fat-footer {
   animation-delay: 0.12s;
 }
 
-/* Reduced motion: kill the loops. GPS ping hides; the equalizer freezes at
-   mid-height so it still reads as "playing" without any movement. */
+/* Reduced motion: kill the loops. The equalizer freezes at mid-height so it
+   still reads as "playing" without any movement. */
 @media (prefers-reduced-motion: reduce) {
-  .tuggi-gps-ring {
-    animation: none;
-    opacity: 0;
-  }
   .tuggi-eq-bar {
     animation: none;
     transform: scaleY(0.55);
@@ -230,4 +202,13 @@ body:has([data-lp-chrome="off"]) #fat-footer {
 .leaflet-tooltip.tuggi-stop-label.is-forced {
   z-index: 1000;
   visibility: visible;
+}
+
+/* A row that scrolls sideways without drawing a scrollbar (the home's routes,
+   #1476). The snap and the half-visible next card say it scrolls. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

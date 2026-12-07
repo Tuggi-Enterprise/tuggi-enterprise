@@ -21,6 +21,12 @@ interface AppDownloadButtonProps {
   children: ReactNode;
   /** Optional label sent with the GA event, to tell CTAs apart. */
   eventLabel?: string;
+  /** Where the button sits, sent as the `placement` of `click_store` (#1060). */
+  placement?: string;
+  /** Accessible name when the visible text is shorter than the action (the compact header button). */
+  ariaLabel?: string;
+  /** Called on the tap, after the button's own work (the header closes its drawer). */
+  onClick?: () => void;
 }
 
 /**
@@ -37,6 +43,9 @@ export function AppDownloadButton({
   className,
   children,
   eventLabel,
+  placement = "tour_download",
+  ariaLabel,
+  onClick,
 }: AppDownloadButtonProps) {
   // `usePlatform` and not a fourth copy of the UA sniff: its server snapshot is
   // "desktop", so the SSR href stays the /d/tuggi landing and the store URL is
@@ -60,6 +69,7 @@ export function AppDownloadButton({
   const isStore = href.startsWith("http");
 
   const handleClick = () => {
+    onClick?.();
     // Started before the analytics call, and never awaited: this handler is the
     // user gesture WebKit requires, and the badge opens a new tab, so the write
     // settles with this document still alive.
@@ -69,7 +79,7 @@ export function AppDownloadButton({
     // which counts the store tap there; only this leg keeps the tour event.
     if (isStore) {
       const extra = eventLabel ? { label: eventLabel } : undefined;
-      trackStoreClick(platform === "ios" ? "app_store" : "play_store", "tour_download", extra);
+      trackStoreClick(platform === "ios" ? "app_store" : "play_store", placement, extra);
       return;
     }
     try {
@@ -88,6 +98,8 @@ export function AppDownloadButton({
       href={href}
       onClick={handleClick}
       className={className}
+      aria-label={ariaLabel}
+      data-download-cta={placement}
       {...(isStore ? { target: "_blank", rel: "noopener noreferrer" } : {})}
     >
       {children}
