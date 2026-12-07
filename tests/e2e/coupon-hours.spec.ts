@@ -24,7 +24,7 @@ test.describe("coupon redeem block (BR-MONETIZACAO-047)", () => {
     await expect(page.getByText(BLOCK_TITLE_PT)).toBeVisible();
     await expect(page.getByText("Você ganha 2 horas de guia", { exact: true })).toBeVisible();
     await expect(
-      page.getByText("Seu saldo só é descontado com o guia ativo e você em movimento.", { exact: true })
+      page.getByText("Seu saldo só é descontado com o guia ligado.", { exact: true })
     ).toBeVisible();
     await expect(page.getByRole("button", { name: "Copiar código" })).toContainText("E2EHORAS2");
   });
@@ -47,7 +47,7 @@ test.describe("coupon redeem block (BR-MONETIZACAO-047)", () => {
     await page.goto("/en/d/E2EHORAS2");
     await expect(page.getByText("You get 2 hours of guide time", { exact: true })).toBeVisible();
     await expect(
-      page.getByText("Your balance is only used while the guide is on and you're moving.", { exact: true })
+      page.getByText("Your balance is only used while the guide is on.", { exact: true })
     ).toBeVisible();
   });
 
