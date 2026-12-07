@@ -13,7 +13,10 @@ import {
   Sparkles,
 } from "lucide-react";
 import { DownloadCta } from "./DownloadCta";
+import { FaqBeside } from "./FaqBeside";
+import { FaqSection } from "./FaqSection";
 import { PhoneFrame } from "./PhoneFrame";
+import { CREATORS_FAQ_COUNT } from "@/lib/creators-page";
 
 /**
  * The sections of the creators page (#1477, spec-site-home-e-criadores-2026-12
@@ -417,13 +420,20 @@ export function CreatorSteps() {
   );
 }
 
-export function CreatorAudiences() {
+/**
+ * "Made for people who already recommend places" beside the creators' FAQ,
+ * the home's row (`FaqBeside`): at 1440 px the three audiences stacked on the
+ * left and the questions on the right, aligned by the top; at 390 px the
+ * audiences first. The heading carries the FAQ heading's margin, so the first
+ * card and the first question start on the same line.
+ */
+export function CreatorAudiencesAndFaq() {
   const t = useTranslations("Creators.Audiences");
   return (
-    <section data-block="creators-audiences" className="bg-tuggi-bg py-16 lg:py-24">
-      <div className="page-shell">
-        <h2 className={H2}>{t("title")}</h2>
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <FaqBeside block="creators-audiences-faq" faq={<FaqSection namespace="Creators.FAQ" count={CREATORS_FAQ_COUNT} embedded />}>
+      <div data-block="creators-audiences" className="min-w-0">
+        <h2 className="mb-8 text-3xl font-extrabold tracking-tight text-tuggi-dark sm:text-4xl">{t("title")}</h2>
+        <div className="flex flex-col gap-4">
           {(["influencer", "guide", "driver"] as const).map((key) => (
             <div key={key} className="rounded-2xl bg-white p-6 ring-1 ring-gray-200">
               <h3 className="mb-2 text-xl font-bold text-tuggi-dark">{t(`${key}Title`)}</h3>
@@ -432,6 +442,6 @@ export function CreatorAudiences() {
           ))}
         </div>
       </div>
-    </section>
+    </FaqBeside>
   );
 }

@@ -91,6 +91,49 @@ test.describe("#1477: the page answers at its four slugs", () => {
   });
 });
 
+test.describe("#1477 operator adjustment: the audiences beside the questions, as on the home", () => {
+  test("at 1440 px the audiences sit left of the questions, aligned by the top, the cards stacked", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(SLUG.pt);
+    // One frame for every box: images above still loading move the row between reads.
+    const { audiences, faq, cards } = await page.evaluate(() => {
+      const box = (el: Element) => {
+        const r = el.getBoundingClientRect();
+        return { x: r.x, y: r.y, width: r.width, height: r.height };
+      };
+      const row = document.querySelector('[data-block="creators-audiences-faq"]')!;
+      return {
+        audiences: box(row.querySelector('[data-block="creators-audiences"]')!),
+        faq: box(row.querySelector('[data-block="faq"]')!),
+        cards: [...row.querySelectorAll('[data-block="creators-audiences"] h3')].map((h) => box(h.parentElement!)),
+      };
+    });
+    expect(audiences.x + audiences.width).toBeLessThanOrEqual(faq.x);
+    expect(Math.abs(audiences.y - faq.y)).toBeLessThanOrEqual(2);
+    expect(cards).toHaveLength(3);
+    for (let i = 1; i < cards.length; i++) {
+      expect(cards[i].x).toBe(cards[0].x);
+      expect(cards[i].y).toBeGreaterThan(cards[i - 1].y + cards[i - 1].height - 1);
+    }
+  });
+
+  test("at 390 px the audiences come first and the questions after", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(SLUG.pt);
+    const audiences = (await page.locator('[data-block="creators-audiences"]').boundingBox())!;
+    const faq = (await page.locator('[data-block="faq"]').boundingBox())!;
+    expect(faq.y).toBeGreaterThan(audiences.y + audiences.height - 1);
+  });
+
+  test("the questions stay native <details>, in one FAQ on the page", async ({ page }) => {
+    await page.goto(SLUG.pt);
+    await expect(page.locator('[data-block="faq"]')).toHaveCount(1);
+    await expect(page.locator('[data-block="faq"] details')).toHaveCount(CREATORS_FAQ_COUNT);
+  });
+});
+
 test.describe(`#1477 switch (CREATORS_PAGE_PUBLISHED = ${CREATORS_PAGE_PUBLISHED})`, () => {
   test("BR-B2B-075 item 7: the robots meta follows the switch", async ({ request }) => {
     for (const locale of LOCALES) {

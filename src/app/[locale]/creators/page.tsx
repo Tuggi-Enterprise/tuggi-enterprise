@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Metadata } from "next";
 import {
-  CreatorAudiences,
+  CreatorAudiencesAndFaq,
   CreatorDoors,
   CreatorFollower,
   CreatorGains,
@@ -9,7 +9,6 @@ import {
   CreatorSteps,
   CreatorsHero,
 } from "@/components/blocks/CreatorsSections";
-import { FaqSection } from "@/components/blocks/FaqSection";
 import { FinalCta } from "@/components/blocks/FinalCta";
 import { buildAlternates, buildOpenGraph, buildTwitterCard, defaultRobots } from "@/lib/seo";
 import { CREATORS_FAQ_COUNT, CREATORS_PAGE_PUBLISHED } from "@/lib/creators-page";
@@ -69,8 +68,7 @@ export default async function CreatorsPage({
       <CreatorGains />
       <CreatorShowcase />
       <CreatorSteps />
-      <CreatorAudiences />
-      <FaqSection namespace="Creators.FAQ" count={CREATORS_FAQ_COUNT} />
+      <CreatorAudiencesAndFaq />
       <FinalCta
         title={t("Final.title")}
         body={t("Final.body")}
