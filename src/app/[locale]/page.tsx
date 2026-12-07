@@ -14,6 +14,7 @@ import { buildAlternates, buildOpenGraph, buildTwitterCard, defaultRobots } from
 import { getCoverageData } from "@/lib/coverage";
 import { getStateHubPaths } from "@/lib/routes";
 import { PRODUCT_FACTS } from "@/lib/product-facts";
+import { MobileAppJsonLd } from "@/components/global/MobileAppJsonLd";
 
 const HOME_FAQ_COUNT = 7;
 
@@ -76,6 +77,7 @@ export default async function HomePage({
 
   return (
     <>
+      <MobileAppJsonLd locale={locale} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}

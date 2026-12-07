@@ -100,17 +100,21 @@ function updatesSection(): string {
     .join("\n")}\n`;
 }
 
+// The summary and the key facts are the `copy`'s text (docs/design/copy/seo-geo-mercado-2026-12.md,
+// #1472). BR-AUDIO-028 item 9 and BR-IDIOMA-002: no captions that follow the speech, and the
+// language figure is "options". The figure itself comes from product-facts.
 export function GET() {
   const body = `# TUGGI
 
-> TUGGI is a self-guided audio travel guide app (iOS & Android). Audio stories about the places around you trigger automatically by GPS as you drive, walk, or cycle — screen-off and offline. Free to start, available in ${CONTENT_LANGUAGES} languages with synchronized closed captions.
+> TUGGI is a self-guided audio travel guide app for iOS and Android. As you walk, cycle or drive, it tells the story of each place you pass, on its own, without you typing or looking at the screen. It runs alongside your navigation app and your music. Free to download, with a free sample. Listening time comes in passes of 10, 25 or 45 hours, a one-time purchase. With a pass you choose the audio language from ${CONTENT_LANGUAGES} options and download areas to listen offline.
 
 Key facts:
-- Category: travel app / self-guided audio tours / cultural audio guide
-- Platforms: iOS and Android — free to download
-- Passes: optional Tuggi Passes of 10, 25 or 45 hours of use — one-time purchase, the hours do not expire
-- Works offline; audio triggers automatically by location; ${CONTENT_LANGUAGES} languages with captions
-- Not a navigation app — it runs alongside your GPS and music and narrates the places you pass
+- Category: travel app, self-guided audio tours, audio travel guide
+- Platforms: iOS and Android, free to download
+- Passes: 10, 25 or 45 hours of listening, one-time purchase
+- Narration starts when you pass near a place worth hearing
+- Not a navigation app: it runs alongside your GPS and your music
+- Audio language: ${CONTENT_LANGUAGES} options with a pass; the free sample plays in your phone's language
 - App Store: ${APP_STORE_URL}
 - Google Play: ${PLAY_STORE_URL}
 

@@ -445,7 +445,6 @@ const PUBLISHED_ON: Record<string, string[]> = {
     "Proof.points",
     "Proof.guides",
     "Proof.since",
-    "Metadata.rootDescription",
   ],
   "/coverage": [
     "Coverage.Hero.subtitle",

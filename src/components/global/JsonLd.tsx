@@ -1,17 +1,14 @@
 import { useTranslations } from "next-intl";
-import {
-  SITE_URL,
-  SUPPORT_EMAIL,
-  SOCIAL_PROFILES,
-  APP_STORE_URL,
-  PLAY_STORE_URL,
-  APP_FEATURES,
-} from "@/lib/app-meta";
+import { SITE_URL, SUPPORT_EMAIL, SOCIAL_PROFILES } from "@/lib/app-meta";
+import { ORGANIZATION_SCHEMA_ID } from "@/lib/mobile-app-schema";
 import { PRODUCT_FACTS } from "@/lib/product-facts";
 
+/**
+ * Organization and WebSite, on every page. The app entity (`MobileApplication`)
+ * is the home's, since #1472: `MobileAppJsonLd`.
+ */
 export function JsonLd({ locale }: { locale: string }) {
   const t = useTranslations("Metadata");
-  const homeT = useTranslations("Home.Hero");
 
   const baseUrl = SITE_URL;
   // localePrefix="always": every locale is prefixed, incl. the default.
@@ -20,7 +17,7 @@ export function JsonLd({ locale }: { locale: string }) {
   const organizationSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    "@id": `${baseUrl}/#organization`,
+    "@id": ORGANIZATION_SCHEMA_ID,
     "name": "TUGGI",
     "url": baseUrl,
     "logo": `${baseUrl}/images/logo_tuggi_full.png`,
@@ -35,29 +32,6 @@ export function JsonLd({ locale }: { locale: string }) {
     "sameAs": SOCIAL_PROFILES,
   };
 
-  const softwareSchema = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "TUGGI",
-    "operatingSystem": "iOS, Android",
-    "applicationCategory": "TravelApplication",
-    "description": homeT("subtitle"),
-    "url": baseUrl,
-    "downloadUrl": [APP_STORE_URL, PLAY_STORE_URL],
-    "installUrl": APP_STORE_URL,
-    // Official store listings as identity references — ties this app entity to
-    // its App Store / Google Play pages for AI engines and knowledge graphs.
-    "sameAs": [APP_STORE_URL, PLAY_STORE_URL],
-    "screenshot": `${baseUrl}/images/og-image-tuggi.jpg`,
-    "featureList": APP_FEATURES,
-    "offers": {
-      "@type": "Offer",
-      "price": "0.00",
-      "priceCurrency": "USD",
-    },
-    "publisher": { "@id": `${baseUrl}/#organization` },
-  };
-
   const websiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -66,7 +40,7 @@ export function JsonLd({ locale }: { locale: string }) {
     "url": localizedUrl,
     "description": t("homeDescription"),
     "publisher": {
-      "@id": `${baseUrl}/#organization`,
+      "@id": ORGANIZATION_SCHEMA_ID,
     },
   };
 
@@ -75,10 +49,6 @@ export function JsonLd({ locale }: { locale: string }) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareSchema) }}
       />
       <script
         type="application/ld+json"

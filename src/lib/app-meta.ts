@@ -226,7 +226,7 @@ export const SOCIAL_PROFILES: string[] = [
 ];
 
 /**
- * Key product features (English) for SoftwareApplication.featureList.
+ * Key product features (English) for MobileApplication.featureList.
  *
  * The language count is interpolated from lib/product-facts rather than
  * typed: this list is one of the four places the same figure used to be
@@ -237,7 +237,10 @@ export const APP_FEATURES = [
   "Self-guided audio stories that trigger automatically by GPS location",
   "Screen-off playback while you drive, walk, or cycle",
   "Works offline — download routes in advance, no roaming",
-  `Audio in ${CONTENT_LANGUAGES} languages with synchronized closed captions`,
+  // BR-IDIOMA-002: the figure and its noun go together ("options", never
+  // "languages"), and choosing is a pass benefit (BR-MONETIZACAO-030 and 071).
+  // BR-AUDIO-028 item 9: no captions that follow the speech, so none named here.
+  `Choose the audio language from ${CONTENT_LANGUAGES} options with a pass`,
   // BR-MONETIZACAO-048 and 061: three Consumables, named by hours, one-time
   // purchase. BR-MONETIZACAO-050: the balance has no validity, which is why the
   // sentence says so instead of naming a window.
