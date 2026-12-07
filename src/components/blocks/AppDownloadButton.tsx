@@ -2,11 +2,12 @@
 
 import { type ReactNode } from "react";
 import { buildPlayStoreUrl } from "@/lib/app-meta";
+import { usePartnerCredit } from "@/components/global/PartnerCreditScope";
 import {
   useAttributionClickId,
-  useAttributionClipboardWrite,
   usePlatform,
   useStoreCampaign,
+  writeClickTokenToClipboard,
 } from "@/lib/conversionHooks";
 
 /**
@@ -38,6 +39,11 @@ interface AppDownloadButtonProps {
  * Renders a real <a> so it's crawlable, keyboard-accessible and openable in a
  * new tab. The href starts as /d/tuggi (safe SSR default) and is upgraded to
  * the platform store after mount.
+ *
+ * Inside a `PartnerCreditScope` (a creator's route page, #1489) it downloads
+ * for that partner: the click id of the scope's capture, the scope's
+ * `placement` with the partner's id on `click_store`, and the partner's own
+ * page instead of /d/tuggi on a computer.
  */
 export function AppDownloadButton({
   className,
@@ -55,8 +61,9 @@ export function AppDownloadButton({
   // The Android leg carries this visitor's first touch in the Play referrer;
   // the iOS leg has no such channel and carries it in the pasteboard, written
   // inside the tap below (BR-B2B-002, contract §5).
-  const clickId = useAttributionClickId();
-  const writeClipboardToken = useAttributionClipboardWrite();
+  const credit = usePartnerCredit();
+  const storedClickId = useAttributionClickId();
+  const clickId = credit ? credit.clickId : storedClickId;
   const { appStoreUrl, playOrigin, trackStoreClick } = useStoreCampaign();
 
   const href =
@@ -64,7 +71,7 @@ export function AppDownloadButton({
       ? appStoreUrl
       : platform === "android"
         ? buildPlayStoreUrl(clickId, playOrigin)
-        : TUGGI_LANDING;
+        : (credit?.desktopHref ?? TUGGI_LANDING);
 
   const isStore = href.startsWith("http");
 
@@ -73,20 +80,27 @@ export function AppDownloadButton({
     // Started before the analytics call, and never awaited: this handler is the
     // user gesture WebKit requires, and the badge opens a new tab, so the write
     // settles with this document still alive.
-    if (platform === "ios") void writeClipboardToken();
+    if (platform === "ios") void writeClickTokenToClipboard(clickId);
     // A store leg is a store click of the site, counted as `click_store` like
     // every other badge (#1060). The desktop leg goes to the Tuggi landing,
     // which counts the store tap there; only this leg keeps the tour event.
     if (isStore) {
-      const extra = eventLabel ? { label: eventLabel } : undefined;
-      trackStoreClick(platform === "ios" ? "app_store" : "play_store", placement, extra);
+      const extra = {
+        ...(eventLabel ? { label: eventLabel } : {}),
+        ...(credit ? { partner_id: credit.partnerId } : {}),
+      };
+      trackStoreClick(
+        platform === "ios" ? "app_store" : "play_store",
+        credit?.placement ?? placement,
+        Object.keys(extra).length ? extra : undefined
+      );
       return;
     }
     try {
       (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.(
         "event",
         "tour_download_cta_click",
-        { target: "tuggi_landing", label: eventLabel }
+        { target: credit ? "partner_page" : "tuggi_landing", label: eventLabel }
       );
     } catch {
       /* analytics is best-effort */
@@ -99,7 +113,7 @@ export function AppDownloadButton({
       onClick={handleClick}
       className={className}
       aria-label={ariaLabel}
-      data-download-cta={placement}
+      data-download-cta={credit?.placement ?? placement}
       {...(isStore ? { target: "_blank", rel: "noopener noreferrer" } : {})}
     >
       {children}

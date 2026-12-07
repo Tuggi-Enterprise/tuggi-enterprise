@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -25,7 +26,7 @@ import {
 import { formatDistance, formatDuration } from "@/lib/tourFormat";
 import { SITE_URL } from "@/lib/app-meta";
 import { PARTNER_CACHE_SECONDS } from "@/lib/partner";
-import { creatorTitleOf, resolveRouteAuthor } from "@/lib/public-page";
+import { creatorTitleOf, resolveRouteAuthor, type RouteAuthor as RouteAuthorData } from "@/lib/public-page";
 import { toRouteCardVM } from "@/lib/tourView";
 import { RouteHero } from "@/components/blocks/RouteHero";
 import { RouteExplorer } from "@/components/blocks/RouteExplorer";
@@ -36,6 +37,7 @@ import { RelatedRoutes } from "@/components/blocks/RelatedRoutes";
 import { AppDownloadButton } from "@/components/blocks/AppDownloadButton";
 import { StickyCta } from "@/components/blocks/StickyCta";
 import { jsonLdHtml } from "@/lib/json-ld";
+import { PartnerCreditScope } from "@/components/global/PartnerCreditScope";
 
 export const dynamicParams = false;
 
@@ -54,6 +56,28 @@ if (revalidate !== PARTNER_CACHE_SECONDS) {
 }
 
 type Params = { locale: string; country: string; slug: string };
+
+/** The `placement` of `click_store` on a creator's route page (#1489). */
+const CREATOR_ROUTE_PLACEMENT = "creator_route";
+
+/**
+ * A creator's route downloads for her (#1489, BR-B2B-067 item 3): every store
+ * button of the page carries the click her page `/@nome` captures, and a
+ * computer goes to that page. A route of the Tuggi, or a creator the resolver
+ * did not answer for, keeps the download of every other page.
+ */
+function CreatorDownloads({ author, children }: { author: RouteAuthorData | null; children: ReactNode }) {
+  if (!author?.clientId) return children;
+  return (
+    <PartnerCreditScope
+      partnerId={author.clientId}
+      desktopHref={`/@${encodeURIComponent(author.name)}`}
+      placement={CREATOR_ROUTE_PLACEMENT}
+    >
+      {children}
+    </PartnerCreditScope>
+  );
+}
 
 function clamp(text: string, max = 200): string {
   const clean = (text || "").replace(/\s+/g, " ").trim();
@@ -329,80 +353,82 @@ export default async function RouteDetailPage({
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
       />
 
-      {/* Breadcrumb */}
-      <nav aria-label={tA11y("breadcrumb")} className="bg-white border-b border-gray-100">
-        <div className="page-shell py-3 text-sm text-tuggi-slate flex flex-wrap gap-2">
-          <Link href={`/${locale}/tours`} className="hover:text-tuggi-primary-text">
-            {t("breadcrumbTours")}
-          </Link>
-          <span aria-hidden>›</span>
-          <Link href={`/${locale}/tours/${country}`} className="hover:text-tuggi-primary-text">
-            {countryLabel}
-          </Link>
-          <span aria-hidden>›</span>
-          <span className="text-tuggi-dark font-semibold line-clamp-1">{content.name}</span>
-        </div>
-      </nav>
-
-      <RouteHero
-        name={content.name}
-        region={route.region}
-        country={countryLabel}
-        description={content.description}
-        durationStr={durationStr}
-        distanceStr={distanceStr}
-        stopsCount={route.stops.length}
-        drivability={route.drivability}
-        accessibility={route.accessibility}
-        bestTime={route.bestTime}
-        listenLanguages={listenLanguages}
-      />
-
-      {author && <RouteAuthor author={author} locale={locale} />}
-
-      {/* Map + itinerary, side by side and in sync on desktop */}
-      <RouteExplorer
-        line={route.geometry?.coordinates ?? null}
-        mapStops={mapStops}
-        stops={stops}
-      />
-
-      <RouteFaq items={faqItems} />
-
-      <RelatedRoutes vms={related} />
-
-      {/* Final CTA */}
-      <section
-        id="route-final-cta"
-        className="py-20 bg-tuggi-primary/5 border-t border-gray-100"
-      >
-        <div className="page-shell">
-          {/* Deliberately centred: this is a closing band, not a content block. */}
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-3xl md:text-4xl font-black text-tuggi-dark mb-4">
-              {t("ctaTitle")}
-            </h2>
-            <p className="text-tuggi-slate text-lg mb-8">{t("ctaSubtitle")}</p>
-            <AppDownloadButton
-              eventLabel="route_footer"
-              className="inline-block px-10 py-5 bg-tuggi-primary text-tuggi-dark font-black rounded-2xl shadow-xl shadow-tuggi-primary/20 hover:shadow-2xl hover:-translate-y-1 transition-all"
-            >
-              {t("ctaButton")}
-            </AppDownloadButton>
+      <CreatorDownloads author={author}>
+        {/* Breadcrumb */}
+        <nav aria-label={tA11y("breadcrumb")} className="bg-white border-b border-gray-100">
+          <div className="page-shell py-3 text-sm text-tuggi-slate flex flex-wrap gap-2">
+            <Link href={`/${locale}/tours`} className="hover:text-tuggi-primary-text">
+              {t("breadcrumbTours")}
+            </Link>
+            <span aria-hidden>›</span>
+            <Link href={`/${locale}/tours/${country}`} className="hover:text-tuggi-primary-text">
+              {countryLabel}
+            </Link>
+            <span aria-hidden>›</span>
+            <span className="text-tuggi-dark font-semibold line-clamp-1">{content.name}</span>
           </div>
-        </div>
-      </section>
+        </nav>
 
-      {/* Mobile only: the itinerary runs far past a screen, so the way out to
-          the app has to travel with the reader. Desktop keeps its CTA in the
-          sticky map column instead. */}
-      <StickyCta
-        text={t("stickyText")}
-        cta={t("stickyCta")}
-        afterId="route-hero"
-        untilId="route-final-cta"
-        placement="route_sticky"
-      />
+        <RouteHero
+          name={content.name}
+          region={route.region}
+          country={countryLabel}
+          description={content.description}
+          durationStr={durationStr}
+          distanceStr={distanceStr}
+          stopsCount={route.stops.length}
+          drivability={route.drivability}
+          accessibility={route.accessibility}
+          bestTime={route.bestTime}
+          listenLanguages={listenLanguages}
+        />
+
+        {author && <RouteAuthor author={author} locale={locale} />}
+
+        {/* Map + itinerary, side by side and in sync on desktop */}
+        <RouteExplorer
+          line={route.geometry?.coordinates ?? null}
+          mapStops={mapStops}
+          stops={stops}
+        />
+
+        <RouteFaq items={faqItems} />
+
+        <RelatedRoutes vms={related} />
+
+        {/* Final CTA */}
+        <section
+          id="route-final-cta"
+          className="py-20 bg-tuggi-primary/5 border-t border-gray-100"
+        >
+          <div className="page-shell">
+            {/* Deliberately centred: this is a closing band, not a content block. */}
+            <div className="mx-auto max-w-2xl text-center">
+              <h2 className="text-3xl md:text-4xl font-black text-tuggi-dark mb-4">
+                {t("ctaTitle")}
+              </h2>
+              <p className="text-tuggi-slate text-lg mb-8">{t("ctaSubtitle")}</p>
+              <AppDownloadButton
+                eventLabel="route_footer"
+                className="inline-block px-10 py-5 bg-tuggi-primary text-tuggi-dark font-black rounded-2xl shadow-xl shadow-tuggi-primary/20 hover:shadow-2xl hover:-translate-y-1 transition-all"
+              >
+                {t("ctaButton")}
+              </AppDownloadButton>
+            </div>
+          </div>
+        </section>
+
+        {/* Mobile only: the itinerary runs far past a screen, so the way out to
+            the app has to travel with the reader. Desktop keeps its CTA in the
+            sticky map column instead. */}
+        <StickyCta
+          text={t("stickyText")}
+          cta={t("stickyCta")}
+          afterId="route-hero"
+          untilId="route-final-cta"
+          placement="route_sticky"
+        />
+      </CreatorDownloads>
     </article>
   );
 }

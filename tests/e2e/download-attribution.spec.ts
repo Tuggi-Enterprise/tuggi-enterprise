@@ -21,6 +21,8 @@ import {
 } from "../../src/lib/attribution-limits";
 import { visitorHeaders } from "./visitor-headers";
 import type { ArrivalOrigin, LandingPage } from "../../src/lib/arrival-origin";
+import { CONSENT_KEY } from "../../src/lib/consent";
+import { getAllRoutes, routePath } from "../../src/lib/routes";
 
 /**
  * Attribution of a download to the partner who caused it — the only reason
@@ -788,5 +790,143 @@ test.describe("a partner slug that no longer resolves", () => {
       "content",
       /noindex/
     );
+  });
+});
+
+/**
+ * A creator's route page downloads for her (#1489, BR-B2B-067 item 3): the
+ * same capture as her page `/@nome`, for the same partner record, and every
+ * store button of the route page carries that click (BR-B2B-042 item 3: the
+ * deterministic click comes first). A route of the Tuggi keeps the download
+ * of every other page of the site.
+ *
+ * The creator is the first `authorHandle` of the snapshot in sort order, and
+ * her partner record is the one mock-supabase-server.mjs gives that @
+ * (`SNAPSHOT_AUTHORS`, client id ending in 1).
+ */
+test.describe("a creator's route page downloads for her (#1489)", () => {
+  const ANDROID_UA =
+    "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+  const MAC_UA =
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+  const AUTHOR_CLIENT_ID = "85000000-0000-4000-8000-000000000001";
+  const routes = getAllRoutes();
+  const author = [...new Set(routes.map((r) => r.authorHandle).filter((h): h is string => Boolean(h)))].sort()[0];
+  const CREATOR_ROUTE = routePath("pt", routes.find((r) => r.authorHandle === author && r.locales.includes("pt"))!);
+  const TUGGI_ROUTE = routePath("pt", routes.find((r) => !r.authorHandle && r.locales.includes("pt"))!);
+  /**
+   * The four store buttons of the route page itself: hero, map column, closing
+   * band and the phone's sticky bar. The header and the footer are the site's,
+   * outside the page, and follow this browser's first touch as on `/@nome`.
+   */
+  const ROUTE_STORE_BUTTONS = 'article [data-download-cta], article [data-testid="sticky-cta-store"]';
+
+  test.use({ userAgent: ANDROID_UA, extraHTTPHeaders: visitorHeaders({ address: uniqueAddress(), country: "BR" }) });
+
+  /** The bodies of every capture POST the page sends. */
+  function capturesOf(page: Page): Array<Record<string, unknown>> {
+    const bodies: Array<Record<string, unknown>> = [];
+    page.on("request", (request) => {
+      if (request.method() === "POST" && new URL(request.url()).pathname === "/api/attribution") {
+        bodies.push(JSON.parse(request.postData() ?? "{}"));
+      }
+    });
+    return bodies;
+  }
+
+  test("BR-B2B-067 item 3 / BR-B2B-002: the page captures for the creator, once, and every Play link carries that click", async ({
+    page,
+  }) => {
+    const captures = capturesOf(page);
+    const verdict = page.waitForResponse((r) => new URL(r.url()).pathname === "/api/attribution/gate");
+    await page.goto(CREATOR_ROUTE);
+    await verdict;
+
+    await expect
+      .poll(async () => (await storedAttribution(page)).value?.click_id ?? null)
+      .toMatch(UUID_PATTERN);
+    const { value } = await storedAttribution(page);
+    expect(value!.partner_id).toBe(AUTHOR_CLIENT_ID);
+
+    const buttons = page.locator(ROUTE_STORE_BUTTONS);
+    await expect(buttons).toHaveCount(4);
+    const expected = buildPlayStoreUrl(value!.click_id, directOrigin("coverage"));
+    for (const button of await buttons.all()) {
+      await expect.poll(async () => button.getAttribute("href")).toBe(expected);
+    }
+
+    // The creator's capture took the load: the layout's visit row never follows it.
+    await page.waitForTimeout(500);
+    expect(captures.map((c) => c.partner_id ?? null)).toEqual([AUTHOR_CLIENT_ID]);
+  });
+
+  test("BR-B2B-067 item 3: a store tap sends click_store as creator_route, with the creator's partner_id", async ({
+    page,
+    context,
+  }) => {
+    await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => route.fulfill({ status: 204, body: "" }));
+    await page.addInitScript((key) => {
+      window.localStorage.setItem(key, "true");
+      window.addEventListener(
+        "click",
+        (e) => {
+          if ((e.target as Element | null)?.closest?.("a[href]")) e.preventDefault();
+        },
+        true
+      );
+    }, CONSENT_KEY);
+    await page.goto(CREATOR_ROUTE);
+    await page.waitForFunction(() => typeof (window as unknown as { gtag?: unknown }).gtag === "function");
+    const hero = page.locator('article [data-download-cta="creator_route"]').first();
+    await expect.poll(async () => hero.getAttribute("href")).toContain("play.google.com");
+    await hero.click();
+
+    const clicks = await page.evaluate(() =>
+      ((window as unknown as { dataLayer?: IArguments[] }).dataLayer ?? [])
+        .map((entry) => Array.from(entry as ArrayLike<unknown>))
+        .filter((args) => args[0] === "event" && args[1] === "click_store")
+        .map((args) => args[2] as Record<string, unknown>)
+    );
+    expect(clicks).toHaveLength(1);
+    expect(clicks[0]).toMatchObject({
+      store: "play_store",
+      placement: "creator_route",
+      partner_id: AUTHOR_CLIENT_ID,
+      label: "route_hero",
+    });
+  });
+
+  test("BR-B2B-067 item 3: on a computer the creator's route downloads through her page, the Tuggi's through /d/tuggi", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      userAgent: MAC_UA,
+      extraHTTPHeaders: visitorHeaders({ address: uniqueAddress(), country: "BR" }),
+    });
+    const page = await context.newPage();
+    await page.goto(CREATOR_ROUTE);
+    await expect(page.locator('article [data-download-cta="creator_route"]').first()).toHaveAttribute("href", `/@${author}`);
+    await page.goto(TUGGI_ROUTE);
+    await expect(page.locator('article [data-download-cta="tour_download"]').first()).toHaveAttribute("href", "/d/tuggi");
+    await context.close();
+  });
+
+  test("a route of the Tuggi credits nobody: no partner capture, and its Play links go out without a click", async ({
+    page,
+  }) => {
+    const captures = capturesOf(page);
+    const verdict = page.waitForResponse((r) => new URL(r.url()).pathname === "/api/attribution/gate");
+    await page.goto(TUGGI_ROUTE);
+    await verdict;
+
+    const buttons = page.locator(ROUTE_STORE_BUTTONS);
+    await expect(buttons).toHaveCount(4);
+    await expect(page.locator('article [data-download-cta="creator_route"]')).toHaveCount(0);
+    const expected = buildPlayStoreUrl(null, directOrigin("coverage"));
+    for (const button of await buttons.all()) {
+      await expect.poll(async () => button.getAttribute("href")).toBe(expected);
+    }
+    expect(captures.filter((c) => c.partner_id)).toEqual([]);
+    expect((await storedAttribution(page)).value).toBeNull();
   });
 });

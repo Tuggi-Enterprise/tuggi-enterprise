@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { useCookieNoticeOpen } from "@/components/global/CookieBanner";
+import { usePartnerCredit } from "@/components/global/PartnerCreditScope";
 import { buildPlayStoreUrl } from "@/lib/app-meta";
 import {
   useAttributionClickId,
-  useAttributionClipboardWrite,
   usePlatform,
   useStoreCampaign,
+  writeClickTokenToClipboard,
 } from "@/lib/conversionHooks";
 
 interface StickyCtaProps {
@@ -37,6 +38,10 @@ interface StickyCtaProps {
  * → no CLS. Device-appropriate store. Slides via transform; static under
  * reduced motion. Never shown on desktop, where a long page can keep its CTA in
  * a sticky column instead.
+ *
+ * Inside a `PartnerCreditScope` it downloads for that partner, as the page's
+ * other store buttons do (#1489): the scope's click id and `placement`, its own
+ * `placement` sent as the `label`.
  */
 export function StickyCta({
   text,
@@ -48,8 +53,9 @@ export function StickyCta({
   partnerId,
 }: StickyCtaProps) {
   const platform = usePlatform();
-  const clickId = useAttributionClickId();
-  const writeClipboardToken = useAttributionClipboardWrite();
+  const credit = usePartnerCredit();
+  const storedClickId = useAttributionClickId();
+  const clickId = credit ? credit.clickId : storedClickId;
   const { appStoreUrl, playOrigin, trackStoreClick } = useStoreCampaign();
   const [pastHero, setPastHero] = useState(false);
   const [finalInView, setFinalInView] = useState(false);
@@ -97,8 +103,12 @@ export function StickyCta({
           tabIndex={visible ? undefined : -1}
           data-testid="sticky-cta-store"
           onClick={() => {
-            if (store === "app_store") void writeClipboardToken();
-            trackStoreClick(store, placement, partnerId ? { partner_id: partnerId } : undefined);
+            if (store === "app_store") void writeClickTokenToClipboard(clickId);
+            trackStoreClick(
+              store,
+              credit?.placement ?? placement,
+              credit ? { partner_id: credit.partnerId, label: placement } : partnerId ? { partner_id: partnerId } : undefined
+            );
           }}
           className="shrink-0 rounded-xl bg-tuggi-primary text-white font-bold px-5 py-2.5 text-sm transition-transform active:scale-95 motion-reduce:active:scale-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
         >

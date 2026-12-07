@@ -368,6 +368,12 @@ export const resolvePublicPage = cache(async (rawName: string): Promise<PublicPa
 export type RouteAuthor = Pick<CreatorPage, "name" | "publishedName" | "bio" | "social"> & {
   /** The photo by this site's path (`creatorPhotoSrc`), never the storage key. */
   photoSrc: string | null;
+  /**
+   * The creator's partner record, the one her page `/@nome` hands to its store
+   * buttons, so the route page downloads for her (#1489, BR-B2B-067 item 3).
+   * Null when the resolver did not answer: no capture, nothing credited.
+   */
+  clientId: string | null;
 };
 
 /**
@@ -392,13 +398,14 @@ export async function resolveRouteAuthor(handle: string, routeId: string): Promi
     if (page.state === "redirect") page = await resolvePublicPage(page.to);
     if (page.state !== "page" || page.kind !== "creator") return null;
     if (!page.routes.some((route) => route.id === routeId)) return null;
-    // A new object with the blocks the route page shows, so the account id,
-    // the storage key and the creator's other routes never travel with it.
-    const { name, publishedName, bio, social } = page;
-    return { name, publishedName, photoSrc: creatorPhotoSrc(page), bio, social };
+    // A new object with the blocks the route page shows and the partner id
+    // its download credits, so the storage key and the creator's other routes
+    // never travel with it.
+    const { clientId, name, publishedName, bio, social } = page;
+    return { clientId, name, publishedName, photoSrc: creatorPhotoSrc(page), bio, social };
   } catch (err) {
     console.error("route author: the resolver did not answer", err instanceof Error ? err.message : "unknown");
-    return { name: handle, publishedName: null, photoSrc: null, bio: null, social: {} };
+    return { clientId: null, name: handle, publishedName: null, photoSrc: null, bio: null, social: {} };
   }
 }
 
