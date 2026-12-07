@@ -1,29 +1,11 @@
 /**
- * View helpers for tour pages — build hrefs, language labels and card
+ * View helpers for tour pages — build hrefs and card
  * view-models from a RouteSnapshot. Keeps the page components declarative.
  */
 import type { RouteCardVM } from "@/components/blocks/RouteCard";
 import { countryName, pickLocaleContent, routePath, type RouteSnapshot } from "@/lib/routes";
 import { formatDistance, formatDuration } from "@/lib/tourFormat";
 import { buildRouteTrace } from "@/lib/routeTrace";
-
-/**
- * Autonyms — language names shown in their own language.
- * Includes both site locales (en/es/pt/it, used for route-card language chips)
- * and audio dialects (pt-br/pt-pt, used by the multi-language audio player).
- */
-const LANGUAGE_LABELS: Record<string, string> = {
-  en: "English",
-  es: "Español",
-  pt: "Português",
-  it: "Italiano",
-  "pt-br": "Português (BR)",
-  "pt-pt": "Português (PT)",
-};
-
-export function languageLabelsFor(locales: string[]): string[] {
-  return locales.map((l) => LANGUAGE_LABELS[l] ?? l.toUpperCase());
-}
 
 /** Locale-prefixed path to a country hub. */
 export function countryHref(locale: string, countrySlug: string): string {

@@ -29,8 +29,8 @@ export interface RouteHeroProps {
   accessibility: string;
   /** enum keys: morning | afternoon | evening | night | … */
   bestTime: string[];
-  /** human language labels already resolved (e.g. ["Português", "English"]) */
-  languageLabels: string[];
+  /** The languages the app narrates, named in the page's language (BR-IDIOMA-001 item 2). */
+  listenLanguages: string[];
 }
 
 /**
@@ -57,7 +57,7 @@ export function RouteHero({
   drivability,
   accessibility,
   bestTime,
-  languageLabels,
+  listenLanguages,
 }: RouteHeroProps) {
   const t = useTranslations("Tours");
 
@@ -88,11 +88,11 @@ export function RouteHero({
       label: t("facts.bestTime"),
       value: bestTime.map((b) => t(`bestTime.${b}`)).join(" · "),
     });
-  if (languageLabels.length)
+  if (listenLanguages.length)
     details.push({
       icon: Globe,
-      label: t("facts.languages"),
-      value: languageLabels.join(" · "),
+      label: t("facts.listenIn"),
+      value: listenLanguages.join(" · "),
     });
 
   const panel = (

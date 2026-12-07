@@ -26,7 +26,7 @@ import { formatDistance, formatDuration } from "@/lib/tourFormat";
 import { SITE_URL } from "@/lib/app-meta";
 import { PARTNER_CACHE_SECONDS } from "@/lib/partner";
 import { creatorTitleOf, resolveRouteAuthor } from "@/lib/public-page";
-import { languageLabelsFor, toRouteCardVM } from "@/lib/tourView";
+import { toRouteCardVM } from "@/lib/tourView";
 import { RouteHero } from "@/components/blocks/RouteHero";
 import { RouteExplorer } from "@/components/blocks/RouteExplorer";
 import { type RouteStopView } from "@/components/blocks/RouteStops";
@@ -137,13 +137,19 @@ export default async function RouteDetailPage({
 
   const t = await getTranslations({ locale, namespace: "Tours" });
   const tA11y = await getTranslations({ locale, namespace: "A11y" });
+  const tLanguages = await getTranslations({ locale, namespace: "Languages" });
   const content = pickLocaleContent(route, locale);
   const countryLabel = countryName(route, locale);
   const placeLabel = route.region || countryLabel;
   const pageUrl = buildUrl(locale, `tours/${country}/${slug}`);
   const distanceStr = formatDistance(route.distanceM, locale);
   const durationStr = formatDuration(route.durationS);
-  const languageLabels = languageLabelsFor(route.locales);
+  // Every language the app narrates (BR-IDIOMA-001 item 2), not the few this
+  // route already has text in: the app translates and voices a stop on demand,
+  // so each of them is a language the tourist can listen in. One list for the
+  // whole site, `Languages.langs`, kept equal to CONTENT_LANGUAGES by the
+  // product-facts spec (BR-COMUNICACAO-002 item 7: never redeclared here).
+  const listenLanguages = tLanguages.raw("langs") as string[];
   // BR-B2B-067: a creator's route credits her, by what her own page shows; a route of the Tuggi has no author.
   const author = route.authorHandle ? await resolveRouteAuthor(route.authorHandle, route.id) : null;
 
@@ -206,7 +212,7 @@ export default async function RouteDetailPage({
   }
   faqItems.push({
     question: t("faq.languages.q"),
-    answer: t("faq.languages.a", { languages: languageLabels.join(", ") }),
+    answer: t("faq.languages.a", { languages: listenLanguages.join(", ") }),
   });
   faqItems.push({ question: t("faq.offline.q"), answer: t("faq.offline.a") });
   if (route.drivability && route.drivability !== "unknown") {
@@ -272,7 +278,7 @@ export default async function RouteDetailPage({
           {
             "@type": "PropertyValue",
             name: "availableLanguages",
-            value: route.locales.join(", "),
+            value: listenLanguages.join(", "),
           },
         ],
         itinerary: {
@@ -349,7 +355,7 @@ export default async function RouteDetailPage({
         drivability={route.drivability}
         accessibility={route.accessibility}
         bestTime={route.bestTime}
-        languageLabels={languageLabels}
+        listenLanguages={listenLanguages}
       />
 
       {author && <RouteAuthor author={author} locale={locale} />}
