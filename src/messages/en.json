@@ -785,7 +785,9 @@
     "legendWithAudio": "With audio and story",
     "legendPassThrough": "Pass-through point",
     "stickyText": "Hear this route, hands-free",
-    "stickyCta": "Get the app"
+    "stickyCta": "Get the app",
+    "authorBy": "Itinerary by {name}",
+    "authorCta": "See {handle}'s page"
   },
   "Languages": {
     "title": "Listen in your language",

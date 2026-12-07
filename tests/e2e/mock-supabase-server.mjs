@@ -662,9 +662,12 @@ const PHOTO_JPEG = Buffer.from(
  * the page has distance, stops, duration, description and the order of the
  * preview stop to show. The other two are not in the snapshot, on purpose.
  */
-const SNAPSHOT_ROUTE = JSON.parse(
+const SNAPSHOT_ROUTES = JSON.parse(
   readFileSync(new URL("../../src/data/routes-snapshot.json", import.meta.url), "utf8")
-).routes.find((r) => r.stops.length >= 3 && r.i18n.pt?.description && r.stops[2].attractionId);
+).routes;
+const SNAPSHOT_ROUTE = SNAPSHOT_ROUTES.find(
+  (r) => r.stops.length >= 3 && r.i18n.pt?.description && r.stops[2].attractionId && !r.authorHandle
+);
 
 const PUBLIC_PAGE_FIXTURES = {
   // Everything the page can draw, with the two fields of the second migration.
@@ -854,6 +857,35 @@ const PUBLIC_PAGE_FIXTURES = {
     discovered_pois: [],
   },
 };
+
+/**
+ * The creators of the snapshot's routes (#1485, `authorHandle`): the route page
+ * asks the resolver by that @ and credits the route only while the answer
+ * lists it. Read from the snapshot, so a refresh never leaves a route without
+ * its creator here. The data is the double's, never the real account's: the
+ * first @ in sort order has the authorization of BR-USUARIO-050 item 2.d (a
+ * name of its own, a bio, a network); every other one has not, so the
+ * resolver sends the @ as `display_name`. `route-author.spec.ts` reads the
+ * same rule.
+ */
+const ROUTE_AUTHOR_AUTHORIZED_NAME = "Autora Autorizada E2E";
+const SNAPSHOT_AUTHORS = [...new Set(SNAPSHOT_ROUTES.map((r) => r.authorHandle).filter(Boolean))].sort();
+SNAPSHOT_AUTHORS.forEach((handle, i) => {
+  const authorized = i === 0;
+  PUBLIC_PAGE_FIXTURES[handle] = {
+    state: "page",
+    kind: "creator",
+    client_id: `85000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`,
+    name: handle,
+    display_name: authorized ? ROUTE_AUTHOR_AUTHORIZED_NAME : handle,
+    photo_key: null,
+    verified: true,
+    bio: authorized ? "Bio de teste da autora autorizada (e2e)." : "Bio de teste do criador sem autorização (e2e).",
+    routes: SNAPSHOT_ROUTES.filter((r) => r.authorHandle === handle).map((r) => ({ id: r.id, slug: r.slug, name: r.slug })),
+    discovered_pois: [],
+    social: authorized ? { instagram: "autora.e2e" } : {},
+  };
+});
 
 /**
  * `partner.public_photo_key` (#1185, contract parceiro-sem-local.md 8.7): the

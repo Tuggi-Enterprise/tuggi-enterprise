@@ -66,6 +66,12 @@ export interface RouteSnapshot {
    */
   state: string | null;
   stateSlug: string | null;
+  /**
+   * The @ of the creator whose page lists this route (#1485, BR-B2B-067), or
+   * null for a route of the Tuggi. Only the @: the route page reads the rest
+   * live, `resolveRouteAuthor` in src/lib/public-page.ts.
+   */
+  authorHandle: string | null;
   updatedAt: string | null;
   distanceM: number | null;
   durationS: number | null;

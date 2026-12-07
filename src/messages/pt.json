@@ -785,7 +785,9 @@
     "legendWithAudio": "Com áudio e história",
     "legendPassThrough": "Ponto de passagem",
     "stickyText": "Ouça este roteiro sem usar as mãos",
-    "stickyCta": "Baixar o app"
+    "stickyCta": "Baixar o app",
+    "authorBy": "Roteiro de {name}",
+    "authorCta": "Ver a página de {handle}"
   },
   "Languages": {
     "title": "Ouça no seu idioma",

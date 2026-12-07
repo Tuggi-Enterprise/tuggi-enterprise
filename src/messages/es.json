@@ -785,7 +785,9 @@
     "legendWithAudio": "Con audio e historia",
     "legendPassThrough": "Punto de paso",
     "stickyText": "Escucha esta ruta sin usar las manos",
-    "stickyCta": "Descargar la app"
+    "stickyCta": "Descargar la app",
+    "authorBy": "Itinerario de {name}",
+    "authorCta": "Ver la página de {handle}"
   },
   "Languages": {
     "title": "Escucha en tu idioma",

@@ -260,7 +260,8 @@ function publishedNameOf(value: unknown, name: string): string | null {
  * The title of a creator: the authorized name, or the @ (BR-B2B-067 item 2.b).
  * The page, its alt text and its share card all say this one.
  */
-export const creatorTitleOf = (page: AccountPage): string => page.publishedName ?? `@${page.name}`;
+export const creatorTitleOf = (page: Pick<AccountPage, "name" | "publishedName">): string =>
+  page.publishedName ?? `@${page.name}`;
 
 /**
  * The answer of the resolver as the page reads it. A missing new field is
@@ -361,6 +362,40 @@ export const resolvePublicPage = cache(async (rawName: string): Promise<PublicPa
 });
 
 /**
+ * What a route page shows of its creator (#1485): the identity blocks of the
+ * creator's own page, and nothing else.
+ */
+export type RouteAuthor = Pick<CreatorPage, "name" | "publishedName" | "photoKey" | "bio" | "social">;
+
+/**
+ * The creator credited on a route page (#1485, BR-B2B-067 items 2.b and 3),
+ * read live from the resolver of `tuggi.app/@nome`, so the route page shows
+ * what the creator's page shows and nothing more: the name only with the
+ * authorization (BR-USUARIO-050 item 2.d), the moderated photo, the bio and
+ * the networks.
+ *
+ * `handle` is the @ the route snapshot recorded (scripts/update-routes.mjs).
+ * An @ changed since then redirects once to the current one, as the page does
+ * (BR-B2B-067 item 4). Null when that page no longer lists the route: a flag
+ * turned off, a contract ended, a route taken down. The credit leaves with it.
+ *
+ * A resolver that did not answer gives the @ alone: the snapshot already knew
+ * this route is the creator's, the @ is what anyone may see (BR-USUARIO-050
+ * item 2), and a build or a revalidation never fails over a credit.
+ */
+export async function resolveRouteAuthor(handle: string, routeId: string): Promise<RouteAuthor | null> {
+  try {
+    let page = await resolvePublicPage(handle);
+    if (page.state === "redirect") page = await resolvePublicPage(page.to);
+    if (page.state !== "page" || page.kind !== "creator") return null;
+    return page.routes.some((route) => route.id === routeId) ? page : null;
+  } catch (err) {
+    console.error("route author: the resolver did not answer", err instanceof Error ? err.message : "unknown");
+    return { name: handle, publishedName: null, photoKey: null, bio: null, social: {} };
+  }
+}
+
+/**
  * The text of a `{ "<lang>": "<text>" }` map in the visitor's language: the
  * same order the welcome audio of `/d/{slug}` follows (`fetchLocalizedWelcome`
  * in src/lib/partner.ts), the exact dialect first and `en-us` after it, and
@@ -387,7 +422,7 @@ export function pickLang(map: DbLangMap, dbLang: string): { lang: string; value:
  * of waiting for the browser's copy to expire. It is a digest of the key and
  * says nothing about it: the file part is random.
  */
-export function creatorPhotoSrc(page: AccountPage): string | null {
+export function creatorPhotoSrc(page: Pick<AccountPage, "name" | "photoKey">): string | null {
   if (!page.photoKey) return null;
   const version = createHash("sha256").update(page.photoKey, "utf8").digest("base64url").slice(0, 12);
   return `/@${encodeURIComponent(page.name)}/photo?v=${version}`;

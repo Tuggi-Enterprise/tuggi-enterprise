@@ -23,16 +23,34 @@ import {
   defaultRobots,
 } from "@/lib/seo";
 import { formatDistance, formatDuration } from "@/lib/tourFormat";
+import { SITE_URL } from "@/lib/app-meta";
+import { PARTNER_CACHE_SECONDS } from "@/lib/partner";
+import { creatorTitleOf, resolveRouteAuthor } from "@/lib/public-page";
 import { languageLabelsFor, toRouteCardVM } from "@/lib/tourView";
 import { RouteHero } from "@/components/blocks/RouteHero";
 import { RouteExplorer } from "@/components/blocks/RouteExplorer";
 import { type RouteStopView } from "@/components/blocks/RouteStops";
 import { RouteFaq, type FaqItem } from "@/components/blocks/RouteFaq";
+import { RouteAuthor } from "@/components/blocks/RouteAuthor";
 import { RelatedRoutes } from "@/components/blocks/RelatedRoutes";
 import { AppDownloadButton } from "@/components/blocks/AppDownloadButton";
 import { StickyCta } from "@/components/blocks/StickyCta";
 
 export const dynamicParams = false;
+
+/**
+ * The creator of a route is read live (#1485, `resolveRouteAuthor`): no
+ * record keeps a copy of the name shown (BR-USUARIO-050 item 2.d.vi), and an
+ * authorization withdrawn or a photo removed leaves on the next read. The
+ * page is kept and redrawn at most every 5 minutes, the age of every other
+ * partner read of this site. A LITERAL, because Next reads segment config
+ * statically; the check below keeps it equal to `PARTNER_CACHE_SECONDS`.
+ */
+export const revalidate = 300;
+
+if (revalidate !== PARTNER_CACHE_SECONDS) {
+  throw new Error("tours/[country]/[slug]: `revalidate` drifted from PARTNER_CACHE_SECONDS");
+}
 
 type Params = { locale: string; country: string; slug: string };
 
@@ -125,6 +143,8 @@ export default async function RouteDetailPage({
   const distanceStr = formatDistance(route.distanceM, locale);
   const durationStr = formatDuration(route.durationS);
   const languageLabels = languageLabelsFor(route.locales);
+  // BR-B2B-067: a creator's route credits her, by what her own page shows; a route of the Tuggi has no author.
+  const author = route.authorHandle ? await resolveRouteAuthor(route.authorHandle, route.id) : null;
 
   // ── Stops view (localized description + audio, base name) ──────────────────
   const defaultLang = siteLocaleToAudioLang(locale, country);
@@ -217,6 +237,16 @@ export default async function RouteDetailPage({
           name: "TUGGI",
           url: "https://www.tuggi.app",
         },
+        // The creator, by the name her page shows and the address of that page (#1485).
+        ...(author
+          ? {
+              author: {
+                "@type": "Person",
+                name: creatorTitleOf(author),
+                url: `${SITE_URL}/@${encodeURIComponent(author.name)}`,
+              },
+            }
+          : {}),
         ...(placeLabel
           ? { containedInPlace: { "@type": "Place", name: placeLabel } }
           : {}),
@@ -320,6 +350,8 @@ export default async function RouteDetailPage({
         bestTime={route.bestTime}
         languageLabels={languageLabels}
       />
+
+      {author && <RouteAuthor author={author} locale={locale} />}
 
       {/* Map + itinerary, side by side and in sync on desktop */}
       <RouteExplorer
