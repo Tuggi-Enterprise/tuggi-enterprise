@@ -46,7 +46,8 @@
     "navAudioGuides": "Audioguías",
     "navPurpose": "Propósito",
     "downloadApp": "Descargar la app",
-    "downloadShort": "Descargar"
+    "downloadShort": "Descargar",
+    "navCreators": "Creadores"
   },
   "Footer": {
     "tagline": "Conectando a las personas con el contexto del mundo físico",
@@ -66,7 +67,10 @@
     "audioTours": "Audioguías",
     "rights": "Todos los derechos reservados.",
     "cookiePreferences": "Preferencias de cookies",
-    "licenses": "Créditos de terceros"
+    "licenses": "Créditos de terceros",
+    "partnersColumn": "Socios",
+    "creators": "Creadores",
+    "placesPortal": "Portal Locais"
   },
   "Home": {
     "Hero": {
@@ -144,7 +148,11 @@
       "title": "Tu próximo viaje ya tiene guía.",
       "body": "Descarga Tuggi antes de salir. En la ciudad o en la carretera, te cuenta el resto."
     },
-    "trademarks": "Google Maps y Waze son marcas de Google LLC."
+    "trademarks": "Google Maps y Waze son marcas de Google LLC.",
+    "CreatorsDoor": {
+      "text": "Para creadores de contenido de viajes, guías y conductores: tus consejos se convierten en rutas en Tuggi.",
+      "link": "Conocer el programa"
+    }
   },
   "AudioSample": {
     "play": "Reproducir la historia de {name}",
@@ -605,7 +613,9 @@
     "accessibilityDescription": "Políticas de accesibilidad",
     "homeOgImageAlt": "TUGGI: audioguía de viaje autoguiada",
     "licensesTitle": "Créditos de terceros",
-    "licensesDescription": "El crédito de las obras de otros autores que usa Tuggi."
+    "licensesDescription": "El crédito de las obras de otros autores que usa Tuggi.",
+    "creatorsTitle": "Comisión para creadores de contenido de viajes | Tuggi",
+    "creatorsDescription": "Creadores Tuggi: tus consejos de viaje se convierten en rutas narradas, y ganas comisión por las compras de quien llega por tu enlace. Pídelo en la app."
   },
   "SEO_PURPOSE": {
     "title": "Nuestro Propósito — Por qué Todo Lugar Merece Ser Escuchado",
@@ -1001,5 +1011,104 @@
     "label": "Descargar la app",
     "qr": "¿En el ordenador? Apunta la cámara del teléfono al código.",
     "qrAlt": "Código QR para descargar Tuggi"
+  },
+  "Creators": {
+    "cta": "Quiero ser creador",
+    "micro": "La solicitud se hace en la app Tuggi y pasa por aprobación.",
+    "Hero": {
+      "eyebrow": "Para creadores de contenido de viajes, guías turísticos y conductores",
+      "title": "Tus consejos se convierten en rutas narradas. Las compras de quien llega por ti te dan comisión.",
+      "lead": "Crea la ruta en el mapa o grábala con la app. Cuando se aprueba, Tuggi narra cada parada a quien la sigue con la guía encendida."
+    },
+    "Doors": {
+      "title": "Empieza por lo que ya tienes",
+      "mapTitle": "Créala en el mapa o grábala por el camino",
+      "mapText": "Marca las paradas en el mapa del Portal de socio o graba la ruta con la app mientras haces el recorrido.",
+      "mapSample1": "1 · Praça Major Nicoletti",
+      "mapSample2": "2 · Rua Coberta",
+      "computer": "Lo revisas en el ordenador, en el Portal de socio, ajustas cada parada en el mapa y lo envías para aprobación."
+    },
+    "Follower": {
+      "title": "Del cuaderno de tu seguidor al mapa",
+      "body": "Hoy pausa tu vídeo y apunta lugar por lugar. Con Tuggi, abre tu ruta en el mapa y, con la guía encendida, escucha la historia de cada parada cuando pasa cerca.",
+      "point1": "Las paradas quedan en el mapa, y las recorre en el orden que quiera.",
+      "point2": "A pie o en bici, el mapa muestra el camino hasta la próxima parada.",
+      "point3": "Cada lugar que cuentas entra en el mapa de Tuggi con \"Descubierto por @tunombre\".",
+      "before": "Antes",
+      "withTuggi": "Con Tuggi",
+      "notebookTitle": "Gramado, consejos de Ana",
+      "note1": "Praça Major Nicoletti",
+      "note2": "Rua Coberta",
+      "note3": "iglesia de piedra (¿cuál?)",
+      "note4": "lago, pausar el vídeo en 0:48",
+      "note5": "café cerca del lago???",
+      "captionList": "Tu ruta en la lista de la app",
+      "captionGuide": "Tuggi narra cada parada",
+      "altList": "Lista de rutas en la app Tuggi, con la ruta de un socio destacada.",
+      "altGuide": "Pantalla de Tuggi con la guía narrando un lugar sobre el mapa."
+    },
+    "Gains": {
+      "title": "Lo que ganas",
+      "commissionTitle": "Comisión",
+      "commissionBody": "Tras la aprobación, quien llega a Tuggi por primera vez por tu enlace, tu @ o tu QR queda vinculado a ti, y recibes comisión por las compras que hace en la app. El porcentaje está en el acuerdo de socio, que lees antes de aceptar.",
+      "step1": "Tu enlace va en la bio y en tus publicaciones",
+      "step2": "Quien llega por él queda vinculado a ti",
+      "step3": "Sus compras te dan comisión",
+      "brandTitle": "Tu marca dentro de la app",
+      "brandBody": "Quien llega por ti ve tu logo y tu nombre dentro de Tuggi y abre tu página en la app, durante un período que empieza con su llegada. El logo aparece cuando el equipo lo aprueba.",
+      "brandCaption": "Pantalla de la app con la marca de un socio (ejemplo).",
+      "brandAlt": "La hoja \"Viaje guardado\" de la app Tuggi, con la marca de un socio justo debajo del título."
+    },
+    "Showcase": {
+      "eyebrow": "Tu página",
+      "title": "Una dirección tuya en Tuggi, lista para la bio",
+      "body": "En tuggi.app/@tunombre están tu foto, tus redes y, si publicas rutas, tus rutas y los lugares que descubriste. Quien abre tu página queda vinculado a ti.",
+      "point1": "Tu ruta más escuchada destacada, con el mapa y un adelanto en audio.",
+      "point2": "El botón para descargar Tuggi.",
+      "point3": "En el panel ves cuántas personas abrieron y siguieron cada ruta y escucharon cada lugar.",
+      "url": "tuggi.app/@anaserra"
+    },
+    "Steps": {
+      "title": "Cómo funciona",
+      "s1Where": "En la app",
+      "s1Title": "Pide ser creador",
+      "s1Text": "Envía la solicitud con un documento oficial o el número de registro de empresa de tu país y acepta el acuerdo. Una persona del equipo revisa cada solicitud.",
+      "s1HowTo": "En Tuggi, toca Pasaporte, arriba en el mapa. En la pestaña Viajes, desliza hasta el final y toca Quiero ser creador.",
+      "s1Other": "Si eres guía, conductor o difundes Tuggi sin publicar rutas, abre el menú del Pasaporte y toca Sé un socio Tuggi.",
+      "s2Where": "En el ordenador",
+      "s2Title": "Crea tu ruta",
+      "s2Text": "En el Portal de socio, marca las paradas en el mapa y envía la ruta para aprobación. Si prefieres, grábala con la app.",
+      "s3Where": "En tu bio",
+      "s3Title": "Comparte tu enlace",
+      "s3Text": "Pon tuggi.app/@tunombre en tu bio. Quien llega por él queda vinculado a ti."
+    },
+    "Audiences": {
+      "title": "Hecho para quien ya recomienda lugares",
+      "influencerTitle": "Influencer de viajes",
+      "influencerText": "Tus publicaciones se convierten en rutas que tu seguidor puede hacer de verdad, escuchando la historia de cada parada.",
+      "guideTitle": "Guía turístico",
+      "guideText": "Tu ruta queda en la app para quien quiere hacer el recorrido a su ritmo, con la historia que tú cuentas.",
+      "driverTitle": "Conductor",
+      "driverText": "Quien descarga Tuggi con tu QR queda vinculado a ti y se lleva la app para el resto del viaje."
+    },
+    "FAQ": {
+      "title": "Preguntas de quien crea",
+      "q1": "¿Cuánto gano?",
+      "a1": "Recibes un porcentaje de las compras que hacen en la app las personas vinculadas a ti, desde la aprobación. El porcentaje es de cada socio y está en el acuerdo de socio, que lees antes de aceptar.",
+      "q2": "¿Tengo que publicar rutas para recibir comisión?",
+      "a2": "No. Quien llega por tu enlace, tu @ o tu QR queda vinculado a ti igual. Influencers y conductores publican rutas si lo piden y el equipo lo aprueba.",
+      "q3": "¿Entrar cuesta algo?",
+      "a3": "No. Pedirlo, ser aprobado, tener el enlace y la página y publicar rutas no se cobra, y no hay plan ni cuota mensual para entrar.",
+      "q4": "¿Necesito tener una empresa?",
+      "a4": "No. Puedes pedirlo como persona, con un documento oficial de tu país, o como empresa, con su número de registro. En Brasil, con CPF o CNPJ.",
+      "q5": "¿En qué idiomas se narra mi ruta?",
+      "a5": "Escribes la ruta en un idioma. Cuando se aprueba, Tuggi traduce el texto y produce el audio a partir de él, para que quien la sigue la escuche en su idioma.",
+      "q6": "¿Cuánto tarda la ruta en publicarse?",
+      "a6": "No hay un plazo fijo. Una persona del equipo revisa cada ruta antes de publicarla y, si hay que cambiar algo, recibes el motivo por escrito."
+    },
+    "Final": {
+      "title": "Tus consejos pueden sonar en Tuggi.",
+      "body": "Pide ser creador en la app. Tras la aprobación, creas tu primera ruta en el mapa o la grabas con la app."
+    }
   }
 }

@@ -10,6 +10,7 @@ import {
 } from "@/lib/seo";
 import { UPDATES_SECTION, getUpdateArticles, slugsByLocale } from "@/lib/updates";
 import { listApprovedPartners } from "@/lib/partner";
+import { CREATORS_PAGE_PUBLISHED } from "@/lib/creators-page";
 import {
   getAllRoutes,
   getCountriesForLocale,
@@ -60,6 +61,8 @@ const routes: StaticAppPathname[] = [
   // (DS-LAYOUT-011), so the sitemap and /llms.txt are two of its four doors —
   // leaving it out is how a published section stays unfound.
   "/updates",
+  // Listed only once the page is public (src/lib/creators-page.ts, #1477).
+  ...(CREATORS_PAGE_PUBLISHED ? (["/creators"] as const) : []),
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

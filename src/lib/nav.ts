@@ -19,6 +19,7 @@
  */
 import type { StaticAppPathname } from "@/i18n/pathnames";
 import { PARTNER_PORTAL_URL } from "@/lib/partner-portal";
+import { CREATORS_PAGE_PUBLISHED } from "@/lib/creators-page";
 
 /** A destination that is another product, not a page of this site. */
 export type ExternalHref = `https://${string}`;
@@ -40,15 +41,17 @@ export function isExternalHref(href: NavItem["href"]): href is ExternalHref {
   return href.startsWith("https://");
 }
 
+// The traveller's destinations first, then the partners' (spec-site-home-e-criadores-2026-12 §6).
 export const NAV_ITEMS: readonly NavItem[] = [
-  // Partners is the Locais portal since #990: the site's own partnership page is gone and its
-  // URLs answer 301 there (`EXTERNAL_ROUTES` in src/i18n/pathnames.ts).
-  { labelKey: "navPartners", href: PARTNER_PORTAL_URL, published: true },
+  { labelKey: "navAudioGuides", href: "/tours", published: true },
   // "Plans" is the visible label and has been for a while; the slug is still
   // /drive and moves in its own card, with its own 301s (spec §8.3).
   { labelKey: "navPlans", href: "/drive", published: true },
-  { labelKey: "navAudioGuides", href: "/tours", published: true },
   { labelKey: "navPurpose", href: "/purpose", published: true },
+  { labelKey: "navCreators", href: "/creators", published: CREATORS_PAGE_PUBLISHED },
+  // Partners is the Locais portal since #990: the site's own partnership page is gone and its
+  // URLs answer 301 there (`EXTERNAL_ROUTES` in src/i18n/pathnames.ts).
+  { labelKey: "navPartners", href: PARTNER_PORTAL_URL, published: true },
 ];
 
 /** What the header actually renders, desktop and mobile alike. */

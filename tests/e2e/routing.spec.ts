@@ -17,6 +17,7 @@ import {
 } from "../../src/lib/segments";
 import { NAV_ITEMS, VISIBLE_NAV_ITEMS, isExternalHref, type NavItem } from "../../src/lib/nav";
 import { PARTNER_PORTAL_URL } from "../../src/lib/partner-portal";
+import { CREATORS_PAGE_PUBLISHED } from "../../src/lib/creators-page";
 import { getAllRoutes, routePath, tourRedirects } from "../../src/lib/routes";
 
 /**
@@ -583,11 +584,13 @@ test.describe("main menu", () => {
     // "plano" imports the anxiety of an automatic renewal into a product that
     // has none. The key stays `navPlans` — this list transcribes what the
     // visitor reads, not what the code calls it.
-    // Destinations and Technology left with their pages in #1470.
-    pt: ["Parcerias", "Passes", "Áudio-guias", "Propósito"],
-    en: ["Partners", "Passes", "Audio Guides", "Purpose"],
-    es: ["Alianzas", "Pases", "Audioguías", "Propósito"],
-    it: ["Partner", "Pass", "Audioguide", "Il nostro scopo"],
+    // Destinations and Technology left with their pages in #1470. The
+    // traveller's items come first since #1477 (spec-site-home-e-criadores
+    // §6); "Criadores" joins before Partners when its page is switched on.
+    pt: ["Áudio-guias", "Passes", "Propósito", "Parcerias"],
+    en: ["Audio Guides", "Passes", "Purpose", "Partners"],
+    es: ["Audioguías", "Pases", "Propósito", "Alianzas"],
+    it: ["Audioguide", "Pass", "Il nostro scopo", "Partner"],
   };
 
   test("the menu labels exist in the four message files, in menu order", () => {
@@ -595,7 +598,7 @@ test.describe("main menu", () => {
       const messages = JSON.parse(
         fs.readFileSync(path.join(MESSAGES_DIR, `${locale}.json`), "utf8")
       );
-      const labels = NAV_ITEMS.map((item) => messages.Header[item.labelKey]);
+      const labels = VISIBLE_NAV_ITEMS.map((item) => messages.Header[item.labelKey]);
       expect(labels, `Header labels in ${locale}`).toEqual(EXPECTED_LABELS[locale]);
     }
   });
@@ -662,9 +665,12 @@ test.describe("main menu", () => {
     // gone quietly true-because-empty the day the list emptied.
     // An item that is another product (the Locais portal, #990) has no page
     // file here by definition; what it must be is published.
+    // The creators page is the one item with a page and a switch (#1477,
+    // src/lib/creators-page.ts): it shows only when the switch is on.
     for (const item of NAV_ITEMS) {
+      const switchedOff = item.href === "/creators" && !CREATORS_PAGE_PUBLISHED;
       expect(item.published, `${item.href}: published flag vs. its page file`).toBe(
-        isExternalHref(item.href) || hasPage(item.href)
+        isExternalHref(item.href) || (hasPage(item.href) && !switchedOff)
       );
     }
 

@@ -86,6 +86,14 @@ const TRANSLATED_ROUTES = {
     es: "/alianzas",
     it: "/partner",
   },
+  // The creators program (#1477, spec-site-home-e-criadores-2026-12 §5).
+  // `it` keeps the English word: it is the one Italian creators use.
+  "/creators": {
+    pt: "/criadores",
+    en: "/creators",
+    es: "/creadores",
+    it: "/creator",
+  },
   /**
    * The editorial section — news and release notes (spec §1.1).
    *

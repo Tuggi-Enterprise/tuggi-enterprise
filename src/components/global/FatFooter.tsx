@@ -3,6 +3,8 @@ import { Link } from "@/i18n/routing";
 import Image from "next/image";
 import { FooterStoreBadges } from "@/components/blocks/FooterStoreBadges";
 import { CookiePreferencesButton } from "@/components/global/CookiePreferencesButton";
+import { PARTNER_PORTAL_URL } from "@/lib/partner-portal";
+import { CREATORS_PAGE_PUBLISHED } from "@/lib/creators-page";
 
 export function FatFooter() {
   const t = useTranslations("Footer");
@@ -14,7 +16,7 @@ export function FatFooter() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8">
           
           {/* Logo & Manifesto column */}
-          <div className="lg:col-span-6 flex flex-col space-y-6 lg:pr-8">
+          <div className="lg:col-span-4 flex flex-col space-y-6 lg:pr-8">
             <Link href="/" className="inline-block focus:outline-none focus-visible:ring-2 focus-visible:ring-tuggi-primary-text rounded-sm w-max">
               <Image
                 src="/images/logo_tuggi_full_white.png"
@@ -71,7 +73,22 @@ export function FatFooter() {
             </Link>
           </div>
 
-          {/* Column 3: Trust Center & Compliance */}
+          {/* Column 3: Partners (spec-site-home-e-criadores-2026-12 §6). The
+              creators line follows the page's switch (#1477). */}
+          <div className="lg:col-span-2 flex flex-col">
+            <h3 className="text-xs font-bold tracking-widest text-white uppercase mb-6">
+              {t("partnersColumn")}
+            </h3>
+            {CREATORS_PAGE_PUBLISHED && (
+              <Link href="/creators" className="text-sm text-slate-400 hover:text-white transition-colors duration-200 block mb-3 focus-visible:ring-2 focus-visible:ring-tuggi-primary-text focus:outline-none rounded-sm w-max">
+                {t("creators")}
+              </Link>
+            )}
+            <a href={PARTNER_PORTAL_URL} className="text-sm text-slate-400 hover:text-white transition-colors duration-200 block mb-3 focus-visible:ring-2 focus-visible:ring-tuggi-primary-text focus:outline-none rounded-sm w-max">
+              {t("placesPortal")}
+            </a>
+          </div>
+          {/* Column 4: Trust Center & Compliance */}
           <div className="lg:col-span-2 flex flex-col">
             <h3 className="text-xs font-bold tracking-widest text-white uppercase mb-6">
               {t("trustCenter")}

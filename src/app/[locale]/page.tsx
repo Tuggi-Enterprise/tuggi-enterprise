@@ -8,12 +8,14 @@ import { ProofBlock } from "@/components/blocks/ProofBlock";
 import { CoverageDensityMap } from "@/components/blocks/CoverageDensityMap";
 import { HOME_FAQ_COUNT, HomeRoutesAndFaq } from "@/components/blocks/HomeRoutesAndFaq";
 import { FinalCta } from "@/components/blocks/FinalCta";
+import { HomeCreatorsDoor } from "@/components/blocks/HomeCreatorsDoor";
 import { buildAlternates, buildOpenGraph, buildTwitterCard, defaultRobots } from "@/lib/seo";
 import { getCoverageData } from "@/lib/coverage";
 import { getStateHubPaths } from "@/lib/routes";
 import { PRODUCT_FACTS } from "@/lib/product-facts";
 import { readAppStoreRating } from "@/lib/store-rating-server";
 import { MobileAppJsonLd } from "@/components/global/MobileAppJsonLd";
+import { CREATORS_PAGE_PUBLISHED } from "@/lib/creators-page";
 
 /**
  * The page is regenerated once a day, so the App Store score it shows is never
@@ -105,6 +107,7 @@ export default async function HomePage({
         listToggle={home("Coverage.listToggle")}
       />
       <HomeRoutesAndFaq />
+      {CREATORS_PAGE_PUBLISHED && <HomeCreatorsDoor />}
       <FinalCta
         title={home("Final.title")}
         body={home("Final.body")}
