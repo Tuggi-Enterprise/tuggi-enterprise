@@ -3,9 +3,9 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   EXTERNAL_ROUTES,
-  MOVED_ROUTES,
   buildSegmentPathnames,
   localizedPathname,
+  movedRedirects,
   pathnames,
 } from "../../src/i18n/pathnames";
 import { LOCALES, DEFAULT_LOCALE, type SiteLocale } from "../../src/i18n/locales";
@@ -318,40 +318,80 @@ test.describe("segment registry", () => {
 });
 
 test.describe("moved routes", () => {
-  test("every moved route answers 301 — not 302, not 307 — at the right URL per locale", async ({
+  test("every moved route answers 301 — not 302, not 307 — at the right URL", async ({
     request,
   }) => {
-    for (const { from, to } of MOVED_ROUTES) {
-      for (const locale of LOCALES) {
-        const source = `/${locale}${from}`;
-        const destination = `/${locale}${localizedPathname(locale, to)}`;
-        if (source === destination) continue;
+    for (const { source, destination } of movedRedirects()) {
+      const response = await request.get(source, { maxRedirects: 0 });
+      expect(response.status(), `${source} should be a permanent redirect`).toBe(301);
+      expect(new URL(response.headers()["location"], "http://x").pathname, source)
+        .toBe(destination);
 
-        const response = await request.get(source, { maxRedirects: 0 });
-        expect(response.status(), `${source} should be a permanent redirect`).toBe(301);
-        expect(new URL(response.headers()["location"], "http://x").pathname, source)
-          .toBe(destination);
-
-        const landed = await request.get(destination, { maxRedirects: 0 });
-        expect(landed.status(), `${source} lands on ${destination}`).toBe(200);
-      }
+      const landed = await request.get(destination, { maxRedirects: 0 });
+      expect(landed.status(), `${source} lands on ${destination}`).toBe(200);
     }
   });
 
-  test("the English technology URL did not move", async ({ request }) => {
-    // Its slug already was the English word, so there is nothing to redirect
-    // and redirecting it would cost a hop on the locale that has most of the
-    // inbound links.
-    const response = await request.get("/en/technology", { maxRedirects: 0 });
-    expect(response.status()).toBe(200);
+  /**
+   * #1470 — Technology, Destinations and Fleets left the site (operator,
+   * 2026-12-07): they sold infrastructure the Tuggi does not use. Every public
+   * slug they ever had answers 301 to the home of its locale, in one hop, and
+   * the bare form lands on the default locale.
+   *
+   * Written out by hand on purpose: the test above walks `MOVED_ROUTES`, so it
+   * cannot notice an entry that was deleted from it. This table is the list of
+   * addresses that are indexed or printed somewhere today.
+   */
+  const RETIRED: Record<string, string> = {
+    "/pt/tecnologia": "/pt",
+    "/pt/technology": "/pt",
+    "/pt/destinos": "/pt",
+    "/pt/destinations": "/pt",
+    "/pt/enterprise/fleets": "/pt",
+    "/pt/enterprise/city-os": "/pt",
+    "/en/technology": "/en",
+    "/en/destinations": "/en",
+    "/en/enterprise/fleets": "/en",
+    "/en/enterprise/city-os": "/en",
+    "/es/tecnologia": "/es",
+    "/es/technology": "/es",
+    "/es/destinos": "/es",
+    "/es/destinations": "/es",
+    "/es/enterprise/fleets": "/es",
+    "/es/enterprise/city-os": "/es",
+    "/it/tecnologia": "/it",
+    "/it/technology": "/it",
+    "/it/destinazioni": "/it",
+    "/it/destinations": "/it",
+    "/it/enterprise/fleets": "/it",
+    "/it/enterprise/city-os": "/it",
+    "/technology": "/en",
+    "/tecnologia": "/en",
+    "/destinations": "/en",
+    "/destinos": "/en",
+    "/destinazioni": "/en",
+    "/enterprise/fleets": "/en",
+    "/enterprise/city-os": "/en",
+  };
+
+  test("#1470: every old URL of Technology, Destinations and Fleets answers 301 to the home", async ({
+    request,
+  }) => {
+    for (const [source, home] of Object.entries(RETIRED)) {
+      const response = await request.get(source, { maxRedirects: 0 });
+      expect(response.status(), `${source} should be a permanent redirect`).toBe(301);
+      expect(new URL(response.headers()["location"], "http://x").pathname, source).toBe(home);
+    }
   });
 
-  test("/enterprise/fleets stays where it is", async ({ request }) => {
-    // Its destination (/partners/car-rental) has no page yet. Redirecting to
-    // it would trade a bad URL for a 404.
-    for (const locale of LOCALES) {
-      const response = await request.get(`/${locale}/enterprise/fleets`, { maxRedirects: 0 });
-      expect(response.status()).toBe(200);
+  test("#1470: the retired pages left the route map and the sitemap", async ({ request }) => {
+    for (const route of ["/technology", "/destinations", "/enterprise/fleets"]) {
+      expect(Object.keys(pathnames), route).not.toContain(route);
+      expect(hasPage(route), `${route} still has a page file`).toBe(false);
+    }
+    const xml = await (await request.get("/sitemap.xml")).text();
+    for (const slug of ["/tecnologia", "/technology", "/destinos", "/destinations", "/destinazioni", "/fleets"]) {
+      expect(xml, `sitemap lists ${slug}`).not.toContain(slug);
     }
   });
 });
@@ -421,13 +461,14 @@ test.describe("main menu", () => {
     // "plano" imports the anxiety of an automatic renewal into a product that
     // has none. The key stays `navPlans` — this list transcribes what the
     // visitor reads, not what the code calls it.
-    pt: ["Parcerias", "Destinos", "Tecnologia", "Passes", "Áudio-guias", "Propósito"],
-    en: ["Partners", "Destinations", "Technology", "Passes", "Audio Guides", "Purpose"],
-    es: ["Alianzas", "Destinos", "Tecnología", "Pases", "Audioguías", "Propósito"],
-    it: ["Partner", "Destinazioni", "Tecnologia", "Pass", "Audioguide", "Il nostro scopo"],
+    // Destinations and Technology left with their pages in #1470.
+    pt: ["Parcerias", "Passes", "Áudio-guias", "Propósito"],
+    en: ["Partners", "Passes", "Audio Guides", "Purpose"],
+    es: ["Alianzas", "Pases", "Audioguías", "Propósito"],
+    it: ["Partner", "Pass", "Audioguide", "Il nostro scopo"],
   };
 
-  test("the six labels exist in the four message files, in menu order", () => {
+  test("the menu labels exist in the four message files, in menu order", () => {
     for (const locale of LOCALES) {
       const messages = JSON.parse(
         fs.readFileSync(path.join(MESSAGES_DIR, `${locale}.json`), "utf8")
@@ -437,12 +478,21 @@ test.describe("main menu", () => {
     }
   });
 
-  test("the Platform grouper and its keys are gone from the four message files", () => {
+  test("the Platform grouper, Destinations, Technology and their keys are gone from the four message files", () => {
     // An orphan i18n key is the same defect as code with no caller.
     for (const locale of LOCALES) {
       const raw = fs.readFileSync(path.join(MESSAGES_DIR, `${locale}.json`), "utf8");
       const messages = JSON.parse(raw);
-      for (const key of ["navPlatform", "navCityOs", "navFleets", "navB2c", "navTours", "navContact"]) {
+      for (const key of [
+        "navPlatform",
+        "navCityOs",
+        "navFleets",
+        "navB2c",
+        "navTours",
+        "navContact",
+        "navDestinations",
+        "navTech",
+      ]) {
         expect(Object.keys(messages.Header), `${key} in ${locale}.json`).not.toContain(key);
       }
     }

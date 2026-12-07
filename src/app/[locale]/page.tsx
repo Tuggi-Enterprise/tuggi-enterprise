@@ -5,7 +5,6 @@ import { HomeHowItWorks } from "@/components/blocks/HomeHowItWorks";
 import { HomeSceneBlock } from "@/components/blocks/HomeSceneBlock";
 import { HomeFeatureShowcase } from "@/components/blocks/HomeFeatureShowcase";
 import { HomeAudioSample } from "@/components/blocks/HomeAudioSample";
-import { HomeBusinessSection } from "@/components/blocks/HomeBusinessSection";
 import { HomeMotionConfig } from "@/components/blocks/HomeMotionConfig";
 import { ProofBlock } from "@/components/blocks/ProofBlock";
 import { CoverageDensityMap } from "@/components/blocks/CoverageDensityMap";
@@ -85,8 +84,8 @@ export default async function HomePage({
         The order is the operator's, spec §6.1 (card #194). It reads as an
         argument rather than as a catalogue: what it is (1–2), why it matters
         (3), what it sounds like (4), what it does (5), that it is real (6–7),
-        who else it is for (8), and only then the long text search comes for
-        (9–10).
+        and only then the long text search comes for (8–9). The business block
+        that sat at 8 left with Fleets and Destinations (#1470).
 
         Three moves are worth naming because reversing them silently would look
         like a tidy-up:
@@ -98,7 +97,7 @@ export default async function HomePage({
          - **Proof (6) and coverage (7) come after the product, not before it.**
            Proof of scale answers a question the visitor only has once he wants
            the thing.
-         - **"O que é o TUGGI" (9) went down.** It is the SEO body, and it was
+         - **"O que é o TUGGI" (8) went down.** It is the SEO body, and it was
            sitting in the position where the page converts.
       */}
       <HomeMotionConfig>
@@ -113,7 +112,6 @@ export default async function HomePage({
           tourHubs={getStateHubPaths(locale)}
           detail="countries"
         />
-        <HomeBusinessSection />
         <ProseSection namespace="Home.Context" />
         <FaqSection namespace="Home.FAQ" count={HOME_FAQ_COUNT} />
       </HomeMotionConfig>

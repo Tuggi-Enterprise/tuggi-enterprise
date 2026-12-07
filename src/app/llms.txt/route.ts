@@ -118,14 +118,11 @@ Key facts:
 - [Download / Drive](${SITE_URL}/en/drive): Features, pricing, FAQ, and app download
 - [Audio Tours](${SITE_URL}/en/tours): Self-guided audio tour routes by destination — each route page has a map, the ordered stops, real audio previews, duration, accessibility and languages
 - [Global Coverage](${SITE_URL}/en/coverage): Countries and number of attractions covered (live stats)
-- [Technology](${SITE_URL}/en/technology): How the location-triggered audio engine works
 - [Purpose](${SITE_URL}/en/purpose): Mission and accessibility
 
 ${routesSection()}
 ${updatesSection()}
 ## For businesses
-- [Destinations](${SITE_URL}/en/destinations): For cities and tourism boards
-- [Fleets](${SITE_URL}/en/enterprise/fleets): For car-rental and mobility fleets
 - [Contact](${SITE_URL}/en/contact): Talk to the team
 
 ## Trust & legal

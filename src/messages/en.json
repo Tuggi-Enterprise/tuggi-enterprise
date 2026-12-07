@@ -42,8 +42,6 @@
   },
   "Header": {
     "navPartners": "Partners",
-    "navDestinations": "Destinations",
-    "navTech": "Technology",
     "navPlans": "Passes",
     "navAudioGuides": "Audio Guides",
     "navPurpose": "Purpose",
@@ -54,10 +52,6 @@
     "driveB2c": "TUGGI (B2C)",
     "appDownload": "App Download",
     "plans": "Passes",
-    "enterprise": "Enterprise (B2B/B2G)",
-    "destinations": "Destinations",
-    "fleets": "Fleets",
-    "technology": "Technology",
     "institutional": "Institutional",
     "ourPurpose": "Our Purpose",
     "contact": "Contact",
@@ -131,12 +125,6 @@
       "title": "Hear TUGGI for yourself",
       "subtitle": "Short stories, just the way you'd hear them while exploring."
     },
-    "Business": {
-      "title": "TUGGI for your business",
-      "body": "Transfer companies, rental fleets and destinations use TUGGI to give every traveler a local guide.",
-      "fleetsLink": "For fleets & operators",
-      "cityOsLink": "For destinations"
-    },
     "Context": {
       "title": "What is TUGGI",
       "p1": "TUGGI is a self-guided audio travel guide for iPhone and Android. It uses GPS to recognize the places you pass and tells the story of each one out loud, at the right moment, without you searching for anything on the screen. It works however you travel: on foot, by bike, by car, by bus or on the metro.",
@@ -165,83 +153,11 @@
     "guides": "<strong>More than {audioGuidesFloor, number}</strong> audio guides produced, with audio in {contentLanguages} languages.",
     "since": "Operating since {operatingSince}."
   },
-  "CityOS": {
-    "Hero": {
-      "title": "The Definitive Infrastructure for Smart Tourism Destinations (DTI).",
-      "subtitle": "TUGGI City OS aligns your territorial governance with global pillars of Technology, Sustainability, Accessibility, and Data.",
-      "cta": "Request City OS Demo"
-    },
-    "Animator": {
-      "geoTriggerActive": "GEO-TRIGGER ACTIVE",
-      "newPoi": "New POI",
-      "poiName": "POI Name",
-      "audio": "Audio",
-      "coordinates": "Coordinates",
-      "activationRadius": "Activation Radius",
-      "deployButton": "Deploy to Grid",
-      "defaultPoiName": "Main Monument"
-    },
-    "Accessibility": {
-      "title": "Universal Accessibility",
-      "desc": "Universal Accessibility is the hardest DTI pillar. TUGGI brings down both sensory barriers: an audio-first experience that describes the surroundings, for tourists who are blind or have low vision; and geolocated closed captions for passengers who are deaf or hard of hearing. We design following WCAG 2.1 AA.",
-      "Panel": {
-        "title": "Accessibility module",
-        "feat1Title": "Audio-first experience",
-        "feat1Desc": "Works with VoiceOver and TalkBack",
-        "feat2Title": "Spatial context",
-        "feat2Desc": "Immersive audio",
-        "feat3Title": "Dynamic subtitles",
-        "feat3Desc": "Geolocated closed captions"
-      }
-    },
-    "Intelligence": {
-      "title": "Data-Driven Tourism Intelligence",
-      "desc": "Governments are usually blind to tourist flow. TUGGI delivers reports with the totals of that flow: how many visitors pass through the city, at what times and in which languages, to guide international marketing campaigns."
-    }
-  },
-  "Fleets": {
-    "Hero": {
-      "title": "De-commoditize Your Fleet.",
-      "subtitle": "Transform a standard vehicle rental into a Premium Cultural Experience.",
-      "cta": "Partner with TUGGI",
-      "eyebrow": "For fleets and rental companies"
-    },
-    "Financial": {
-      "col2Title": "Instant Scalability",
-      "col2Desc": "Deploy across your entire national fleet via QR Code integration at the counter.",
-      "col3Title": "Revenue Share",
-      "col3Desc": "A tourist who downloads Tuggi through your QR Code is attributed to you. Any purchase they make enters the calculation of your revenue share, at a percentage set in the commercial agreement."
-    },
-    "ESG": {
-      "title": "Seamless Digital Deployment",
-      "desc": "Cultivate your ESG targets by fostering the local creative economy and decompressing overtourism through guided routes.",
-      "cta": "Request B2B Demo"
-    }
-  },
   "Segments": {
     "commercial": {
       "title": "How your revenue share works",
       "lead": "You offer Tuggi to your customer. When they buy, part of the sale comes back to you.",
       "note": "The percentage is set in the commercial agreement."
-    }
-  },
-  "Technology": {
-    "Hero": {
-      "eyebrow": "Architecture overview",
-      "title": "Enterprise-Grade Spatial Audio Infrastructure.",
-      "subtitle": "Built for scale and resilience."
-    },
-    "Comparison": {
-      "title": "Being nearby is not having it in front of you",
-      "subtitle": "Two ways of deciding when the story starts. The difference is the direction you are moving in.",
-      "radiusLabel": "Proximity radius",
-      "radiusBody": "This is the industry standard. Everything inside the radius counts the same, including what you have already left behind. What comes out is a list of what exists around you.",
-      "coneLabel": "Direction of movement",
-      "coneBody": "This is what Tuggi does. The direction you are moving in picks a single place: the one in front of your eyes. That is the story you hear, at the moment it comes into view."
-    },
-    "Data": {
-      "col2Title": "Serverless & Mega-Event Ready.",
-      "col2Desc": "Backed by global CDNs and an edge-computing architecture, ready to handle massive traffic spikes during events like the World Cup or Olympics."
     }
   },
   "Drive": {
@@ -657,8 +573,6 @@
     "homeDescription": "TUGGI tells you each place's story out loud as you pass by, however you travel. A self-guided audio travel guide that works offline, in your language. Free to start.",
     "driveTitle": "Tuggi Passes — guide hours that never expire",
     "driveDescription": "Start free, no card: you activate the full guide inside the app. Then passes of 10, 25 or 45 hours of use — one-time payment, and the hours never expire.",
-    "techTitle": "How TUGGI Works - Offline, GPS-Triggered Audio",
-    "techDescription": "A look under TUGGI's hood: how GPS triggers each story, how it knows which side you're passing, and how it keeps playing offline on iOS and Android.",
     "purposeTitle": "Our Purpose",
     "purposeDescription": "We built TUGGI on one idea: every place has a story worth hearing, and everyone should be able to listen, in their own language and hands-free.",
     "contactTitle": "Contact Us",
@@ -678,18 +592,6 @@
     "homeOgImageAlt": "TUGGI: self-guided audio travel guide",
     "licensesTitle": "Third-party credits",
     "licensesDescription": "Credit for the works by other authors that Tuggi uses."
-  },
-  "SEO_CITY_OS": {
-    "title": "Multilingual Audio Guides for Smart Destinations",
-    "description": "Every visitor hears your destination's own stories, in their language, as they explore. Accessible, territory-wide.",
-    "ogTitle": "TUGGI City OS: Your Destination, Narrated for Every Visitor",
-    "ogImageAlt": "TUGGI City OS: infrastructure for smart tourism destinations"
-  },
-  "SEO_FLEETS": {
-    "title": "In-Car Audio Guides for Rental & Transfer Fleets",
-    "description": "Turn rentals and transfers into a ride worth remembering. Passengers hear a local guide in their language; nothing to install.",
-    "ogTitle": "TUGGI Fleets: An Audio Guide for Every Passenger",
-    "ogImageAlt": "TUGGI Fleets: revenue share for car rental and transfer companies"
   },
   "SEO_PURPOSE": {
     "title": "Our Purpose — Why Every Place Deserves to Be Heard",

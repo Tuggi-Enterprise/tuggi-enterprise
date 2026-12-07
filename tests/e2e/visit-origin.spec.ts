@@ -144,8 +144,6 @@ test.describe("arrivalOrigin, pure — #1370", () => {
       ["/pt", "home"],
       ["/en/", "home"],
       ["/pt/coverage", "coverage"],
-      ["/pt/destinos", "coverage"],
-      ["/it/destinazioni", "coverage"],
       ["/en/tours/brazil/buzios", "coverage"],
       ["/d/e2e-com-logo", "partner"],
       ["/@e2e.criadora", "partner"],
@@ -160,7 +158,7 @@ test.describe("arrivalOrigin, pure — #1370", () => {
       ["/en/updates", "blog"],
       ["/pt/trust-center/privacy-policy", "legal"],
       ["/pt/drive", "other"],
-      ["/en/technology", "other"],
+      ["/en/contact", "other"],
     ];
     for (const [pathname, landing, search] of cases) {
       expect(landingPageOf(pathname, search), `${pathname}${search ?? ""}`).toBe(landing);

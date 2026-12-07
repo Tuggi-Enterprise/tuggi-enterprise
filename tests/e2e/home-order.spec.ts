@@ -15,7 +15,7 @@ import { activeCountries } from "../../src/lib/coverage-density";
  * estão em `audio-sample.spec.ts`, as frases do bloco de prova em
  * `proof-block.spec.ts` e `product-facts.spec.ts`, e a alternativa textual de
  * `/coverage` em `coverage-density.spec.ts`. Aqui fica o que só existe quando
- * os dez blocos são montados na mesma página, nesta ordem.
+ * os nove blocos são montados na mesma página, nesta ordem.
  *
  * A âncora de cada bloco é **o texto que o visitante lê**, tirado do arquivo de
  * mensagens — não um `data-*` que eu escreveria dos dois lados. Trocar dois
@@ -72,7 +72,10 @@ const visibleText = (page: Page) =>
     return (body.innerText ?? "").replace(/\s+/g, " ");
   });
 
-/** Os dez blocos da §6.1, na ordem, cada um pela frase que só ele publica. */
+/**
+ * Os blocos da §6.1, na ordem, cada um pela frase que só ele publica. O bloco de
+ * negócio, que era o 8, saiu com Frotas e Destinos no #1470 (operador, 2026-12-07).
+ */
 const ORDER = [
   { block: "1 hero", key: "Home.Hero.title" },
   { block: "2 como funciona", key: "Home.HowItWorks.title" },
@@ -81,14 +84,13 @@ const ORDER = [
   { block: "5 blocos de produto", key: "Home.Showcase.feat2Title" },
   { block: "6 prova", key: "Proof.points" },
   { block: "7 cobertura", key: "Coverage.Density.sectionTitle" },
-  { block: "8 negócio", key: "Home.Business.title" },
-  { block: "9 o que é o TUGGI", key: "Home.Context.title" },
-  { block: "10 perguntas frequentes", key: "Home.FAQ.title" },
+  { block: "8 o que é o TUGGI", key: "Home.Context.title" },
+  { block: "9 perguntas frequentes", key: "Home.FAQ.title" },
 ] as const;
 
 test.describe("spec §6.1 — a ordem da home é a da tabela, nos quatro idiomas", () => {
   for (const locale of LOCALES) {
-    test(`spec §6.6 item 1: /${locale} publica os dez blocos na ordem ditada`, async ({ page }) => {
+    test(`spec §6.6 item 1: /${locale} publica os nove blocos na ordem ditada`, async ({ page }) => {
       const messages = messagesFor(locale);
       await page.goto(`/${locale}`);
       const text = await visibleText(page);
@@ -404,30 +406,21 @@ test.describe("#217 — a home não publica os mesmos nomes duas vezes", () => {
   }
 });
 
-test.describe("spec §6.1 item 8 — a única porta B2B da página de maior tráfego", () => {
-  test("os dois destinos são cards, e cada um mantém o seu evento", async ({ page }) => {
+test.describe("#1470 — a home não vende Frotas nem Destinos", () => {
+  test("o bloco de negócio saiu, e nenhum link da home leva às páginas retiradas", async ({ page }) => {
     await page.goto("/pt");
-    const section = page.locator('[data-block="business"]');
-    const cards = section.locator("a");
+    await expect(page.locator('[data-block="business"]')).toHaveCount(0);
 
-    await expect(cards).toHaveCount(2);
-    const hrefs = await cards.evaluateAll((nodes) =>
-      nodes.map((node) => (node as HTMLAnchorElement).getAttribute("href")),
-    );
-    expect(hrefs.some((href) => href?.endsWith("/enterprise/fleets"))).toBe(true);
-    expect(hrefs.some((href) => href?.endsWith("/destinos"))).toBe(true);
-
-    // DS-A11Y-002: o alvo é o card inteiro, não a última palavra dele.
-    for (const box of await cards.evaluateAll((nodes) =>
-      nodes.map((node) => node.getBoundingClientRect().height),
-    )) {
-      expect(box).toBeGreaterThanOrEqual(44);
-    }
+    const hrefs = await page
+      .locator("a")
+      .evaluateAll((nodes) => nodes.map((node) => (node as HTMLAnchorElement).getAttribute("href") ?? ""));
+    const retired = hrefs.filter((href) => /\/(enterprise\/fleets|destinos|tecnologia)$/.test(href));
+    expect(retired, "link para página retirada").toEqual([]);
   });
 });
 
 test.describe("spec §6.6 itens 6 e 7 — a página cabe em 360 px e ninguém inventa trilho", () => {
-  test("em italiano, a 360 px, nenhum dos dez blocos rola na horizontal", async ({ page }) => {
+  test("em italiano, a 360 px, nenhum dos nove blocos rola na horizontal", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto("/it");
     await page.waitForLoadState("networkidle");
@@ -443,7 +436,7 @@ test.describe("spec §6.6 itens 6 e 7 — a página cabe em 360 px e ninguém in
     await page.goto("/pt");
     const rail = (await page.locator("header nav").first().boundingBox())!;
 
-    for (const block of ["scene", "business"]) {
+    for (const block of ["scene"]) {
       const shell = (await page
         .locator(`[data-block="${block}"] > div`)
         .first()

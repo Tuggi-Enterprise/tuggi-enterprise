@@ -47,13 +47,11 @@ import {
  *
  * `/partners` left with #990: its URLs answer 301 to the Locais portal, and a
  * sitemap that lists a redirect asks Google to index a page that is not there.
+ * Technology, Destinations and Fleets left the same way with #1470.
  */
 const routes: StaticAppPathname[] = [
   "/",
   "/drive",
-  "/destinations",
-  "/enterprise/fleets",
-  "/technology",
   "/purpose",
   "/contact",
   "/trust-center/accessibility",

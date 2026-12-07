@@ -29,13 +29,11 @@
  * Not translated yet, by cost and not by preference (spec §8.3 and §8.4):
  * `/tours` and its subtree (49 routes × 4 locales = 244 indexable URLs — its
  * own card, with its own measured 301s), `/drive`, `/purpose`, `/contact`,
- * `/coverage`, `/enterprise/fleets`, `/trust-center/*` and `/unsubscribe`.
+ * `/coverage`, `/trust-center/*` and `/unsubscribe`.
  * The words for `/tours` are already decided in spec §8.4 so that card costs
- * zero decisions. `/enterprise/fleets` is the one that has a decided
- * destination (`/partners/car-rental`) and cannot move yet: that page does not
- * exist, and redirecting to it would trade a bad URL for a 404.
+ * zero decisions.
  */
-import { LOCALES, type SiteLocale } from "./locales";
+import { DEFAULT_LOCALE, LOCALES, type SiteLocale } from "./locales";
 import { SEGMENTS, segmentPathname } from "../lib/segments";
 import { PARTNER_PORTAL_URL } from "../lib/partner-portal";
 
@@ -57,7 +55,6 @@ const SHARED_SLUG_ROUTES = [
   "/contact",
   "/coverage",
   "/unsubscribe",
-  "/enterprise/fleets",
   "/tours",
   "/tours/[country]",
   "/tours/[country]/[slug]",
@@ -83,18 +80,6 @@ const TRANSLATED_ROUTES = {
     en: "/partners",
     es: "/alianzas",
     it: "/partner",
-  },
-  "/destinations": {
-    pt: "/destinos",
-    en: "/destinations",
-    es: "/destinos",
-    it: "/destinazioni",
-  },
-  "/technology": {
-    pt: "/tecnologia",
-    en: "/technology",
-    es: "/tecnologia",
-    it: "/tecnologia",
   },
   /**
    * The editorial section — news and release notes (spec §1.1).
@@ -203,8 +188,8 @@ const PREFIX_KEYS = (Object.keys(pathnames) as AppPathname[])
  * correct — those live under a route whose slug is not translated.
  *
  * @example
- *   localizedPathname("pt", "technology")           // "/tecnologia"
- *   localizedPathname("pt", "/destinations")        // "/destinos"
+ *   localizedPathname("pt", "updates")              // "/novidades"
+ *   localizedPathname("pt", "/updates/[slug]")      // "/novidades/[slug]"
  *   localizedPathname("pt", "tours/portugal/x")     // "/tours/portugal/x"
  */
 export function localizedPathname(locale: string, internalPathname: string): string {
@@ -224,20 +209,61 @@ export function localizedPathname(locale: string, internalPathname: string): str
 }
 
 /**
- * Routes that moved, and are answered with a permanent redirect.
+ * The URL of an internal pathname in one locale, prefix included. The home is
+ * `/pt`, never `/pt/`: the trailing slash would cost a second redirect.
+ */
+export function localePath(locale: string, internalPathname: string): string {
+  const localized = localizedPathname(locale, internalPathname);
+  return localized === "/" ? `/${locale}` : `/${locale}${localized}`;
+}
+
+/**
+ * Routes that moved or left, and are answered with a permanent redirect.
  *
- * `from` is the URL that is already indexed — the old, untranslated one.
+ * `from` holds every public slug that was ever indexed for the old page: one
+ * string when it was the same in the four locales, or one slug per locale.
  * `to` is the internal pathname it now lives at; the destination per locale is
  * derived from the map, so nobody writes a slug twice. next.config.ts turns
- * this into `redirects()`; the 301s are asserted in tests/e2e/routing.spec.ts.
+ * `movedRedirects()` into `redirects()`; tests/e2e/routing.spec.ts asserts the
+ * 301s.
  *
- * `/technology` keeps its internal name and only the *slug* moved, so `en` is
- * a no-op there and gets no redirect. `/enterprise/city-os` moved in all four.
+ * Technology, Destinations and Fleets left the site (operator, 2026-12-07,
+ * #1470): they sold infrastructure the Tuggi does not use. Their words left the
+ * route map and live only here now, and every old URL lands on the home of its
+ * locale. `/technology` and `/destinations` are listed twice on purpose: the
+ * translated slugs, and the internal one that answered under every locale
+ * prefix (and was indexed before the translation). `/enterprise/city-os` is
+ * the address Destinations had before it.
  */
 export const MOVED_ROUTES = [
-  { from: "/technology", to: "/technology" },
-  { from: "/enterprise/city-os", to: "/destinations" },
-] as const satisfies readonly { from: string; to: StaticAppPathname }[];
+  { from: { pt: "/tecnologia", en: "/technology", es: "/tecnologia", it: "/tecnologia" }, to: "/" },
+  { from: "/technology", to: "/" },
+  { from: { pt: "/destinos", en: "/destinations", es: "/destinos", it: "/destinazioni" }, to: "/" },
+  { from: "/destinations", to: "/" },
+  { from: "/enterprise/city-os", to: "/" },
+  { from: "/enterprise/fleets", to: "/" },
+] as const satisfies readonly { from: PathnameEntry; to: StaticAppPathname }[];
+
+/**
+ * The 301s of `MOVED_ROUTES`, one per source URL. Each locale-prefixed slug goes
+ * to the destination in that locale. The un-prefixed slug exists so an old bare
+ * link resolves in one hop instead of taking the middleware's locale redirect
+ * first, and it lands in the default locale. A source that is already its own
+ * destination gets no rule.
+ */
+export function movedRedirects(): { source: string; destination: string }[] {
+  const rules = new Map<string, string>();
+  for (const { from, to } of MOVED_ROUTES) {
+    for (const locale of LOCALES) {
+      const slug = localizeEntry(from, locale);
+      rules.set(`/${locale}${slug}`, localePath(locale, to));
+      if (!rules.has(slug)) rules.set(slug, localePath(DEFAULT_LOCALE, to));
+    }
+  }
+  return [...rules]
+    .filter(([source, destination]) => source !== destination)
+    .map(([source, destination]) => ({ source, destination }));
+}
 
 /**
  * Routes whose page left the site for another product, answered with a permanent redirect to it.

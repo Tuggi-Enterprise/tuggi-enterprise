@@ -114,11 +114,10 @@ function localeUrl(locale: string, pagePath: string): string {
   return slug === "/" ? `/${locale}` : `/${locale}${slug}`;
 }
 
-/** The 8 pages the audit covered. */
+/** The pages the audit covered. `/technology` was the eighth until it left the site in #1470. */
 const AUDITED_PAGES = [
   "",
   "/drive",
-  "/technology",
   "/purpose",
   "/coverage",
   "/contact",

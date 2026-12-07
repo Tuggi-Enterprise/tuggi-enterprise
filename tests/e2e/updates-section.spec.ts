@@ -930,7 +930,7 @@ test.describe("DS-LAYOUT-012 — the reading column has a measured ceiling", () 
  * point of half of this file.** The track used to carry the download call, and
  * that put two filled buttons of the SAME act in the same corner: the orange
  * `Baixar App` the header pins to every scroll and a cyan one 278 px below it.
- * Now the track carries a rail of internal navigation — three destinations the
+ * Now the track carries a rail of internal navigation — destinations the
  * menu already publishes, no tint of action, no button, no number — and the
  * call goes back to the end of the reading. So this block proves two things at
  * once and they pull in opposite directions: the rail has to be THERE (15-d)
@@ -1165,7 +1165,7 @@ test.describe("DS-LAYOUT-013 — the article occupies the rail", () => {
         );
 
         // The rail does not exist below the threshold — `DS-LAYOUT-013` regra
-        // 4. The three destinations are in the header and in the `FatFooter` at
+        // 4. The rail destinations are in the header and in the `FatFooter` at
         // this width, and a stack of links glued to the pager, which is
         // navigation itself, is a third menu.
         //

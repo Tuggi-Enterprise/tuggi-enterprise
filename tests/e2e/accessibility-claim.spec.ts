@@ -32,8 +32,8 @@ import { A11Y_SITE_AUDIT_DATE } from "../../src/lib/product-facts";
  * adequate contrast with no subject and no date, which is the widest claim
  * available — a reader attributes it to everything the company ships, app
  * included, and the app still measures 2.70:1 on its primary CTA (#145).
- * `CityOS.Accessibility.desc` went further and declared conformance to a
- * standard, which WCAG 2.1 §5.2.4 makes all-or-nothing: one failed criterion
+ * `CityOS.Accessibility.desc` (gone with /destinations in #1470) went further
+ * and declared conformance to a standard, which WCAG 2.1 §5.2.4 makes all-or-nothing: one failed criterion
  * on one page in scope brings the whole declaration down, and the site has
  * four findings open.
  *
@@ -139,13 +139,6 @@ const OTHER_SURFACES: RegExp[] = [
   /\bCMS\b/,
 ];
 
-/** Routing, which is a third party's job — BR-MAPA-005. */
-const ROUTING_WORDS: RegExp[] = [
-  /\bnavega\w*|\bnavigat\w*|\bnavigazion\w*/i,
-  /turn-?by-?turn/i,
-  /\brotas?\b|\brutas?\b|\brotte\b|\broutes?\b/i,
-];
-
 function hits(patterns: RegExp[], text: string): string[] {
   return patterns.flatMap((pattern) => {
     const match = text.match(pattern);
@@ -173,14 +166,6 @@ interface StandardNamingEntry {
  * that goes through BR-COMUNICACAO-006, not a copy tweak.
  */
 const STANDARD_NAMING: Record<string, StandardNamingEntry> = {
-  "CityOS.Accessibility.desc": {
-    kind: "compromisso",
-    why:
-      "The /destinations pitch. 'Projetamos seguindo as WCAG 2.1 AA' is what " +
-      "we do, not a state the product is in — it replaced 'Compatível com " +
-      "WCAG 2.1 AA', a conformance declaration this site cannot make while " +
-      "findings 6, 7 and 8 of the August audit are open (item 3).",
-  },
   "Legal.Accessibility.s1Title": {
     kind: "compromisso",
     why:
@@ -316,7 +301,7 @@ test.describe("DS-COPY-008 — a standard is named with a verb of practice, neve
   // VoiceOver and TalkBack are third-party products, not standards, and
   // DS-COPY-008's 4th edge case keeps them.
   test("DS-COPY-008 (4th edge case): compatibility with a third-party product stays", () => {
-    for (const key of ["CityOS.Accessibility.Panel.feat1Desc", "Legal.Accessibility.s1Item2"]) {
+    for (const key of ["Legal.Accessibility.s1Item2"]) {
       const withStateWord: string[] = [];
 
       for (const locale of LOCALES) {
@@ -465,34 +450,6 @@ test.describe("BR-COMUNICACAO-006 — a fact names its surface and carries its d
             "stale one language at a time.",
         ).not.toContain(A11Y_SITE_AUDIT_DATE);
       }
-    });
-  }
-});
-
-/* ---------------------------------------------------------------------------
- * 4. BR-MAPA-005 in the accessibility pitch
- * ------------------------------------------------------------------------- */
-
-/**
- * The /destinations sentence used to sell "navegação 'Audio-first'" — the
- * second divergence BR-COMUNICACAO-004 recorded, because BR-MAPA-005 says the
- * Tuggi does not route and Google Maps, Waze and Apple Maps are partners.
- *
- * Scoped to this one key, and that scope is the finding: the *other*
- * accessibility strings talk about navigating an interface with a screen
- * reader, which is the same word and the opposite meaning. A sitewide ban on
- * "navegação" would delete `Legal.Accessibility.s1Item2`.
- */
-test.describe("BR-MAPA-005 — the accessibility pitch does not sell routing", () => {
-  for (const locale of LOCALES) {
-    test(`BR-MAPA-005: CityOS.Accessibility.desc claims no navigation in ${locale}.json`, () => {
-      const value = flatMessages(locale).get("CityOS.Accessibility.desc")!;
-      expect(
-        hits(ROUTING_WORDS, value),
-        "BR-COMUNICACAO-004 divergence 2. The audio experience describes the " +
-          "surroundings; it does not take the tourist anywhere. Routing belongs " +
-          "to the map app already open on the windscreen (BR-MAPA-005).",
-      ).toEqual([]);
     });
   }
 });

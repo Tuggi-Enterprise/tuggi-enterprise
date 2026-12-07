@@ -329,7 +329,7 @@ export default async function UpdateArticlePage({
             a list.
 
             `hidden xl:block`, so below 1280 px it is NOT RENDERED — not hidden.
-            The three destinations are already in the header and in the
+            The rail destinations are already in the header and in the
             `FatFooter` at that viewport, and a stack of links glued to the
             pager, which is itself navigation, is a third menu. That is the
             second leg of `DS-LAYOUT-013` regra 4: content of the page falls

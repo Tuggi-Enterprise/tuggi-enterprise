@@ -1,7 +1,7 @@
 /**
  * The main menu, as data.
  *
- * Spec: docs/design/spec-template-segmento-2026-08.md §8. Six flat items, in
+ * Spec: docs/design/spec-template-segmento-2026-08.md §8. Flat items, in
  * this order, and the "Plataforma" grouper is gone: it opened on
  * `onMouseEnter` (which does not exist on touch, so it opened by itself while
  * scrolling) and it hid three destinations behind an abstract label.
@@ -44,8 +44,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
   // Partners is the Locais portal since #990: the site's own partnership page is gone and its
   // URLs answer 301 there (`EXTERNAL_ROUTES` in src/i18n/pathnames.ts).
   { labelKey: "navPartners", href: PARTNER_PORTAL_URL, published: true },
-  { labelKey: "navDestinations", href: "/destinations", published: true },
-  { labelKey: "navTech", href: "/technology", published: true },
   // "Plans" is the visible label and has been for a while; the slug is still
   // /drive and moves in its own card, with its own 301s (spec §8.3).
   { labelKey: "navPlans", href: "/drive", published: true },
@@ -57,14 +55,14 @@ export const NAV_ITEMS: readonly NavItem[] = [
 export const VISIBLE_NAV_ITEMS = NAV_ITEMS.filter((item) => item.published);
 
 /**
- * The three destinations the rail of an editorial article carries —
+ * The destinations the rail of an editorial article carries —
  * `DS-COMPONENTE-059`, in this order.
  *
  * They answer the sequence a reader who just finished a piece about the product
- * is in: what it is (`/tours`), where it works (`/destinations`) and what it
- * costs (`/drive`). `/partners` is another audience, `/purpose` answers "why"
- * and is not a decision, and `/technology` answers "how" — which is what the
- * article just did, so sending the reader there is sending them to re-read.
+ * is in: what it is (`/tours`) and what it costs (`/drive`). "Where it works"
+ * was `/destinations`, which left the site with #1470 (operator, 2026-12-07).
+ * `/partners` is another audience and `/purpose` answers "why", which is not a
+ * decision.
  *
  * Derived from `VISIBLE_NAV_ITEMS` and never typed out, which is the whole
  * point: the label of a rail link is the `Header.nav*` the menu already
@@ -76,7 +74,7 @@ export const VISIBLE_NAV_ITEMS = NAV_ITEMS.filter((item) => item.published);
  * The order is the one of this list, not the one of the menu: the menu is
  * ordered by the site's own hierarchy and the rail by the reader's decision.
  */
-const ARTICLE_RAIL_HREFS: readonly StaticAppPathname[] = ["/tours", "/destinations", "/drive"];
+const ARTICLE_RAIL_HREFS: readonly StaticAppPathname[] = ["/tours", "/drive"];
 
 export const ARTICLE_RAIL_ITEMS: readonly (NavItem & { href: StaticAppPathname })[] =
   ARTICLE_RAIL_HREFS.map((href) => VISIBLE_NAV_ITEMS.find((item) => item.href === href)).filter(

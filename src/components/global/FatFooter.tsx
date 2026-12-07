@@ -14,7 +14,7 @@ export function FatFooter() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8">
           
           {/* Logo & Manifesto column */}
-          <div className="lg:col-span-4 flex flex-col space-y-6 lg:pr-8">
+          <div className="lg:col-span-6 flex flex-col space-y-6 lg:pr-8">
             <Link href="/" className="inline-block focus:outline-none focus-visible:ring-2 focus-visible:ring-tuggi-primary-text rounded-sm w-max">
               <Image
                 src="/images/logo_tuggi_full_white.png"
@@ -46,23 +46,7 @@ export function FatFooter() {
             <FooterStoreBadges />
           </div>
 
-          {/* Column 2: Enterprise (B2B/B2G) */}
-          <div className="lg:col-span-2 flex flex-col">
-            <h3 className="text-xs font-bold tracking-widest text-white uppercase mb-6">
-              {t("enterprise")}
-            </h3>
-            <Link href="/destinations" className="text-sm text-slate-400 hover:text-white transition-colors duration-200 block mb-3 focus-visible:ring-2 focus-visible:ring-tuggi-primary-text focus:outline-none rounded-sm w-max">
-              {t("destinations")}
-            </Link>
-            <Link href="/enterprise/fleets" className="text-sm text-slate-400 hover:text-white transition-colors duration-200 block mb-3 focus-visible:ring-2 focus-visible:ring-tuggi-primary-text focus:outline-none rounded-sm w-max">
-              {t("fleets")}
-            </Link>
-            <Link href="/technology" className="text-sm text-slate-400 hover:text-white transition-colors duration-200 block mb-3 focus-visible:ring-2 focus-visible:ring-tuggi-primary-text focus:outline-none rounded-sm w-max">
-              {t("technology")}
-            </Link>
-          </div>
-
-          {/* Column 3: Institutional */}
+          {/* Column 2: Institutional */}
           <div className="lg:col-span-2 flex flex-col">
             <h3 className="text-xs font-bold tracking-widest text-white uppercase mb-6">
               {t("institutional")}
@@ -87,7 +71,7 @@ export function FatFooter() {
             </Link>
           </div>
 
-          {/* Column 4: Trust Center & Compliance */}
+          {/* Column 3: Trust Center & Compliance */}
           <div className="lg:col-span-2 flex flex-col">
             <h3 className="text-xs font-bold tracking-widest text-white uppercase mb-6">
               {t("trustCenter")}

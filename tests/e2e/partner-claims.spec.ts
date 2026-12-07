@@ -16,7 +16,8 @@ import { localizedPathname } from "../../src/i18n/pathnames";
  * decision exists, and the claims below were all published on
  * /enterprise/fleets, /enterprise/city-os, /technology,
  * /trust-center/security-sla and /trust-center/data-deletion until they were
- * removed. This spec is the tripwire: it fails if any of them comes back, in
+ * removed. The three partner pages left the site whole with #1470 (operator,
+ * 2026-12-07) and answer 301 to the home. This spec is the tripwire: it fails if any of them comes back, in
  * source or in what the server actually renders.
  *
  * BR-B2B-009 is the mirror image: wholesale — packages, lots, volume
@@ -1081,34 +1082,6 @@ const CLAIM_FAMILIES: ClaimFamily[] = [
           "the only hit in the contract.",
       },
       {
-        keys: ["Fleets.Financial.col2Desc"],
-        why:
-          "Rolling QR displays out across the counter network is BR-B2B-010 item 1 " +
-          "and BR-B2B-001: the establishment becomes a distribution point. Nothing " +
-          "is acquired, licensed or paid for.",
-      },
-      {
-        keys: ["Fleets.ESG.title"],
-        why:
-          "Reported, not removed. It says the rollout is frictionless and asserts " +
-          "no purchase, no licence and no figure, and it is the section's only " +
-          "heading — cutting it needs copy from `design`, which is the one thing a " +
-          "removal must not invent.",
-      },
-      {
-        keys: ["CityOS.Animator.deployButton"],
-        why:
-          "A CMS mock-up button: the Tuggi operator publishing a POI to the grid, " +
-          "not a partner standing anything up.",
-      },
-      {
-        keys: ["Fleets.Financial.col3Desc"],
-        why:
-          'The Italian "acquisti" there is the *traveller\'s* purchases feeding the ' +
-          "partner's revenue share — BR-B2B-007 item 4 and BR-B2B-005, the one " +
-          "money flow the rules do back, and it runs outwards.",
-      },
-      {
         keys: [
           "Drive.Pricing.pass1Action",
           "Drive.Pricing.pass2Action",
@@ -1134,7 +1107,7 @@ const CLAIM_FAMILIES: ClaimFamily[] = [
         keys: ["Segments.commercial.lead"],
         why:
           "The Italian verb of buying, and the buyer is the *traveller* — the same " +
-          "fact and the same money flow as Fleets.Financial.col3Desc above " +
+          "money flow as the pass waiver above " +
           "(BR-B2B-007 item 4, BR-B2B-005). The denial of investment this waiver " +
           "used to cover is gone: #316 cut it under BR-B2B-015 item 4, which bans " +
           "it in letter, and the sentence now states the revenue share and nothing " +
@@ -1188,15 +1161,6 @@ const CLAIM_FAMILIES: ClaimFamily[] = [
     ],
     waivers: [
       {
-        keys: ["CityOS.Hero.subtitle"],
-        why:
-          "Reported, not removed. It claims the product lines up with an external " +
-          "framework's pillars (technology, sustainability, accessibility, data), " +
-          "which is positioning — not a zone, a narrative or a curation decision " +
-          "handed to the city. Cutting it needs a new sentence, so it goes to " +
-          "`produto` instead of being rewritten here.",
-      },
-      {
         keys: ["Legal.Security.title"],
         why: "The page's own heading, about Tuggi's governance of Tuggi.",
       },
@@ -1225,29 +1189,19 @@ const LOCALES = fs
 
 /** The message namespaces the partner pages read from. */
 const PARTNER_NAMESPACES = [
-  "Fleets",
-  "CityOS",
-  "Technology",
-  // `Partners`, the hub's own copy (#195), left with the hub in #990.
+  // `Partners`, the hub's own copy (#195), left with the hub in #990. `Fleets`,
+  // `CityOS`, `Technology` and their SEO namespaces left with their pages in #1470.
   "Segments",
-  "SEO_FLEETS",
-  "SEO_CITY_OS",
 ];
 
 /**
- * The three partner surfaces, as **internal** pathnames — the keys of the
- * route map in src/i18n/pathnames.ts. The public slug differs per locale
- * (/pt/destinos, /it/destinazioni), so the URL is resolved below rather than
- * written here: a test that hard-codes the old URL would still pass through
- * the 301 and stop checking the page it names.
+ * The partner surfaces the site serves, as **internal** pathnames — the keys of
+ * the route map in src/i18n/pathnames.ts, resolved per locale below. None today:
+ * the hub left for the Locais portal in #990 (its copy is checked in
+ * tuggi-places), and Fleets, Destinations and Technology left the site in #1470.
+ * A partner page that comes back enters here.
  */
-const PARTNER_PAGES = [
-  // The hub of #195 was here until #990 turned `/partners` into a 301 to the
-  // Locais portal, whose copy is checked in tuggi-places.
-  "/enterprise/fleets",
-  "/destinations",
-  "/technology",
-];
+const PARTNER_PAGES: string[] = [];
 
 /** The public URL of an internal pathname, for one locale. */
 function localeUrl(locale: string, pagePath: string): string {
@@ -1344,23 +1298,9 @@ function codeSourceFiles(): Haystack[] {
   return [...code, ...partnerMessages()];
 }
 
-/** The blocks and routes that make up the three partner pages, plus their messages. */
+/** What still speaks to a partner: /llms.txt, plus the partner messages. */
 function partnerSourceFiles(): Haystack[] {
-  const blocks = path.join(SRC, "components/blocks");
-  const files = fs
-    .readdirSync(blocks)
-    .filter((name) => /^(Fleets|CityOS|Tech)/.test(name))
-    .map((name) => path.join(blocks, name));
-
-  files.push(
-    ...walk(path.join(SRC, "app/[locale]/enterprise")),
-    // The City OS route moved out of /enterprise and is served at
-    // /destinations, with a 301 per locale. Same page, same claims to guard:
-    // this scope follows the file, it does not shrink with it.
-    ...walk(path.join(SRC, "app/[locale]/destinations")),
-    ...walk(path.join(SRC, "app/[locale]/technology")),
-    path.join(SRC, "app/llms.txt/route.ts"),
-  );
+  const files = [path.join(SRC, "app/llms.txt/route.ts")];
 
   const sources: Haystack[] = files.map((file) => ({
     label: path.relative(REPO_ROOT, file),
@@ -1564,19 +1504,6 @@ test.describe("BR-B2B-007 — partner-facing copy states only what a vigent rule
     }
   });
 
-  // BR-COMUNICACAO-003 item 1: no peça publishes a usage figure that does not
-  // come out of instrumentation, and a star rating is that figure drawn. The
-  // section this used to guard is gone with the satisfaction metric it
-  // promised; the guard stays, because the next fleets block would draw the
-  // same stars.
-  test("BR-COMUNICACAO-003: no fleets block renders a star rating", () => {
-    const blocks = path.join(SRC, "components/blocks");
-    for (const name of fs.readdirSync(blocks).filter((f) => f.startsWith("Fleets"))) {
-      const source = fs.readFileSync(path.join(blocks, name), "utf8");
-      expect(source, `${name} renders stars`).not.toMatch(/\bStar\b/);
-    }
-  });
-
   // Issue #147. The removed tagline was the only string on the site published
   // in English to every visitor, on every page, and it claimed contextual
   // routing (BR-MAPA-005). Its replacement has to exist in all four languages
@@ -1608,12 +1535,10 @@ test.describe("BR-B2B-007 — partner-facing copy states only what a vigent rule
 
   // CLAUDE.md §8: text a human reads is never hard-coded in a component, and
   // og:image:alt is read out loud by the same crawlers and readers as the
-  // rest. It was the last string on /enterprise/fleets living in the route
-  // file, in English for all four locales.
+  // rest. It was the last string on /enterprise/fleets (gone in #1470) living
+  // in the route file, in English for all four locales.
   const OG_ALT_PAGES: { path: string; key: string }[] = [
     { path: "", key: "Metadata.homeOgImageAlt" },
-    { path: "/enterprise/fleets", key: "SEO_FLEETS.ogImageAlt" },
-    { path: "/destinations", key: "SEO_CITY_OS.ogImageAlt" },
     { path: "/purpose", key: "SEO_PURPOSE.ogImageAlt" },
     { path: "/coverage", key: "SEO_COVERAGE.ogImageAlt" },
   ];

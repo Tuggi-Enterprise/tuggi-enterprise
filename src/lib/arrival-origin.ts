@@ -140,7 +140,7 @@ const segmentsOf = (entry: string | Record<string, string>): string[] =>
   (typeof entry === "string" ? [entry] : Object.values(entry)).map((path) => path.split("/")[1]);
 
 /** First path segments of each landing, the translated slugs read from the route map (SSOT). */
-const COVERAGE_SEGMENTS = new Set(["coverage", "tours", ...segmentsOf(pathnames["/destinations"])]);
+const COVERAGE_SEGMENTS = new Set(["coverage", "tours"]);
 const BLOG_SEGMENTS = new Set(["updates", ...segmentsOf(pathnames["/updates"])]);
 
 function decodedPath(pathname: string): string {

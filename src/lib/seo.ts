@@ -20,34 +20,20 @@
  * working: those live under a route whose slug is not translated.
  */
 import { routing } from "@/i18n/routing";
-import { localizedPathname } from "@/i18n/pathnames";
+import { localePath, localizedPathname } from "@/i18n/pathnames";
 
 const BASE_URL = "https://www.tuggi.app";
 
-/**
- * Returns the canonical path for a given locale + internal page path.
- *
- * Every locale is prefixed (localePrefix="always"), including the default,
- * because non-prefixed paths 404.
- *
- * @example
- *   localePath("en", "")             // "/en"
- *   localePath("es", "")             // "/es"
- *   localePath("en", "drive")        // "/en/drive"
- *   localePath("pt", "destinations") // "/pt/destinos"
- *   localePath("it", "technology")   // "/it/tecnologia"
- */
-function localePath(locale: string, pagePath: string): string {
-  const localized = localizedPathname(locale, pagePath);
-  return localized === "/" ? `/${locale}` : `/${locale}${localized}`;
-}
+// `localePath` is the canonical path for a locale and an internal page path,
+// prefix included (localePrefix="always": "/en", "/pt/novidades"). It lives
+// with the route map because next.config.ts builds the 301s with it too.
 
 /**
  * Builds the `alternates` object for Next.js Metadata.
  *
  * @param locale   - Current page locale (e.g. "en", "pt")
  * @param pagePath - INTERNAL path, without locale prefix (e.g. "", "drive",
- *                   "destinations", "trust-center/privacy-policy")
+ *                   "updates", "trust-center/privacy-policy")
  */
 export function buildAlternates(locale: string, pagePath = "") {
   const languages: Record<string, string> = {};
@@ -251,16 +237,16 @@ export const defaultRobots = { index: true, follow: true } as const;
  * Values are full URLs (unlike `buildAlternates` which uses relative paths for metadata).
  *
  * @param pagePath - INTERNAL path, without locale prefix (e.g. "", "drive",
- *                   "destinations")
+ *                   "updates")
  *
  * @example
- *   buildSitemapAlternates("destinations")
+ *   buildSitemapAlternates("updates")
  *   // {
- *   //   "en":        "https://www.tuggi.app/en/destinations",
- *   //   "es":        "https://www.tuggi.app/es/destinos",
- *   //   "pt":        "https://www.tuggi.app/pt/destinos",
- *   //   "it":        "https://www.tuggi.app/it/destinazioni",
- *   //   "x-default": "https://www.tuggi.app/en/destinations",
+ *   //   "en":        "https://www.tuggi.app/en/updates",
+ *   //   "es":        "https://www.tuggi.app/es/novedades",
+ *   //   "pt":        "https://www.tuggi.app/pt/novidades",
+ *   //   "it":        "https://www.tuggi.app/it/aggiornamenti",
+ *   //   "x-default": "https://www.tuggi.app/en/updates",
  *   // }
  */
 export function buildSitemapAlternates(pagePath = ""): Record<string, string> {

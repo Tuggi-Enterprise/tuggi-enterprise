@@ -177,7 +177,6 @@ const WAIVED: Waiver[] = [
   { file: "app/[locale]/r/[slug]/opengraph-image.tsx", texts: ["TUGGI"], reason: BRAND },
   { file: "app/[locale]/tours/[country]/[slug]/opengraph-image.tsx", texts: ["TUGGI"], reason: BRAND },
   { file: "app/[locale]/purpose/page.tsx", texts: ["TUGGI Manifesto"], reason: BRAND },
-  { file: "components/blocks/CityOSHero.tsx", texts: ["Tuggi - CITY OS"], reason: BRAND },
   { file: "components/blocks/DrivePricing.tsx", texts: ["Google Play"], reason: BRAND },
   { file: "components/blocks/PartnerHero.tsx", texts: ["TUGGI", "Tuggi"], reason: BRAND },
   // "by Tuggi" is the lockup of the partner page and is not translated (copy #1254, decision of the operator).
@@ -206,12 +205,6 @@ const WAIVED: Waiver[] = [
 
   // ── Drawings and mock instrument panels ──────────────────────────────────
   { file: "components/blocks/DriveHeroAnimator.tsx", texts: ["AV.", "TURÍSTICA"], reason: SCENE },
-  {
-    file: "components/blocks/CityOSHeroAnimator.tsx",
-    texts: ["38.7169°N", "9.1395°W", "50m"],
-    reason: SCENE,
-  },
-  { file: "components/blocks/TechHero.tsx", texts: ["geofence_trigger.json"], reason: SCENE },
 
   // ── Known debt, each with the card that closes it ────────────────────────
   // TechEngine's seven English strings were here until #193 deleted the
@@ -449,18 +442,8 @@ test.describe("what the server actually serves, in each locale", () => {
         messageAt(messages, "Purpose.Manifesto.quote"),
       );
       await expect(page.locator("blockquote")).not.toHaveAttribute("lang", "en");
-
-      await page.goto(`/${locale}${localizedPathname(locale, "/enterprise/fleets")}`);
-      await expect(
-        page.getByText(messageAt(messages, "Fleets.Hero.eyebrow"), { exact: true }),
-      ).toBeVisible();
-
-      await page.goto(`/${locale}${localizedPathname(locale, "/destinations")}`);
-      for (const key of ["title", "feat1Title", "feat1Desc", "feat3Desc"]) {
-        await expect(
-          page.getByText(messageAt(messages, `CityOS.Accessibility.Panel.${key}`), { exact: true }),
-        ).toBeVisible();
-      }
+      // The Fleets eyebrow and the Destinations panel were checked here too,
+      // until both pages left the site in #1470.
     });
   }
 
@@ -500,27 +483,5 @@ test.describe("what the server actually serves, in each locale", () => {
       expect(response.status(), `/${locale}/coverage/opengraph-image`).toBe(200);
       expect(response.headers()["content-type"]).toContain("image/png");
     }
-  });
-
-  test("DS-COPY-001: the fleets eyebrow fits 360px in the longest language", async ({ page }) => {
-    // The layout is approved in the longest translation, not in Portuguese:
-    // "Para flotas y empresas de alquiler" is 35 characters against 23 in
-    // English, inside a rounded-full pill with an icon.
-    await page.setViewportSize({ width: 360, height: 800 });
-    await page.goto(`/es${localizedPathname("es", "/enterprise/fleets")}`);
-
-    // The pill is the element whose whole text is the eyebrow — the icon next
-    // to it is an svg and contributes none.
-    const pill = page.getByText(messageAt(messagesFor("es"), "Fleets.Hero.eyebrow"), {
-      exact: true,
-    });
-    await expect(pill).toBeVisible();
-
-    const box = (await pill.boundingBox())!;
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(360);
-
-    const lineHeight = await pill.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight));
-    expect(box.height).toBeLessThan(3 * lineHeight);
   });
 });

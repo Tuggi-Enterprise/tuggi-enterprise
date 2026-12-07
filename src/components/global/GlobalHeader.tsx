@@ -63,7 +63,7 @@ export function GlobalHeader({ currentLocale }: { currentLocale: string }) {
   // They used to be English string literals inside pt, es and it documents —
   // a screen reader announced them with the page's voice (SC 3.1.2).
   const tA11y = useTranslations("A11y");
-  // With `pathnames` declared, this is the INTERNAL pathname ("/destinations"),
+  // With `pathnames` declared, this is the INTERNAL pathname ("/updates"),
   // not the URL the visitor sees — which is exactly what the locale switcher
   // needs: `<Link locale>` re-resolves the slug for the target language.
   const pathname = usePathname();
