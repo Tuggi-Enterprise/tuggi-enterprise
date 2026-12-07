@@ -1,6 +1,17 @@
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowRight, Check, MapPin } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  CircleCheck,
+  ClipboardList,
+  Clock,
+  FileText,
+  Link2,
+  Monitor,
+  Play,
+  Sparkles,
+} from "lucide-react";
 import { DownloadCta } from "./DownloadCta";
 import { PhoneFrame } from "./PhoneFrame";
 
@@ -8,11 +19,13 @@ import { PhoneFrame } from "./PhoneFrame";
  * The sections of the creators page (#1477, spec-site-home-e-criadores-2026-12
  * §5), in the page's order. Server components: every word is in the HTML.
  *
- * Cut from the spec until the route import is live in the Portal (BR-B2B-075
- * item 6): the hero's post-to-route drawing, the link door and its "in
- * minutes" seal. The door left is the map and the recording. The captures of
- * the app's route list and of a partner's brand exist only in Portuguese; the
- * other languages show the narrating guide and no brand crop (spec §3).
+ * The route import is live in the Portal (BR-ROTA-006 2.h), so the page says
+ * what BR-B2B-075 item 6 allows: paste your own link or text and the draft of
+ * the route shows up on the map within minutes, to review and send for
+ * approval. Never published, never someone else's post, never in the app.
+ * The captures of the app's route list and of a partner's brand exist only in
+ * Portuguese; the other languages show the narrating guide and no brand crop
+ * (spec §3).
  */
 
 /** The languages that have the capture of a partner's route in the app's list, and of the brand sheet. */
@@ -22,10 +35,9 @@ const H2 = "mb-4 text-3xl font-extrabold tracking-tight text-tuggi-dark sm:text-
 
 export function CreatorsHero() {
   const t = useTranslations("Creators");
-  const locale = useLocale();
   return (
     <section data-block="creators-hero" className="overflow-hidden bg-tuggi-bg pb-14 pt-8 lg:pb-24 lg:pt-16">
-      <div className="page-shell grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-16">
+      <div className="page-shell grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-14">
         <div className="max-w-2xl">
           <p className="mb-3 text-xs font-bold uppercase tracking-widest text-tuggi-primary-text sm:text-sm lg:mb-5">
             {t("Hero.eyebrow")}
@@ -39,43 +51,200 @@ export function CreatorsHero() {
           <DownloadCta placement="creators_hero" label={t("cta")} qr />
           <p className="mt-2.5 text-sm font-medium text-tuggi-slate">{t("micro")}</p>
         </div>
-        <div className="mx-auto hidden w-[260px] lg:block">
-          <PhoneFrame
-            src={`/images/app/home/${locale}/guide-narrating.webp`}
-            alt={t("Follower.altGuide")}
-            sizes="260px"
-          />
-        </div>
+        <PostToRoute />
       </div>
     </section>
   );
 }
 
-export function CreatorDoors() {
-  const t = useTranslations("Creators");
+/** The five stops of the drawn route, in the 300 x 150 box of its map. */
+const DRAWN_STOPS = [
+  [38, 118],
+  [92, 84],
+  [150, 96],
+  [204, 58],
+  [262, 78],
+] as const;
+
+/**
+ * The import, drawn (spec §5, row 1): one of the creator's posts becomes,
+ * within minutes, a draft route on the map. HTML and SVG with the words in
+ * i18n, hidden from screen readers, which read one sentence instead. The route
+ * card has no distance (BR-B2B-075 item 4) and no "with story" seal: the
+ * draft is not narrated yet.
+ */
+function PostToRoute() {
+  const t = useTranslations("Creators.Hero");
+  const stops = ["stop1", "stop2", "stop3"] as const;
   return (
-    <section data-block="creators-doors" className="bg-white py-16 lg:py-24">
+    <figure data-creators-illustration className="relative lg:h-[560px]">
+      <figcaption className="sr-only">{t("illustrationA11y")}</figcaption>
+      <div aria-hidden="true">
+        <div className="absolute left-1/2 top-1/2 hidden h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white lg:block" />
+        <div className="relative w-[66%] max-w-[264px] -rotate-2 lg:absolute lg:left-0 lg:top-2 lg:w-[248px] lg:-rotate-3">
+          <div className="rounded-2xl border border-gray-200 bg-white p-3.5 shadow-[0_20px_45px_-12px_rgba(11,18,32,0.3)]">
+            <div className="mb-3 flex items-center gap-2.5">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-amber-400 to-orange-600 text-sm font-bold text-white">
+                {t("postHandle").charAt(1).toUpperCase()}
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm font-bold leading-tight text-tuggi-dark">{t("postHandle")}</p>
+                <p className="text-xs text-tuggi-slate">{t("postSource")}</p>
+              </div>
+            </div>
+            <div className="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-emerald-300 via-teal-500 to-sky-700">
+              <span className="absolute left-3 top-3 rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-bold text-white">
+                {t("postTitle")}
+              </span>
+              <span className="grid h-11 w-11 place-items-center rounded-full bg-white/90 text-tuggi-dark">
+                <Play className="ml-0.5 h-5 w-5 fill-current" />
+              </span>
+            </div>
+            <p className="mt-3 text-sm leading-snug text-tuggi-dark">{t("postCaption")}</p>
+            <p className="mt-3 flex items-center gap-2 rounded-lg border border-gray-200 bg-tuggi-bg px-3 py-2 text-xs font-semibold text-tuggi-slate">
+              <Link2 className="h-3.5 w-3.5 shrink-0 text-tuggi-primary-text" />
+              <span className="truncate">{t("postLink")}</span>
+            </p>
+          </div>
+        </div>
+        <p className="absolute right-2 top-[120px] z-10 inline-flex items-center gap-1.5 rounded-full bg-tuggi-dark px-3.5 py-2 text-sm font-bold text-white shadow-lg lg:left-[236px] lg:right-auto lg:top-[150px]">
+          <Sparkles className="h-4 w-4 text-tuggi-secondary" />
+          {t("badge")}
+        </p>
+        <div className="relative z-[5] ml-auto mt-4 w-[88%] max-w-[320px] lg:absolute lg:bottom-0 lg:right-0 lg:mt-0 lg:w-[300px]">
+          <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_24px_50px_-12px_rgba(11,18,32,0.35)]">
+            <svg viewBox="0 0 300 150" className="block h-auto w-full" focusable="false">
+              <rect width="300" height="150" fill="#edf0f2" />
+              <path d="M196 -10 Q250 40 320 30 L320 -10 Z" fill="#d7ead2" />
+              <path d="M-10 150 Q60 128 130 150 Z" fill="#cfe6f3" />
+              <g stroke="#fff" strokeWidth="7" strokeLinecap="round" fill="none">
+                <path d="M-10 62 L310 96" />
+                <path d="M-10 132 L310 44" />
+                <path d="M70 -10 L112 160" />
+                <path d="M178 -10 L228 160" />
+              </g>
+              <path
+                d={`M${DRAWN_STOPS.map(([x, y]) => `${x} ${y}`).join(" L")}`}
+                fill="none"
+                stroke="var(--color-tuggi-primary)"
+                strokeWidth="4.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              {DRAWN_STOPS.map(([x, y], i) => (
+                <g key={i}>
+                  <circle cx={x} cy={y} r="11.5" fill="var(--color-tuggi-primary)" stroke="#fff" strokeWidth="3" />
+                  <text x={x} y={y + 4} textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#fff">
+                    {i + 1}
+                  </text>
+                </g>
+              ))}
+            </svg>
+            <div className="p-4">
+              <p className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800">
+                <CircleCheck className="h-3.5 w-3.5" />
+                {t("routeStatus")}
+              </p>
+              <p className="text-lg font-extrabold leading-snug text-tuggi-dark">{t("routeTitle")}</p>
+              <p className="text-sm text-tuggi-slate">{t("routeMeta")}</p>
+              <ol className="mt-3 flex flex-col gap-2 border-t border-gray-100 pt-3">
+                {stops.map((key, i) => (
+                  <li key={key} className="flex items-center gap-2.5 text-sm">
+                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-tuggi-primary text-xs font-bold text-white">
+                      {i + 1}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate font-semibold text-tuggi-dark">{t(key)}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+  );
+}
+
+const DOOR_CARD = "relative flex flex-col rounded-3xl bg-white p-6 lg:p-7";
+const DOOR_ICON = "mb-5 grid h-14 w-14 place-items-center rounded-2xl bg-tuggi-bg text-tuggi-primary-text";
+const DOOR_TITLE = "mb-2 text-xl font-extrabold text-tuggi-dark";
+const DOOR_TEXT = "mb-5 leading-relaxed text-tuggi-slate";
+const DOOR_SAMPLE = "rounded-xl border border-gray-200 bg-tuggi-bg px-3.5 py-3 text-sm text-tuggi-slate";
+
+/**
+ * The three ways in (spec §5, row 2), all three the import of BR-B2B-075 item
+ * 6: the link (the fastest), the text, and a PDF or a TXT or MD list. The band
+ * under them keeps "within minutes" next to the import and says the review
+ * happens on a computer.
+ */
+export function CreatorDoors() {
+  const t = useTranslations("Creators.Doors");
+  const cta = useTranslations("Creators");
+  return (
+    <section data-block="creators-doors" className="border-t border-gray-100 bg-white py-16 lg:py-24">
       <div className="page-shell">
-        <h2 className={H2}>{t("Doors.title")}</h2>
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="rounded-2xl border border-gray-200 bg-tuggi-bg p-6 lg:p-8">
-            <h3 className="mb-2 text-xl font-bold text-tuggi-dark">{t("Doors.mapTitle")}</h3>
-            <p className="mb-5 leading-relaxed text-tuggi-slate">{t("Doors.mapText")}</p>
-            <ul aria-hidden="true" className="flex flex-col gap-2">
-              {(["mapSample1", "mapSample2"] as const).map((key) => (
-                <li
-                  key={key}
-                  className="flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-tuggi-dark ring-1 ring-gray-200"
-                >
-                  <MapPin className="h-4 w-4 text-tuggi-primary-text" />
-                  {t(`Doors.${key}`)}
+        <div className="mb-10 max-w-2xl lg:mb-12">
+          <h2 className={H2}>{t("title")}</h2>
+          <p className="text-lg text-tuggi-slate">{t("lead")}</p>
+        </div>
+        <ul className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <li data-creators-door="link" className={`${DOOR_CARD} border-2 border-tuggi-primary shadow-lg`}>
+            <span className="absolute -top-3 left-6 rounded-full bg-tuggi-dark px-3 py-1 text-xs font-bold text-white">
+              {t("linkBadge")}
+            </span>
+            <span className={DOOR_ICON} aria-hidden="true">
+              <Link2 className="h-7 w-7" />
+            </span>
+            <h3 className={DOOR_TITLE}>{t("linkTitle")}</h3>
+            <p className={DOOR_TEXT}>{t("linkText")}</p>
+            <p aria-hidden="true" className={`${DOOR_SAMPLE} mt-auto flex items-center gap-2 font-semibold`}>
+              <Link2 className="h-4 w-4 shrink-0 text-tuggi-primary-text" />
+              <span className="truncate">{t("linkSample")}</span>
+            </p>
+          </li>
+          <li data-creators-door="text" className={`${DOOR_CARD} border border-gray-200`}>
+            <span className={DOOR_ICON} aria-hidden="true">
+              <ClipboardList className="h-7 w-7" />
+            </span>
+            <h3 className={DOOR_TITLE}>{t("textTitle")}</h3>
+            <p className={DOOR_TEXT}>{t("textText")}</p>
+            <p aria-hidden="true" className={`${DOOR_SAMPLE} mt-auto leading-relaxed`}>
+              {t("textSample1")}
+              <br />
+              {t("textSample2")}
+              <br />
+              {t("textSample3")}
+            </p>
+          </li>
+          <li data-creators-door="file" className={`${DOOR_CARD} border border-gray-200`}>
+            <span className={DOOR_ICON} aria-hidden="true">
+              <FileText className="h-7 w-7" />
+            </span>
+            <h3 className={DOOR_TITLE}>{t("fileTitle")}</h3>
+            <p className={DOOR_TEXT}>{t("fileText")}</p>
+            <ul aria-hidden="true" className="mt-auto flex flex-col gap-2">
+              {(["fileSample1", "fileSample2"] as const).map((key) => (
+                <li key={key} className={`${DOOR_SAMPLE} flex items-center gap-2 font-semibold`}>
+                  <FileText className="h-4 w-4 shrink-0 text-tuggi-primary-text" />
+                  <span className="truncate">{t(key)}</span>
                 </li>
               ))}
             </ul>
-          </div>
-          <div className="flex flex-col justify-center gap-6 rounded-2xl border border-gray-200 p-6 lg:p-8">
-            <p className="text-lg leading-relaxed text-tuggi-slate">{t("Doors.computer")}</p>
-            <DownloadCta placement="creators_doors" label={t("cta")} />
+          </li>
+        </ul>
+        <div className="mt-10 flex flex-col gap-6 rounded-3xl bg-tuggi-bg p-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+          <ul className="flex flex-col gap-3 text-tuggi-dark">
+            <li className="flex items-start gap-3">
+              <Clock className="mt-0.5 h-5 w-5 shrink-0 text-tuggi-primary-text" aria-hidden="true" />
+              <span>{t("minutes")}</span>
+            </li>
+            <li className="flex items-start gap-3">
+              <Monitor className="mt-0.5 h-5 w-5 shrink-0 text-tuggi-primary-text" aria-hidden="true" />
+              <span>{t("computer")}</span>
+            </li>
+          </ul>
+          <div className="shrink-0">
+            <DownloadCta placement="creators_doors" label={cta("cta")} />
           </div>
         </div>
       </div>

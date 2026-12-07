@@ -12,10 +12,8 @@ import {
 import { FaqSection } from "@/components/blocks/FaqSection";
 import { FinalCta } from "@/components/blocks/FinalCta";
 import { buildAlternates, buildOpenGraph, buildTwitterCard, defaultRobots } from "@/lib/seo";
-import { CREATORS_PAGE_PUBLISHED } from "@/lib/creators-page";
+import { CREATORS_FAQ_COUNT, CREATORS_PAGE_PUBLISHED } from "@/lib/creators-page";
 
-/** How many questions `Creators.FAQ` carries; the FAQPage JSON-LD reads the same number. */
-const CREATORS_FAQ_COUNT = 6;
 
 export async function generateMetadata({
   params,
@@ -31,7 +29,7 @@ export async function generateMetadata({
     title,
     description,
     alternates: buildAlternates(locale, "/creators"),
-    // Out of the index while the page is off (src/lib/creators-page.ts).
+    // Out of the index while the page is off (src/lib/creators-page.ts, BR-B2B-075 item 7).
     robots: CREATORS_PAGE_PUBLISHED ? defaultRobots : { index: false, follow: true },
     openGraph: buildOpenGraph({ title, description, locale, pagePath: "/creators" }),
     twitter: buildTwitterCard({ title, description }),

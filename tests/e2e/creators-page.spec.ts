@@ -1,16 +1,17 @@
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { CREATORS_PAGE_PUBLISHED } from "../../src/lib/creators-page";
+import { CREATORS_FAQ_COUNT, CREATORS_PAGE_PUBLISHED } from "../../src/lib/creators-page";
 
 /**
  * The creators page (#1477, spec-site-home-e-criadores-2026-12 §5) and its one
- * switch. BR-B2B-075 item 7: until the route import is live the page exists
- * only off the menu, the footer and the sitemap, behind a switch that is off.
+ * switch. BR-B2B-075 item 7: the page goes public only with the route import
+ * live; before that it lived off the menu, the footer and the sitemap. The
+ * switch is on since 2026-12-07, and the page says what item 6 allows about
+ * the import.
  *
  * The switch tests read the constant and assert the state it promises, so the
- * same file proves the page hidden today and public on the day the constant
- * flips, with nothing else to edit.
+ * same file proves either state with nothing else to edit.
  */
 
 const LOCALES = ["pt", "en", "es", "it"] as const;
@@ -50,7 +51,7 @@ test.describe("#1477: the page answers at its four slugs", () => {
       const html = await response.text();
       const visible = visibleText(html);
       const messages = messagesFor(locale) as { Creators: Record<string, Record<string, string>> };
-      for (let i = 1; i <= 6; i++) {
+      for (let i = 1; i <= CREATORS_FAQ_COUNT; i++) {
         expect(visible).toContain(messages.Creators.FAQ[`q${i}`]);
         expect(visible).toContain(messages.Creators.FAQ[`a${i}`]);
       }
@@ -60,7 +61,25 @@ test.describe("#1477: the page answers at its four slugs", () => {
       const faq = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
         .map((match) => JSON.parse(match[1]))
         .find((schema) => schema["@type"] === "FAQPage");
-      expect(faq.mainEntity).toHaveLength(6);
+      expect(faq.mainEntity).toHaveLength(CREATORS_FAQ_COUNT);
+    });
+
+    test(`BR-B2B-075 item 6: ${SLUG[locale]} tells the import, drawn and in the three doors`, async ({ page }) => {
+      await page.goto(SLUG[locale]);
+      const messages = messagesFor(locale) as { Creators: Record<string, Record<string, string>> };
+      const { Hero, Doors } = messages.Creators;
+      const hero = page.locator('[data-block="creators-hero"]');
+      await expect(hero).toContainText(Hero.lead);
+      // The drawing is hidden from screen readers, which read one sentence instead.
+      const drawing = hero.locator("[data-creators-illustration]");
+      await expect(drawing.locator("figcaption")).toHaveText(Hero.illustrationA11y);
+      await expect(drawing.locator('[aria-hidden="true"]').first()).toContainText(Hero.badge);
+      const doors = page.locator('[data-block="creators-doors"] [data-creators-door]');
+      await expect(doors).toHaveCount(3);
+      await expect(doors.nth(0)).toContainText(Doors.linkTitle);
+      await expect(doors.nth(1)).toContainText(Doors.textTitle);
+      await expect(doors.nth(2)).toContainText(Doors.fileTitle);
+      await expect(page.locator('[data-block="creators-doors"]')).toContainText(Doors.minutes);
     });
   }
 
@@ -106,7 +125,7 @@ test.describe(`#1477 switch (CREATORS_PAGE_PUBLISHED = ${CREATORS_PAGE_PUBLISHED
 
 test.describe("BR-B2B-075, verification note: what the creator strings never say", () => {
   for (const locale of LOCALES) {
-    test(`${locale}.json: no commission figure, no "forever", no subscription, no paste-a-link before the import`, () => {
+    test(`${locale}.json: no commission figure, no "forever", no subscription, nothing above the import ceiling`, () => {
       const offenders: string[] = [];
       for (const [key, value] of creatorStrings(locale)) {
         if (/%|R\$|€|US\$/.test(value)) offenders.push(`${key}: currency or percent`);
@@ -115,11 +134,10 @@ test.describe("BR-B2B-075, verification note: what the creator strings never say
         if (/para sempre|forever|para siempre|per sempre/i.test(value)) offenders.push(`${key}: forever`);
         if (/assinatura|subscription|suscripci|abbonament/i.test(value)) offenders.push(`${key}: subscription`);
         if (/\b(km|metros|meters|metri|miles|milhas|millas|miglia)\b/i.test(value)) offenders.push(`${key}: distance unit`);
-        // Item 6: until the import is live, no surface pastes a link or a post.
-        if (/\b(col[ae]\w*|paste\w*|peg[ae]\w*|incoll\w*)\b[^.]{0,40}\b(link|post|enlace|publicaci)/i.test(value))
-          offenders.push(`${key}: paste a link`);
-        if (/importa\w*|import\w*|em minutos|in minutes|en minutos|in pochi minuti/i.test(value))
-          offenders.push(`${key}: import`);
+        // Item 6, the import's ceiling: minutes, never seconds or "right away"; only Instagram, TikTok and a blog.
+        if (/segundos|seconds|secondi|na hora|instantly|right away|al instante|all'istante/i.test(value))
+          offenders.push(`${key}: faster than minutes`);
+        if (/youtube|facebook|pinterest|kwai|twitter|threads/i.test(value)) offenders.push(`${key}: another network`);
       }
       expect(offenders).toEqual([]);
     });

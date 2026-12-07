@@ -965,6 +965,13 @@ const CLAIM_FAMILIES: ClaimFamily[] = [
     ],
     waivers: [
       {
+        keys: ["Creators.Doors.lead"],
+        why:
+          "The idiom \"start from scratch\" (pt \"do zero\", es \"de cero\", it \"da zero\"): " +
+          "none of the three ways in asks the creator to begin with nothing. No " +
+          "availability, precision or safety is claimed (#1477).",
+      },
+      {
         keys: ["Legal.Terms"],
         why:
           "The contract, and the words point the other way there: s3Item1 declines " +

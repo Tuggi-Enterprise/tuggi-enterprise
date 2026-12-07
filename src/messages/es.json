@@ -1018,14 +1018,38 @@
     "Hero": {
       "eyebrow": "Para creadores de contenido de viajes, guías turísticos y conductores",
       "title": "Tus consejos se convierten en rutas narradas. Las compras de quien llega por ti te dan comisión.",
-      "lead": "Crea la ruta en el mapa o grábala con la app. Cuando se aprueba, Tuggi narra cada parada a quien la sigue con la guía encendida."
+      "lead": "Pega el enlace de una publicación tuya y, en minutos, el borrador de la ruta aparece en el mapa para que lo revises. Cuando se aprueba, Tuggi narra cada parada a quien la sigue con la guía encendida.",
+      "illustrationA11y": "Ilustración: un vídeo de Instagram con 5 paradas en Gramado se convierte, en minutos, en el borrador de una ruta en el mapa.",
+      "postHandle": "@anaserra",
+      "postSource": "Vídeo de Instagram",
+      "postTitle": "5 paradas en Gramado",
+      "postCaption": "El centro de Gramado a pie, en 5 paradas. Guárdalo para no olvidarlo.",
+      "postLink": "instagram.com/reel/…",
+      "badge": "en minutos",
+      "routeStatus": "Borrador para revisar",
+      "routeTitle": "Centro de Gramado a pie",
+      "routeMeta": "5 paradas · a pie",
+      "stop1": "Praça Major Nicoletti",
+      "stop2": "Rua Coberta",
+      "stop3": "Igreja São Pedro"
     },
     "Doors": {
       "title": "Empieza por lo que ya tienes",
-      "mapTitle": "Créala en el mapa o grábala por el camino",
-      "mapText": "Marca las paradas en el mapa del Portal de socio o graba la ruta con la app mientras haces el recorrido.",
-      "mapSample1": "1 · Praça Major Nicoletti",
-      "mapSample2": "2 · Rua Coberta",
+      "lead": "Ninguna de las tres formas te pide empezar de cero.",
+      "linkBadge": "La más rápida",
+      "linkTitle": "Pega el enlace de tu publicación",
+      "linkText": "Una publicación o un reel tuyo en Instagram, un vídeo tuyo en TikTok o una página de tu blog. Recibes el borrador de la ruta en el mapa para revisarlo y completarlo.",
+      "linkSample": "tiktok.com/@tunombre/video/…",
+      "textTitle": "Pega el texto",
+      "textText": "El pie de foto, la lista de tus notas o el itinerario que envías a tus clientes.",
+      "textSample1": "1. Praça Major Nicoletti",
+      "textSample2": "2. Rua Coberta",
+      "textSample3": "3. Igreja São Pedro…",
+      "fileTitle": "Sube un PDF o una lista",
+      "fileText": "Tu guía o e-book en PDF, o una lista de lugares en un archivo TXT o MD.",
+      "fileSample1": "ruta-gramado.pdf",
+      "fileSample2": "lugares-favoritos.txt",
+      "minutes": "En minutos, el borrador de la ruta aparece para que lo revises.",
       "computer": "Lo revisas en el ordenador, en el Portal de socio, ajustas cada parada en el mapa y lo envías para aprobación."
     },
     "Follower": {
@@ -1077,7 +1101,7 @@
       "s1Other": "Si eres guía, conductor o difundes Tuggi sin publicar rutas, abre el menú del Pasaporte y toca Sé un socio Tuggi.",
       "s2Where": "En el ordenador",
       "s2Title": "Crea tu ruta",
-      "s2Text": "En el Portal de socio, marca las paradas en el mapa y envía la ruta para aprobación. Si prefieres, grábala con la app.",
+      "s2Text": "En el Portal de socio, pega el enlace de la publicación o el texto, o sube un PDF. Después revisa las paradas en el mapa y envía la ruta para aprobación.",
       "s3Where": "En tu bio",
       "s3Title": "Comparte tu enlace",
       "s3Text": "Pon tuggi.app/@tunombre en tu bio. Quien llega por él queda vinculado a ti."
@@ -1101,14 +1125,16 @@
       "a3": "No. Pedirlo, ser aprobado, tener el enlace y la página y publicar rutas no se cobra, y no hay plan ni cuota mensual para entrar.",
       "q4": "¿Necesito tener una empresa?",
       "a4": "No. Puedes pedirlo como persona, con un documento oficial de tu país, o como empresa, con su número de registro. En Brasil, con CPF o CNPJ.",
-      "q5": "¿En qué idiomas se narra mi ruta?",
-      "a5": "Escribes la ruta en un idioma. Cuando se aprueba, Tuggi traduce el texto y produce el audio a partir de él, para que quien la sigue la escuche en su idioma.",
-      "q6": "¿Cuánto tarda la ruta en publicarse?",
-      "a6": "No hay un plazo fijo. Una persona del equipo revisa cada ruta antes de publicarla y, si hay que cambiar algo, recibes el motivo por escrito."
+      "q5": "¿Puedo importar la publicación de otra persona?",
+      "a5": "No. La importación es para tu contenido: una publicación o un reel tuyo en Instagram, un vídeo tuyo en TikTok, una página de tu blog, o un texto, un PDF o una lista que escribiste tú.",
+      "q6": "¿En qué idiomas se narra mi ruta?",
+      "a6": "Escribes la ruta en un idioma. Cuando se aprueba, Tuggi traduce el texto y produce el audio a partir de él, para que quien la sigue la escuche en su idioma.",
+      "q7": "¿Cuánto tarda la ruta en publicarse?",
+      "a7": "No hay un plazo fijo. Una persona del equipo revisa cada ruta antes de publicarla y, si hay que cambiar algo, recibes el motivo por escrito."
     },
     "Final": {
-      "title": "Tus consejos pueden sonar en Tuggi.",
-      "body": "Pide ser creador en la app. Tras la aprobación, creas tu primera ruta en el mapa o la grabas con la app."
+      "title": "Tu próxima publicación ya puede convertirse en ruta.",
+      "body": "Pide ser creador en la app. Tras la aprobación, el borrador de tu primera ruta está listo en minutos."
     }
   }
 }

@@ -1018,14 +1018,38 @@
     "Hero": {
       "eyebrow": "Per creator di viaggi, guide turistiche e autisti",
       "title": "I tuoi consigli diventano itinerari narrati, e su ciò che compra chi arriva da te ricevi una commissione.",
-      "lead": "Crea l'itinerario sulla mappa o registralo con l'app. Dopo l'approvazione, Tuggi racconta ogni tappa a chi lo segue con la guida accesa."
+      "lead": "Incolla il link di un tuo post e in pochi minuti la bozza dell'itinerario compare sulla mappa, pronta da rivedere. Dopo l'approvazione, Tuggi racconta ogni tappa a chi lo segue con la guida accesa.",
+      "illustrationA11y": "Illustrazione: un video di Instagram con 5 tappe a Gramado diventa, in pochi minuti, la bozza di un itinerario sulla mappa.",
+      "postHandle": "@anaserra",
+      "postSource": "Video su Instagram",
+      "postTitle": "5 tappe a Gramado",
+      "postCaption": "Il centro di Gramado a piedi, in 5 tappe. Salvalo per non dimenticarlo.",
+      "postLink": "instagram.com/reel/…",
+      "badge": "in pochi minuti",
+      "routeStatus": "Bozza da rivedere",
+      "routeTitle": "Centro di Gramado a piedi",
+      "routeMeta": "5 tappe · a piedi",
+      "stop1": "Praça Major Nicoletti",
+      "stop2": "Rua Coberta",
+      "stop3": "Igreja São Pedro"
     },
     "Doors": {
       "title": "Parti da quello che hai già",
-      "mapTitle": "Crealo sulla mappa o registralo strada facendo",
-      "mapText": "Segna le tappe sulla mappa del Portale partner o registra l'itinerario con l'app mentre lo percorri.",
-      "mapSample1": "1 · Praça Major Nicoletti",
-      "mapSample2": "2 · Rua Coberta",
+      "lead": "Nessuno dei tre modi ti chiede di partire da zero.",
+      "linkBadge": "Il più veloce",
+      "linkTitle": "Incolla il link del post",
+      "linkText": "Un tuo post o reel su Instagram, un tuo video su TikTok o una pagina del tuo blog. Ricevi la bozza dell'itinerario sulla mappa, da rivedere e completare.",
+      "linkSample": "tiktok.com/@tuonome/video/…",
+      "textTitle": "Incolla il testo",
+      "textText": "La didascalia, la lista nelle note o l'itinerario che mandi ai clienti.",
+      "textSample1": "1. Praça Major Nicoletti",
+      "textSample2": "2. Rua Coberta",
+      "textSample3": "3. Igreja São Pedro…",
+      "fileTitle": "Carica un PDF o un elenco",
+      "fileText": "La tua guida o il tuo e-book in PDF, o un elenco di posti in un file TXT o MD.",
+      "fileSample1": "itinerario-gramado.pdf",
+      "fileSample2": "posti-preferiti.txt",
+      "minutes": "In pochi minuti la bozza dell'itinerario è pronta da rivedere.",
       "computer": "Lo rivedi al computer, nel Portale partner, sistemi ogni tappa sulla mappa e lo invii per l'approvazione."
     },
     "Follower": {
@@ -1077,7 +1101,7 @@
       "s1Other": "Se sei una guida, un autista o promuovi Tuggi senza pubblicare itinerari, apri il menu del Passaporto e tocca Diventa partner Tuggi.",
       "s2Where": "Al computer",
       "s2Title": "Crea l'itinerario",
-      "s2Text": "Nel Portale partner segna le tappe sulla mappa e invia l'itinerario per l'approvazione. Se preferisci, registralo con l'app.",
+      "s2Text": "Nel Portale partner incolla il link del post o il testo, oppure carica un PDF. Poi rivedi le tappe sulla mappa e invia l'itinerario per l'approvazione.",
       "s3Where": "Nella tua bio",
       "s3Title": "Condividi il tuo link",
       "s3Text": "Metti tuggi.app/@tuonome nella bio. Chi arriva da lì resta collegato a te."
@@ -1101,14 +1125,16 @@
       "a3": "No. Fare richiesta, essere approvato, avere il link e la pagina e pubblicare itinerari non si paga, e per entrare non c'è nessun piano né canone mensile.",
       "q4": "Mi serve una partita IVA?",
       "a4": "No. Puoi fare richiesta come persona, con un documento ufficiale del tuo paese, o come azienda, con il suo numero di registro. In Brasile, con CPF o CNPJ.",
-      "q5": "In quali lingue viene raccontato il mio itinerario?",
-      "a5": "Scrivi l'itinerario in una lingua. Dopo l'approvazione, Tuggi traduce il testo e produce l'audio a partire da quello, perché chi lo segue lo ascolti nella sua lingua.",
-      "q6": "Quanto ci vuole perché l'itinerario vada online?",
-      "a6": "Non c'è un tempo fisso. Una persona del team controlla ogni itinerario prima che vada online e, se qualcosa va cambiato, ricevi il motivo per iscritto."
+      "q5": "Posso importare il post di un'altra persona?",
+      "a5": "No. L'importazione è per i tuoi contenuti: un tuo post o reel su Instagram, un tuo video su TikTok, una pagina del tuo blog, o un testo, un PDF o un elenco scritti da te.",
+      "q6": "In quali lingue viene raccontato il mio itinerario?",
+      "a6": "Scrivi l'itinerario in una lingua. Dopo l'approvazione, Tuggi traduce il testo e produce l'audio a partire da quello, perché chi lo segue lo ascolti nella sua lingua.",
+      "q7": "Quanto ci vuole perché l'itinerario vada online?",
+      "a7": "Non c'è un tempo fisso. Una persona del team controlla ogni itinerario prima che vada online e, se qualcosa va cambiato, ricevi il motivo per iscritto."
     },
     "Final": {
-      "title": "I tuoi consigli possono suonare su Tuggi.",
-      "body": "Chiedi di diventare creator nell'app. Dopo l'approvazione, crei il tuo primo itinerario sulla mappa o lo registri con l'app."
+      "title": "Il tuo prossimo post può già diventare un itinerario.",
+      "body": "Chiedi di diventare creator nell'app. Dopo l'approvazione, la bozza del tuo primo itinerario è pronta in pochi minuti."
     }
   }
 }

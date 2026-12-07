@@ -586,11 +586,12 @@ test.describe("main menu", () => {
     // visitor reads, not what the code calls it.
     // Destinations and Technology left with their pages in #1470. The
     // traveller's items come first since #1477 (spec-site-home-e-criadores
-    // §6); "Criadores" joins before Partners when its page is switched on.
-    pt: ["Áudio-guias", "Passes", "Propósito", "Parcerias"],
-    en: ["Audio Guides", "Passes", "Purpose", "Partners"],
-    es: ["Audioguías", "Pases", "Propósito", "Alianzas"],
-    it: ["Audioguide", "Pass", "Il nostro scopo", "Partner"],
+    // §6); "Criadores" joins before Partners, its page switched on with the
+    // route import live (BR-B2B-075 item 7).
+    pt: ["Áudio-guias", "Passes", "Propósito", "Criadores", "Parcerias"],
+    en: ["Audio Guides", "Passes", "Purpose", "Creators", "Partners"],
+    es: ["Audioguías", "Pases", "Propósito", "Creadores", "Alianzas"],
+    it: ["Audioguide", "Pass", "Il nostro scopo", "Creator", "Partner"],
   };
 
   test("the menu labels exist in the four message files, in menu order", () => {

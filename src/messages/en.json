@@ -1018,14 +1018,38 @@
     "Hero": {
       "eyebrow": "For travel creators, tour guides and drivers",
       "title": "Your tips become narrated routes. Purchases by the people you bring earn you commission.",
-      "lead": "Build your route on the map or record it in the app. Once it's approved, Tuggi narrates each stop to followers who have the guide on."
+      "lead": "Paste the link to one of your posts and, within minutes, a draft of the route shows up on the map for you to review. Once it's approved, Tuggi narrates each stop to followers who have the guide on.",
+      "illustrationA11y": "Illustration: an Instagram video about 5 stops in Gramado becomes, within minutes, a draft route on the map.",
+      "postHandle": "@anaserra",
+      "postSource": "Instagram video",
+      "postTitle": "5 stops in Gramado",
+      "postCaption": "Downtown Gramado on foot, in 5 stops. Save this for later.",
+      "postLink": "instagram.com/reel/…",
+      "badge": "within minutes",
+      "routeStatus": "Draft to review",
+      "routeTitle": "Downtown Gramado on foot",
+      "routeMeta": "5 stops · on foot",
+      "stop1": "Praça Major Nicoletti",
+      "stop2": "Rua Coberta",
+      "stop3": "Igreja São Pedro"
     },
     "Doors": {
       "title": "Start with what you already have",
-      "mapTitle": "Build it on the map or record it as you go",
-      "mapText": "Mark the stops on the map in the Partner portal, or record the route in the app as you go.",
-      "mapSample1": "1 · Praça Major Nicoletti",
-      "mapSample2": "2 · Rua Coberta",
+      "lead": "None of the three ways asks you to start from scratch.",
+      "linkBadge": "Fastest",
+      "linkTitle": "Paste your post's link",
+      "linkText": "A post or reel of yours on Instagram, a video of yours on TikTok, or a page from your blog. You get a draft of the route on the map to review and complete.",
+      "linkSample": "tiktok.com/@yourname/video/…",
+      "textTitle": "Paste the text",
+      "textText": "The caption, the list in your notes app, or the itinerary you send to clients.",
+      "textSample1": "1. Praça Major Nicoletti",
+      "textSample2": "2. Rua Coberta",
+      "textSample3": "3. Igreja São Pedro…",
+      "fileTitle": "Upload a PDF or a list",
+      "fileText": "Your guide or e-book as a PDF, or a list of places in a TXT or MD file.",
+      "fileSample1": "gramado-itinerary.pdf",
+      "fileSample2": "favorite-places.txt",
+      "minutes": "Within minutes, the draft route is ready for you to review.",
       "computer": "You review it on a computer, in the Partner portal, adjust each stop on the map and send it for approval."
     },
     "Follower": {
@@ -1077,7 +1101,7 @@
       "s1Other": "If you're a tour guide, a driver, or you promote Tuggi without publishing routes, open the Passport menu and tap Become a Tuggi partner.",
       "s2Where": "On a computer",
       "s2Title": "Build your route",
-      "s2Text": "In the Partner portal, mark the stops on the map and send the route for approval. Or record it in the app.",
+      "s2Text": "In the Partner portal, paste your post's link or the text, or upload a PDF. Then review the stops on the map and send the route for approval.",
       "s3Where": "In your bio",
       "s3Title": "Share your link",
       "s3Text": "Put tuggi.app/@yourname in your bio. Anyone who arrives through it is linked to you."
@@ -1101,14 +1125,16 @@
       "a3": "No. Applying, getting approved, having your link and page, and publishing routes are free of charge, and there's no plan or monthly fee to join.",
       "q4": "Do I need a company?",
       "a4": "No. You can apply as an individual, with an official ID from your country, or as a company, with its registration number. In Brazil, that's a CPF or a CNPJ.",
-      "q5": "What languages is my route narrated in?",
-      "a5": "You write the route in one language. Once it's approved, Tuggi translates the text and produces the audio from it, so followers can listen in their own language.",
-      "q6": "How long until my route goes live?",
-      "a6": "There's no fixed time. Someone on our team checks every route before it goes live, and if something needs to change, you get the reason in writing."
+      "q5": "Can I import someone else's post?",
+      "a5": "No. Importing is for your own content: a post or reel of yours on Instagram, a video of yours on TikTok, a page from your blog, or a text, PDF or list you wrote.",
+      "q6": "What languages is my route narrated in?",
+      "a6": "You write the route in one language. Once it's approved, Tuggi translates the text and produces the audio from it, so followers can listen in their own language.",
+      "q7": "How long until my route goes live?",
+      "a7": "There's no fixed time. Someone on our team checks every route before it goes live, and if something needs to change, you get the reason in writing."
     },
     "Final": {
-      "title": "Your tips can play on Tuggi.",
-      "body": "Apply to be a creator in the app. Once you're approved, you build your first route on the map or record it in the app."
+      "title": "Your next post can become a route.",
+      "body": "Apply to be a creator in the app. Once you're approved, the draft of your first route is ready within minutes."
     }
   }
 }

@@ -1018,14 +1018,38 @@
     "Hero": {
       "eyebrow": "Para criadores de conteúdo de viagem, guias e motoristas",
       "title": "Suas dicas viram roteiro narrado. As compras de quem chega por você rendem comissão.",
-      "lead": "Monte o roteiro no mapa ou grave pelo app. Depois da aprovação, o Tuggi narra cada parada para quem segue com o guia ligado."
+      "lead": "Cole o link de um post seu e, em minutos, o rascunho do roteiro aparece no mapa para você revisar. Depois da aprovação, o Tuggi narra cada parada para quem segue com o guia ligado.",
+      "illustrationA11y": "Ilustração: um vídeo do Instagram com 5 paradas em Gramado vira, em minutos, o rascunho de um roteiro no mapa.",
+      "postHandle": "@anaserra",
+      "postSource": "Vídeo no Instagram",
+      "postTitle": "5 paradas em Gramado",
+      "postCaption": "O centro de Gramado a pé, em 5 paradas. Salva para não esquecer.",
+      "postLink": "instagram.com/reel/…",
+      "badge": "em minutos",
+      "routeStatus": "Rascunho para revisar",
+      "routeTitle": "Centro de Gramado a pé",
+      "routeMeta": "5 paradas · a pé",
+      "stop1": "Praça Major Nicoletti",
+      "stop2": "Rua Coberta",
+      "stop3": "Igreja São Pedro"
     },
     "Doors": {
       "title": "Comece pelo que você já tem",
-      "mapTitle": "Monte no mapa ou grave no caminho",
-      "mapText": "Marque as paradas no mapa do Portal do parceiro, ou grave o roteiro pelo app enquanto faz o passeio.",
-      "mapSample1": "1 · Praça Major Nicoletti",
-      "mapSample2": "2 · Rua Coberta",
+      "lead": "Nenhum dos três jeitos pede para começar do zero.",
+      "linkBadge": "O mais rápido",
+      "linkTitle": "Cole o link do post",
+      "linkText": "Um post ou reel seu no Instagram, um vídeo seu no TikTok ou uma página do seu blog. Você recebe o rascunho do roteiro no mapa para revisar e completar.",
+      "linkSample": "tiktok.com/@seunome/video/…",
+      "textTitle": "Cole o texto",
+      "textText": "A legenda, a lista do bloco de notas ou o roteiro que você manda aos clientes.",
+      "textSample1": "1. Praça Major Nicoletti",
+      "textSample2": "2. Rua Coberta",
+      "textSample3": "3. Igreja São Pedro…",
+      "fileTitle": "Suba um PDF ou uma lista",
+      "fileText": "O seu guia ou e-book em PDF, ou uma lista de lugares num arquivo TXT ou MD.",
+      "fileSample1": "roteiro-gramado.pdf",
+      "fileSample2": "lugares-favoritos.txt",
+      "minutes": "Em minutos, o rascunho do roteiro aparece para você revisar.",
       "computer": "Você revisa no computador, no Portal do parceiro, ajusta cada parada no mapa e envia para aprovação."
     },
     "Follower": {
@@ -1077,7 +1101,7 @@
       "s1Other": "Se você é guia, motorista ou divulga sem publicar roteiros, abra o menu do Passaporte e toque em Seja um parceiro Tuggi.",
       "s2Where": "No computador",
       "s2Title": "Monte o roteiro",
-      "s2Text": "No Portal do parceiro, marque as paradas no mapa e envie para aprovação. Se preferir, grave o roteiro pelo app.",
+      "s2Text": "No Portal do parceiro, cole o link do post ou o texto, ou suba um PDF. Depois revise as paradas no mapa e envie para aprovação.",
       "s3Where": "Na sua bio",
       "s3Title": "Divulgue o seu link",
       "s3Text": "Ponha tuggi.app/@seunome na bio. Quem chega por ele fica ligado a você."
@@ -1101,14 +1125,16 @@
       "a3": "Não. Pedir, ser aprovado, ter o link e a página e publicar roteiros não é cobrado, e não há plano nem mensalidade para entrar.",
       "q4": "Preciso ter CNPJ?",
       "a4": "Não. Dá para pedir com CPF, com CNPJ (MEI incluído) ou, se você não é do Brasil, com o documento oficial do seu país.",
-      "q5": "Em que idiomas o meu roteiro é narrado?",
-      "a5": "Você escreve o roteiro em um idioma. Depois da aprovação, o Tuggi traduz o texto e produz o áudio a partir dele, para quem segue ouvir no idioma dele.",
-      "q6": "Quanto tempo leva para o roteiro ir ao ar?",
-      "a6": "Não há prazo fixo. Uma pessoa da equipe confere cada roteiro antes de ele ir ao ar e, se algo precisar mudar, você recebe o motivo por escrito."
+      "q5": "Posso importar o post de outra pessoa?",
+      "a5": "Não. A importação é para o seu conteúdo: um post ou reel seu no Instagram, um vídeo seu no TikTok, uma página do seu blog, ou um texto, um PDF ou uma lista que você escreveu.",
+      "q6": "Em que idiomas o meu roteiro é narrado?",
+      "a6": "Você escreve o roteiro em um idioma. Depois da aprovação, o Tuggi traduz o texto e produz o áudio a partir dele, para quem segue ouvir no idioma dele.",
+      "q7": "Quanto tempo leva para o roteiro ir ao ar?",
+      "a7": "Não há prazo fixo. Uma pessoa da equipe confere cada roteiro antes de ele ir ao ar e, se algo precisar mudar, você recebe o motivo por escrito."
     },
     "Final": {
-      "title": "As suas dicas podem tocar no Tuggi.",
-      "body": "Peça para ser criador pelo app. Depois da aprovação, você monta o primeiro roteiro no mapa ou grava pelo app."
+      "title": "O seu próximo post já pode virar roteiro.",
+      "body": "Peça para ser criador pelo app. Depois da aprovação, o rascunho do seu primeiro roteiro sai em minutos."
     }
   }
 }

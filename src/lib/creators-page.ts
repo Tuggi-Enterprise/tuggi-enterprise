@@ -6,7 +6,16 @@
  * sitemap entry. On, all of those appear and the `noindex` goes. Everything
  * that depends on the page being public reads this constant and nothing else.
  *
- * It stays off until the route import is live in the Portal (BR-B2B-075 item
- * 6): the card that turns it on brings the import texts with it.
+ * On by the operator's order on #1477: the route import is live in
+ * the Portal (Edge Function `import-route-draft` and
+ * partner.tuggi.app/status/roteiros/importar), so BR-B2B-075 item 7 lets the
+ * page out, with the import texts of item 6.
  */
-export const CREATORS_PAGE_PUBLISHED = false;
+export const CREATORS_PAGE_PUBLISHED = true;
+
+/**
+ * How many questions `Creators.FAQ` carries; the FAQPage JSON-LD and the e2e
+ * read the same number. Seven since the import is live: q5 says the import is
+ * for your own posts only (BR-B2B-075 item 6).
+ */
+export const CREATORS_FAQ_COUNT = 7;
