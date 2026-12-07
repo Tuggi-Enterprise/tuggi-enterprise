@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { SITE_URL, SUPPORT_EMAIL, SOCIAL_PROFILES } from "@/lib/app-meta";
 import { ORGANIZATION_SCHEMA_ID } from "@/lib/mobile-app-schema";
 import { PRODUCT_FACTS } from "@/lib/product-facts";
+import { jsonLdHtml } from "@/lib/json-ld";
 
 /**
  * Organization and WebSite, on every page. The app entity (`MobileApplication`)
@@ -48,11 +49,11 @@ export function JsonLd({ locale }: { locale: string }) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(organizationSchema) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(websiteSchema) }}
       />
     </>
   );

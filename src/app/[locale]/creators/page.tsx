@@ -12,6 +12,7 @@ import {
 import { FinalCta } from "@/components/blocks/FinalCta";
 import { buildAlternates, buildOpenGraph, buildTwitterCard, defaultRobots } from "@/lib/seo";
 import { CREATORS_FAQ_COUNT, CREATORS_PAGE_PUBLISHED } from "@/lib/creators-page";
+import { jsonLdHtml } from "@/lib/json-ld";
 
 
 export async function generateMetadata({
@@ -61,7 +62,7 @@ export default async function CreatorsPage({
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(faqSchema) }} />
       <CreatorsHero />
       <CreatorDoors />
       <CreatorFollower />

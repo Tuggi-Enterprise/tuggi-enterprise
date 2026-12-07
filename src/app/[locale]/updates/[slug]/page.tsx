@@ -27,6 +27,7 @@ import { AppDownloadButton } from "@/components/blocks/AppDownloadButton";
 import { UpdateCover } from "@/components/blocks/UpdateCover";
 import { UpdateTypeBadge } from "@/components/blocks/UpdateTypeBadge";
 import { ARTICLE_RAIL_ITEMS } from "@/lib/nav";
+import { jsonLdHtml } from "@/lib/json-ld";
 
 /**
  * An editorial article — spec §5.
@@ -151,7 +152,7 @@ export default async function UpdateArticlePage({
     <div className="page-shell py-12 md:py-16">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
       />
 
       {/* A `<article>`, not a `<main>`: the root layout already opens

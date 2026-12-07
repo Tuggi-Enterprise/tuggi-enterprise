@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { PartnerSocialLinks } from "@/components/partner-page/PartnerSocialLinks";
-import { creatorPhotoSrc, creatorTitleOf, type RouteAuthor as RouteAuthorData } from "@/lib/public-page";
+import { creatorTitleOf, type RouteAuthor as RouteAuthorData } from "@/lib/public-page";
 
 interface RouteAuthorProps {
   author: RouteAuthorData;
@@ -23,7 +23,7 @@ export async function RouteAuthor({ author, locale }: RouteAuthorProps) {
   const handle = `@${author.name}`;
   const pagePath = `/@${encodeURIComponent(author.name)}`;
   // The moderated photo by the public @, never a storage address; null draws the initial.
-  const photoUrl = creatorPhotoSrc(author);
+  const photoUrl = author.photoSrc;
   const initial = (Array.from(author.publishedName ?? author.name)[0] ?? "@").toLocaleUpperCase(locale);
 
   return (

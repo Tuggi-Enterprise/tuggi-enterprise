@@ -16,6 +16,7 @@ import { PRODUCT_FACTS } from "@/lib/product-facts";
 import { readAppStoreRating } from "@/lib/store-rating-server";
 import { MobileAppJsonLd } from "@/components/global/MobileAppJsonLd";
 import { CREATORS_PAGE_PUBLISHED } from "@/lib/creators-page";
+import { jsonLdHtml } from "@/lib/json-ld";
 
 /**
  * The page is regenerated once a day, so the App Store score it shows is never
@@ -93,7 +94,7 @@ export default async function HomePage({
       <MobileAppJsonLd locale={locale} />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(faqSchema) }}
       />
       <HomeHero rating={rating} />
       <HomeHowItWorks />

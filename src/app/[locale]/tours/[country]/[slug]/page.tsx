@@ -35,6 +35,7 @@ import { RouteAuthor } from "@/components/blocks/RouteAuthor";
 import { RelatedRoutes } from "@/components/blocks/RelatedRoutes";
 import { AppDownloadButton } from "@/components/blocks/AppDownloadButton";
 import { StickyCta } from "@/components/blocks/StickyCta";
+import { jsonLdHtml } from "@/lib/json-ld";
 
 export const dynamicParams = false;
 
@@ -319,7 +320,7 @@ export default async function RouteDetailPage({
     <article>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
       />
 
       {/* Breadcrumb */}

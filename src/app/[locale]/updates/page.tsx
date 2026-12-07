@@ -19,6 +19,7 @@ import {
 } from "@/lib/updates";
 import { UpdateGrid } from "@/components/blocks/UpdateGrid";
 import type { UpdateCardVM } from "@/components/blocks/UpdateCard";
+import { jsonLdHtml } from "@/lib/json-ld";
 
 /**
  * The editorial listing — spec §4.
@@ -142,7 +143,7 @@ export default async function UpdatesPage({
     <div className="page-shell py-16 md:py-20">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
       />
 
       {/* No eyebrow pill above the `h1`: the pill, the heading and the subtitle

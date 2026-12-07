@@ -867,8 +867,13 @@ const PUBLIC_PAGE_FIXTURES = {
  * name of its own, a bio, a network); every other one has not, so the
  * resolver sends the @ as `display_name`. `route-author.spec.ts` reads the
  * same rule.
+ *
+ * The authorized name is hostile on purpose: the creator types it (1 to 30
+ * characters, `<` and `/` included), and the route page writes it into its
+ * JSON-LD script, where a raw `</script>` would close the tag and run the
+ * markup after it. Only an authorized name is free text, so it is this one.
  */
-const ROUTE_AUTHOR_AUTHORIZED_NAME = "Autora Autorizada E2E";
+const ROUTE_AUTHOR_AUTHORIZED_NAME = "</script><svg/onload=alert()>";
 const SNAPSHOT_AUTHORS = [...new Set(SNAPSHOT_ROUTES.map((r) => r.authorHandle).filter(Boolean))].sort();
 SNAPSHOT_AUTHORS.forEach((handle, i) => {
   const authorized = i === 0;

@@ -19,6 +19,7 @@ import {
 } from "@/lib/seo";
 import { toRouteCardVM } from "@/lib/tourView";
 import { RouteCard } from "@/components/blocks/RouteCard";
+import { jsonLdHtml } from "@/lib/json-ld";
 
 /**
  * State hub — /tours/<country>/state/<state>.
@@ -165,7 +166,7 @@ export default async function StateHubPage({ params }: { params: Promise<Params>
     <article className="min-h-screen">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
       />
 
       <section className="pt-10 lg:pt-28 pb-10 bg-white">

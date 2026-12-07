@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { buildMobileApplicationSchema } from "@/lib/mobile-app-schema";
+import { jsonLdHtml } from "@/lib/json-ld";
 
 /** The app's `MobileApplication` JSON-LD (#1472). Mounted by the home; see src/lib/mobile-app-schema.ts. */
 export async function MobileAppJsonLd({ locale }: { locale: string }) {
@@ -9,7 +10,7 @@ export async function MobileAppJsonLd({ locale }: { locale: string }) {
     <script
       type="application/ld+json"
       data-schema="mobile-application"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      dangerouslySetInnerHTML={{ __html: jsonLdHtml(schema) }}
     />
   );
 }

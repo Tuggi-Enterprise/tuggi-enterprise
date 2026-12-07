@@ -365,7 +365,10 @@ export const resolvePublicPage = cache(async (rawName: string): Promise<PublicPa
  * What a route page shows of its creator (#1485): the identity blocks of the
  * creator's own page, and nothing else.
  */
-export type RouteAuthor = Pick<CreatorPage, "name" | "publishedName" | "photoKey" | "bio" | "social">;
+export type RouteAuthor = Pick<CreatorPage, "name" | "publishedName" | "bio" | "social"> & {
+  /** The photo by this site's path (`creatorPhotoSrc`), never the storage key. */
+  photoSrc: string | null;
+};
 
 /**
  * The creator credited on a route page (#1485, BR-B2B-067 items 2.b and 3),
@@ -388,10 +391,14 @@ export async function resolveRouteAuthor(handle: string, routeId: string): Promi
     let page = await resolvePublicPage(handle);
     if (page.state === "redirect") page = await resolvePublicPage(page.to);
     if (page.state !== "page" || page.kind !== "creator") return null;
-    return page.routes.some((route) => route.id === routeId) ? page : null;
+    if (!page.routes.some((route) => route.id === routeId)) return null;
+    // A new object with the blocks the route page shows, so the account id,
+    // the storage key and the creator's other routes never travel with it.
+    const { name, publishedName, bio, social } = page;
+    return { name, publishedName, photoSrc: creatorPhotoSrc(page), bio, social };
   } catch (err) {
     console.error("route author: the resolver did not answer", err instanceof Error ? err.message : "unknown");
-    return { name: handle, publishedName: null, photoKey: null, bio: null, social: {} };
+    return { name: handle, publishedName: null, photoSrc: null, bio: null, social: {} };
   }
 }
 

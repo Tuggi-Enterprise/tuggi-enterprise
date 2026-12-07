@@ -13,6 +13,7 @@ import { DriveStickyCta } from "@/components/blocks/DriveStickyCta";
 import { HomeMotionConfig } from "@/components/blocks/HomeMotionConfig";
 import { buildAlternates, buildOpenGraph, buildTwitterCard, defaultRobots } from "@/lib/seo";
 import { PRODUCT_FACTS } from "@/lib/product-facts";
+import { jsonLdHtml } from "@/lib/json-ld";
 
 export async function generateMetadata({
   params,
@@ -62,7 +63,7 @@ export default async function DrivePage({
     <article className="min-h-screen">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(faqSchema) }}
       />
       <HomeMotionConfig>
         <DrivePlansHero />

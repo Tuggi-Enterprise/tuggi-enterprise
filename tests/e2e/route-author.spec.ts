@@ -11,10 +11,14 @@ import { getAllRoutes, routePath, type RouteSnapshot } from "../../src/lib/route
  * scripts/update-routes.mjs); the resolver's answer for each @ comes from
  * mock-supabase-server.mjs, which never holds the real account's data: the
  * first @ in sort order has the authorization (a name of its own, a bio, a
- * network), every other one has not.
+ * network), every other one has not. The authorized name is the hostile one
+ * a creator can type, so every test here also reads it through the escapes:
+ * the HTML text escape in the block, the JSON escape in the JSON-LD.
  */
 
-const AUTHORIZED_NAME = "Autora Autorizada E2E";
+const AUTHORIZED_NAME = "</script><svg/onload=alert()>";
+/** The name as React writes it in text: the block shows it, never parses it. */
+const AUTHORIZED_NAME_HTML = AUTHORIZED_NAME.replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 const routes = getAllRoutes();
 const authors = [...new Set(routes.map((r) => r.authorHandle).filter((h): h is string => Boolean(h)))].sort();
@@ -54,7 +58,7 @@ test.describe("route page credits its creator (#1485)", () => {
       const body = await html(request, routePath(locale, route));
       const block = sectionOf(body);
 
-      expect(block).toContain(AUTHORIZED_NAME);
+      expect(block).toContain(AUTHORIZED_NAME_HTML);
       expect(block).toMatch(new RegExp(`data-testid="route-author-handle"[^>]*>@${handle.replace(/\./g, "\\.")}<`));
       expect(block).toContain("Bio de teste da autora autorizada (e2e).");
       expect(block).toContain('href="https://www.instagram.com/autora.e2e"');
@@ -76,8 +80,29 @@ test.describe("route page credits its creator (#1485)", () => {
     expect(block).toContain(`Roteiro de @${handle}`);
     expect(block).not.toContain('data-testid="route-author-handle"');
     expect(block).toContain(`href="/@${handle}"`);
-    expect(block).not.toContain(AUTHORIZED_NAME);
+    expect(block).not.toContain(AUTHORIZED_NAME_HTML);
     expect(tripAuthor(body)).toEqual({ "@type": "Person", name: `@${handle}`, url: `https://www.tuggi.app/@${handle}` });
+  });
+
+  test("a name the creator typed with </script> stays inside the JSON-LD, which still parses to it, and runs nothing", async ({ page, request }) => {
+    const route = routeBy(authors[0]);
+    const path = routePath("pt", route);
+    const body = await html(request, path);
+
+    // The only way out of a script tag is a raw "</script": the name goes out with its "<" escaped.
+    expect(body).not.toContain("</script><svg");
+    expect(body).toContain(JSON.stringify(AUTHORIZED_NAME).slice(1, -1).replace(/</g, "\\u003c"));
+    expect(tripAuthor(body)?.name).toBe(AUTHORIZED_NAME);
+
+    const dialogs: string[] = [];
+    page.on("dialog", (dialog) => {
+      dialogs.push(dialog.message());
+      void dialog.dismiss();
+    });
+    await page.goto(path, { waitUntil: "load" });
+    await expect(page.getByTestId("route-author-name")).toContainText(AUTHORIZED_NAME);
+    expect(await page.locator("svg[onload]").count(), "no element came out of the JSON-LD").toBe(0);
+    expect(dialogs).toEqual([]);
   });
 
   test("a route of the Tuggi has no author block and no author in the JSON-LD", async ({ request }) => {

@@ -12,6 +12,7 @@ import { CoverageHero } from "@/components/blocks/CoverageHero";
 import { CoverageDensityMap } from "@/components/blocks/CoverageDensityMap";
 import { getCountryDisplayName } from "@/lib/countryNames";
 import { getStateHubPaths } from "@/lib/routes";
+import { jsonLdHtml } from "@/lib/json-ld";
 
 export async function generateMetadata({
   params,
@@ -158,7 +159,7 @@ export default async function CoveragePage({
       {/* JSON-LD — injected in <head> by Next.js */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
       />
 
       <CoverageHero />
