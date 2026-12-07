@@ -51,6 +51,10 @@ const SHARED_SLUG_ROUTES = [
   "/d/[slug]",
   "/at/[name]",
   "/c/[code]",
+  // The route link and the legacy app link (#946): rewritten by middleware.ts
+  // before next-intl, like `/d/[slug]`, and printed on QR material, so never translated.
+  "/r/[slug]",
+  "/route/[id]",
   "/drive",
   "/purpose",
   "/contact",
