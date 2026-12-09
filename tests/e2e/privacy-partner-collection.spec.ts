@@ -243,3 +243,28 @@ for (const locale of LOCALES) {
     expect(at("s1Item10"), `${locale}: s1Item10 right after s1Item19`).toBe(at("s1Item19") + 1);
   });
 }
+
+/**
+ * BR-B2B-076 item 6 and BR-B2B-077 item 7 (#1510, #1512): the Portal Locais measurement
+ * (`s1Item25`, anchor `portal-measurement`) and the unfinished sign-up reminder (`s1Item26`)
+ * are items of the list, right after `s1Item13`, so the "three items below" of `s1Item10`
+ * stays true. The portal address is `partner.tuggi.app` (BR-B2B-066 item 12); the old
+ * `places.tuggi.app` does not resolve and must not come back.
+ */
+for (const locale of LOCALES) {
+  test(`BR-B2B-076, BR-B2B-077: /${locale}/trust-center/privacy-policy lists s1Item25 and s1Item26 after s1Item13`, async ({
+    page,
+  }) => {
+    const privacy = privacyOf(locale);
+    expect(JSON.stringify(privacy), `${locale}: dead portal address`).not.toContain("places.tuggi.app");
+    expect(privacy.s1Item25, `${locale}: s1Item25 names the portal address`).toContain("partner.tuggi.app");
+
+    await page.goto(`/${locale}/trust-center/privacy-policy`);
+    const items = await page.locator("li").evaluateAll((nodes) => nodes.map((node) => node.textContent ?? ""));
+    const at = (key: string) => items.findIndex((text) => text === plain(privacy[key]));
+
+    expect(at("s1Item25"), `${locale}: s1Item25 right after s1Item13`).toBe(at("s1Item13") + 1);
+    expect(at("s1Item26"), `${locale}: s1Item26 right after s1Item25`).toBe(at("s1Item25") + 1);
+    await expect(page.locator("li#portal-measurement")).toHaveText(plain(privacy.s1Item25));
+  });
+}

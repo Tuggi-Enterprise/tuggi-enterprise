@@ -188,12 +188,19 @@ export default async function PrivacyPolicyPage({ params }: { params: Promise<{ 
           {/* `s1Item10` to `s1Item13` are the measurement trackers behind the
               consent banner — card #818, BR-USUARIO-028 item 1: the policy names
               each tool, the banner links here (the `cookies` anchor below is
-              what `CookieBanner` and the Portal Locais banner point at), and
+              what `CookieBanner` points at; the portal has `portal-measurement`), and
               section 5 says how to take the answer back. */}
           <li id="cookies">{t.rich("s1Item10", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
           <li>{t.rich("s1Item11", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
           <li>{t.rich("s1Item12", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
           <li>{t.rich("s1Item13", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
+          {/* `s1Item25` is the Portal Locais measurement, GA4 for every visitor by legitimate
+              interest with the way out in the portal footer (BR-B2B-076 items 1 to 8, #1510);
+              `s1Item26` the reminder of the unfinished sign-up (BR-B2B-077 items 2, 3, 5 and 7,
+              #1512). Both after `s1Item13`, so the "three items below" of `s1Item10` (site only
+              now) stays true. `portal-measurement` is the anchor the portal should link to. */}
+          <li id="portal-measurement">{t.rich("s1Item25", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
+          <li>{t.rich("s1Item26", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
         </ul>
       </section>
 
