@@ -179,6 +179,11 @@ export default async function PrivacyPolicyPage({ params }: { params: Promise<{ 
               2026-12-02). No claim about model training until the operator confirms it. */}
           <li>{t.rich("s1Item23", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
           <li>{t.rich("s1Item24", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
+          {/* `s1Item27` is the measured listen of creator and venue narrations (BR-AUDIO-033,
+              #1524): BR-AUDIO-033 item 8 asks for the purpose declared here before the first row is
+              written. The purpose never says fund, payout or earnings per minute (BR-B2B-078
+              item 5). The 13-month keep is a placeholder until the `data` card writes the term. */}
+          <li>{t.rich("s1Item27", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
           {/* `s1Item14` is the email to the tourist, card #959, BR-COMUNICACAO-020:
               it sits before `s1Item10` so "the three items below" there stays true. */}
           <li>{t.rich("s1Item14", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
