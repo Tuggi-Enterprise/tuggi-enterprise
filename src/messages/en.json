@@ -937,6 +937,26 @@
     "notFoundLead": "Check the link. In the app you'll find other itineraries near wherever you are.",
     "mapAlt": "The Tuggi map with an itinerary and the places along it"
   },
+  "ShareLink": {
+    "eyebrow": {
+      "poi": "Place on Tuggi",
+      "place": "Local business on Tuggi",
+      "event": "Event on Tuggi"
+    },
+    "title": "Open it in the Tuggi app",
+    "lead": {
+      "poi": "Someone shared this place with you. Open it in the app to hear its story.",
+      "place": "Someone shared this local business with you. Open it in the app to see the details.",
+      "event": "Someone shared this event with you. Open it in the app to see the details.",
+      "invalid": "We don't recognize this link, but Tuggi has plenty more for you. Get the app and explore what is near you."
+    },
+    "metaDesc": {
+      "poi": "A place to open in the Tuggi app and hear its story.",
+      "place": "A local business to open in the Tuggi app and see the details.",
+      "event": "An event to open in the Tuggi app and see the details."
+    },
+    "storeHeading": "Get Tuggi to open it"
+  },
   "PartnerPage": {
     "metaTitleCreator": "{name}: itineraries to listen to on Tuggi",
     "metaDescCreator": "Walking and driving itineraries by {name}, with the story of each stop told in the app.",

@@ -118,6 +118,7 @@ export function RouteStoreBadge({
   link,
   slug,
   partnerId,
+  placement = "route_link",
 }: {
   platform: StorePlatform;
   /** `https://tuggi.app/r/<slug>`; absent on the unavailable states (no code to carry). */
@@ -125,6 +126,8 @@ export function RouteStoreBadge({
   slug?: string;
   /** The author's creator record; absent when the route credits nobody. */
   partnerId?: string;
+  /** Where the tap is counted; the share link of a card (#1572) names its own. */
+  placement?: string;
 }) {
   const t = useTranslations("RouteLink");
   const tHero = useTranslations("Home.Hero");
@@ -134,7 +137,7 @@ export function RouteStoreBadge({
   const playStoreUrl = slug ? routePlayStoreUrl(slug, clickId, playOrigin) : buildPlayStoreUrl(clickId, playOrigin);
 
   const onTap = (store: "app_store" | "play_store") => {
-    trackStoreClick(store, "route_link", slug ? { route_slug: slug } : undefined);
+    trackStoreClick(store, placement, slug ? { route_slug: slug } : undefined);
     if (!link) return;
     const clipboard = typeof navigator !== "undefined" ? navigator.clipboard : undefined;
     if (!clipboard?.writeText) return;
@@ -227,12 +230,25 @@ export function RouteStoreBadge({
  * link on purpose: if the app does not open, the page stays as it is, with the
  * store right below; nothing sends the visitor to the store on its own.
  */
-export function RouteOpenAppButton({ href, slug }: { href: string; slug: string }) {
+export function RouteOpenAppButton({
+  href,
+  slug,
+  placement = "route_link",
+}: {
+  href: string;
+  slug?: string;
+  /** The share link of a card (#1572) has no slug and names its own placement. */
+  placement?: string;
+}) {
   const t = useTranslations("RouteLink");
   return (
     <a
       href={href}
-      onClick={() => sendGAEvent({ event: "route_open_app", placement: "route_link", route_slug: slug })}
+      onClick={() => sendGAEvent({
+          event: "route_open_app",
+          placement,
+          ...(slug ? { route_slug: slug } : {}),
+        })}
       data-testid="route-open-app"
       className="w-full flex items-center justify-center gap-2 min-h-12 py-3 px-6 bg-tuggi-dark text-white font-bold rounded-xl hover:bg-slate-800 transition-colors shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-tuggi-primary-text"
     >

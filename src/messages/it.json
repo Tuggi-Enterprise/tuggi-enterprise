@@ -937,6 +937,26 @@
     "notFoundLead": "Controlla il link. Nell'app trovi altri itinerari vicino a dove ti trovi.",
     "mapAlt": "La mappa di Tuggi con un itinerario e i luoghi lungo il tragitto"
   },
+  "ShareLink": {
+    "eyebrow": {
+      "poi": "Luogo su Tuggi",
+      "place": "Locale su Tuggi",
+      "event": "Evento su Tuggi"
+    },
+    "title": "Aprilo nell'app Tuggi",
+    "lead": {
+      "poi": "Qualcuno ha condiviso questo luogo con te. Aprilo nell'app per ascoltarne la storia.",
+      "place": "Qualcuno ha condiviso questo locale con te. Aprilo nell'app per vedere i dettagli.",
+      "event": "Qualcuno ha condiviso questo evento con te. Aprilo nell'app per vedere i dettagli.",
+      "invalid": "Non riconosciamo questo link, ma Tuggi ha molto altro per te. Scarica l'app ed esplora ciò che hai intorno."
+    },
+    "metaDesc": {
+      "poi": "Un luogo da aprire nell'app Tuggi per ascoltarne la storia.",
+      "place": "Un locale da aprire nell'app Tuggi per vedere i dettagli.",
+      "event": "Un evento da aprire nell'app Tuggi per vedere i dettagli."
+    },
+    "storeHeading": "Scarica Tuggi per aprirlo"
+  },
   "PartnerPage": {
     "metaTitleCreator": "{name}: itinerari da ascoltare su Tuggi",
     "metaDescCreator": "Itinerari a piedi e in auto di {name}, con la storia di ogni tappa raccontata nell'app.",

@@ -937,6 +937,26 @@
     "notFoundLead": "Confira o link. No app você encontra outros roteiros perto de onde estiver.",
     "mapAlt": "O mapa do Tuggi com um roteiro e os lugares ao longo dele"
   },
+  "ShareLink": {
+    "eyebrow": {
+      "poi": "Lugar no Tuggi",
+      "place": "Local no Tuggi",
+      "event": "Evento no Tuggi"
+    },
+    "title": "Abra no app Tuggi",
+    "lead": {
+      "poi": "Alguém compartilhou este lugar com você. Abra no app para ouvir a história dele.",
+      "place": "Alguém compartilhou este local com você. Abra no app para ver os detalhes.",
+      "event": "Alguém compartilhou este evento com você. Abra no app para ver os detalhes.",
+      "invalid": "Não reconhecemos este link, mas o Tuggi tem muito mais para você. Baixe o app e explore o que está perto de onde estiver."
+    },
+    "metaDesc": {
+      "poi": "Um lugar para abrir no app Tuggi e ouvir a história dele.",
+      "place": "Um local para abrir no app Tuggi e ver os detalhes.",
+      "event": "Um evento para abrir no app Tuggi e ver os detalhes."
+    },
+    "storeHeading": "Baixe o Tuggi para abrir"
+  },
   "PartnerPage": {
     "metaTitleCreator": "{name}: roteiros para ouvir no Tuggi",
     "metaDescCreator": "Roteiros a pé e de carro por {name}, com a história de cada parada contada no app.",

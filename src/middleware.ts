@@ -82,12 +82,18 @@ export default function middleware(req: NextRequest) {
   //
   // The route link (/r/<slug>, card #946) and the /route/<uuid> the app shared
   // before it: printed on a hotel's QR card, read in any language.
+  //
+  // The share link of a card (/poi/<uuid>, /place/<uuid>, /event/<uuid>, card
+  // #1572): typed into a share sheet, opened by a friend in any language.
   if (
     pathname === "/download" ||
     pathname.startsWith("/d/") ||
     pathname.startsWith("/c/") ||
     pathname.startsWith("/r/") ||
-    pathname.startsWith("/route/")
+    pathname.startsWith("/route/") ||
+    pathname.startsWith("/poi/") ||
+    pathname.startsWith("/place/") ||
+    pathname.startsWith("/event/")
   ) {
     const locale = visitorLocale(req);
 
