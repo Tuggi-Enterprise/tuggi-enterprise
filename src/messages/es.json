@@ -945,17 +945,17 @@
     },
     "title": "Ábrelo en la app Tuggi",
     "lead": {
-      "poi": "Alguien compartió este lugar contigo. Ábrelo en la app para escuchar su historia.",
-      "place": "Alguien compartió este local contigo. Ábrelo en la app para ver los detalles.",
-      "event": "Alguien compartió este evento contigo. Ábrelo en la app para ver los detalles.",
-      "invalid": "No reconocemos este enlace, pero Tuggi tiene mucho más para ti. Descarga la app y explora lo que tienes cerca."
+      "poi": "Este lugar se envió desde la app Tuggi. Descarga la app y abre el enlace en ella para ver los detalles y escuchar su historia.",
+      "place": "Este local se envió desde la app Tuggi. Descarga la app y abre el enlace en ella para ver los detalles.",
+      "event": "Este evento se envió desde la app Tuggi. Descarga la app y abre el enlace en ella para ver los detalles.",
+      "invalid": "No reconocemos este enlace, pero Tuggi tiene mucho para ver cerca de ti. Descarga la app y explora."
     },
     "metaDesc": {
-      "poi": "Un lugar para abrir en la app Tuggi y escuchar su historia.",
-      "place": "Un local para abrir en la app Tuggi y ver los detalles.",
-      "event": "Un evento para abrir en la app Tuggi y ver los detalles."
+      "poi": "Un lugar compartido desde la app Tuggi. Descarga la app para ver los detalles y escuchar su historia.",
+      "place": "Un local compartido desde la app Tuggi. Descarga la app para ver los detalles.",
+      "event": "Un evento compartido desde la app Tuggi. Descarga la app para ver los detalles."
     },
-    "storeHeading": "Descarga Tuggi para abrirlo"
+    "storeHeading": "Descarga Tuggi y abre el enlace"
   },
   "PartnerPage": {
     "metaTitleCreator": "{name}: itinerarios para escuchar en Tuggi",

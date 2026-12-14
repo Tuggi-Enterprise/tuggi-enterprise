@@ -945,17 +945,17 @@
     },
     "title": "Open it in the Tuggi app",
     "lead": {
-      "poi": "Someone shared this place with you. Open it in the app to hear its story.",
-      "place": "Someone shared this local business with you. Open it in the app to see the details.",
-      "event": "Someone shared this event with you. Open it in the app to see the details.",
-      "invalid": "We don't recognize this link, but Tuggi has plenty more for you. Get the app and explore what is near you."
+      "poi": "This place was sent from the Tuggi app. Get the app and open the link in it to see the details and hear its story.",
+      "place": "This local business was sent from the Tuggi app. Get the app and open the link in it to see the details.",
+      "event": "This event was sent from the Tuggi app. Get the app and open the link in it to see the details.",
+      "invalid": "We don't recognize this link, but Tuggi has plenty to see near you. Get the app and explore."
     },
     "metaDesc": {
-      "poi": "A place to open in the Tuggi app and hear its story.",
-      "place": "A local business to open in the Tuggi app and see the details.",
-      "event": "An event to open in the Tuggi app and see the details."
+      "poi": "A place shared from the Tuggi app. Get the app to see the details and hear its story.",
+      "place": "A local business shared from the Tuggi app. Get the app to see the details.",
+      "event": "An event shared from the Tuggi app. Get the app to see the details."
     },
-    "storeHeading": "Get Tuggi to open it"
+    "storeHeading": "Get Tuggi and open the link"
   },
   "PartnerPage": {
     "metaTitleCreator": "{name}: itineraries to listen to on Tuggi",

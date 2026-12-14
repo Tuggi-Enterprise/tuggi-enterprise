@@ -945,17 +945,17 @@
     },
     "title": "Aprilo nell'app Tuggi",
     "lead": {
-      "poi": "Qualcuno ha condiviso questo luogo con te. Aprilo nell'app per ascoltarne la storia.",
-      "place": "Qualcuno ha condiviso questo locale con te. Aprilo nell'app per vedere i dettagli.",
-      "event": "Qualcuno ha condiviso questo evento con te. Aprilo nell'app per vedere i dettagli.",
-      "invalid": "Non riconosciamo questo link, ma Tuggi ha molto altro per te. Scarica l'app ed esplora ciò che hai intorno."
+      "poi": "Questo luogo è stato inviato dall'app Tuggi. Scarica l'app e apri il link al suo interno per vedere i dettagli e ascoltarne la storia.",
+      "place": "Questo locale è stato inviato dall'app Tuggi. Scarica l'app e apri il link al suo interno per vedere i dettagli.",
+      "event": "Questo evento è stato inviato dall'app Tuggi. Scarica l'app e apri il link al suo interno per vedere i dettagli.",
+      "invalid": "Non riconosciamo questo link, ma Tuggi ha molto da vedere vicino a te. Scarica l'app ed esplora."
     },
     "metaDesc": {
-      "poi": "Un luogo da aprire nell'app Tuggi per ascoltarne la storia.",
-      "place": "Un locale da aprire nell'app Tuggi per vedere i dettagli.",
-      "event": "Un evento da aprire nell'app Tuggi per vedere i dettagli."
+      "poi": "Un luogo condiviso dall'app Tuggi. Scarica l'app per vedere i dettagli e ascoltarne la storia.",
+      "place": "Un locale condiviso dall'app Tuggi. Scarica l'app per vedere i dettagli.",
+      "event": "Un evento condiviso dall'app Tuggi. Scarica l'app per vedere i dettagli."
     },
-    "storeHeading": "Scarica Tuggi per aprirlo"
+    "storeHeading": "Scarica Tuggi e apri il link"
   },
   "PartnerPage": {
     "metaTitleCreator": "{name}: itinerari da ascoltare su Tuggi",
