@@ -903,6 +903,32 @@ const PUBLIC_PHOTO_KEYS = { "e2e-criador-foto": PHOTO_KEY, "e2e-guia-listado": P
 const PUBLIC_PHOTO_FAILS = new Set(["e2e-foto-instavel"]);
 
 /**
+ * `partner.public_logo_key(p_handle)` (#1574): the `approved_logo_path` in the
+ * private bucket `partner-logos` of the exact @ whose logo is public, `null`
+ * for every other name. The key has the production shape, `<client id>/<file>`,
+ * so a spec can prove the id never reaches the visitor. The double answers
+ * PGRST202 to a body without `p_handle`, as PostgREST does to a wrong argument
+ * name; PUBLIC_LOGO_FAILS is the database that did not answer and
+ * PUBLIC_LOGO_UNDEPLOYED the function before its migration.
+ */
+const LOGO_OWNER_ID = "15741574-1574-4574-8574-157415741574";
+const LOGO_KEY = `${LOGO_OWNER_ID}/3c1d9e7b-5a4f-4b2e-8d6c-0a9f8e7d6c5b.png`;
+const LOGO_SVG_KEY = `${LOGO_OWNER_ID}/svg-logo.png`;
+/** A one-pixel PNG: the approved logo the storage double holds under LOGO_KEY. */
+const LOGO_PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64"
+);
+const PUBLIC_LOGO_KEYS = {
+  "e2e-logo-aprovado": LOGO_KEY,
+  // The object is gone, and an object that is not a raster image: both the 404.
+  "e2e-logo-sumido": `${LOGO_OWNER_ID}/gone.png`,
+  "e2e-logo-svg": LOGO_SVG_KEY,
+};
+const PUBLIC_LOGO_FAILS = new Set(["e2e-logo-instavel"]);
+const PUBLIC_LOGO_UNDEPLOYED = new Set(["e2e-logo-sem-funcao"]);
+
+/**
  * `partner.report_public_page_as` (#1141, contract identidade-publica.md,
  * "Denúncia"): only a creator's page, by its recorded name, is reported; every
  * other name is `{"state":"not_found"}` and a redirect is not followed. A field
@@ -1577,6 +1603,32 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (url.pathname === "/rest/v1/rpc/public_logo_key" && req.method === "POST") {
+    readBody(req).then((raw) => {
+      let body = {};
+      try {
+        body = JSON.parse(raw || "{}");
+      } catch {
+        // Malformed body: no argument.
+      }
+      if (!Object.hasOwn(body, "p_handle")) {
+        sendJson(res, 404, { code: "PGRST202", message: "Could not find the function partner.public_logo_key without parameters" });
+        return;
+      }
+      const key = String(body.p_handle ?? "").replace(/^@/, "");
+      if (PUBLIC_LOGO_UNDEPLOYED.has(key)) {
+        sendJson(res, 404, { code: "PGRST202", message: "Could not find the function partner.public_logo_key(p_handle) in the schema cache" });
+        return;
+      }
+      if (PUBLIC_LOGO_FAILS.has(key)) {
+        sendJson(res, 500, { code: "57014", message: "canceling statement due to statement timeout" });
+        return;
+      }
+      sendJson(res, 200, Object.hasOwn(PUBLIC_LOGO_KEYS, key) ? PUBLIC_LOGO_KEYS[key] : null);
+    });
+    return;
+  }
+
   if (url.pathname === "/rest/v1/rpc/report_public_page_as" && req.method === "POST") {
     readBody(req).then((raw) => {
       let body = {};
@@ -1654,6 +1706,22 @@ const server = http.createServer((req, res) => {
     if (key === PHOTO_KEY) {
       res.writeHead(200, { "content-type": "image/jpeg", "content-length": PHOTO_JPEG.length });
       res.end(PHOTO_JPEG);
+    } else {
+      sendJson(res, 400, { statusCode: "404", error: "not_found", message: "Object not found" });
+    }
+    return;
+  }
+
+  // `download` of the approved logo, as for the photo above (#1574).
+  if (url.pathname.startsWith("/storage/v1/object/partner-logos/") && req.method === "GET") {
+    const key = decodeURIComponent(url.pathname.slice("/storage/v1/object/partner-logos/".length));
+    if (key === LOGO_KEY) {
+      res.writeHead(200, { "content-type": "image/png", "content-length": LOGO_PNG.length });
+      res.end(LOGO_PNG);
+    } else if (key === LOGO_SVG_KEY) {
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>';
+      res.writeHead(200, { "content-type": "image/svg+xml" });
+      res.end(svg);
     } else {
       sendJson(res, 400, { statusCode: "404", error: "not_found", message: "Object not found" });
     }

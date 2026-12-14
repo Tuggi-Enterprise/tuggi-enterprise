@@ -442,12 +442,53 @@ export function creatorPhotoSrc(page: Pick<AccountPage, "name" | "photoKey">): s
   return `/@${encodeURIComponent(page.name)}/photo?v=${version}`;
 }
 
-/** The image types the moderated copy can be. Anything else is not served. */
-const PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+/**
+ * The image types a public image can be. Raster only: an SVG served from this
+ * origin would run its script as the site. Anything else is not served.
+ */
+const PUBLIC_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
-export interface PublicPhoto {
+export interface PublicImage {
   bytes: ArrayBuffer;
   contentType: string;
+}
+
+/** Where one kind of public image comes from: the function that names the object, and its bucket. */
+interface PublicImageSource {
+  fn: "public_photo_key" | "public_logo_key";
+  param: "p_name" | "p_handle";
+  bucket: "profile-photos" | "partner-logos";
+}
+
+/**
+ * The bytes of a public image of an exact @: the function of `partner` gives
+ * the key of the object when that image is public, the object is read here
+ * with service_role, and the key never leaves this server.
+ *
+ * Null for every name without that image, and for an object that could not be
+ * read or is not a raster image: the one 404. Throws when the database did not
+ * answer (a function not yet deployed included), so a failure is never served
+ * as "no image". The log never names the key, which carries an account id.
+ */
+async function fetchPublicImage(rawName: string, source: PublicImageSource): Promise<PublicImage | null> {
+  const name = publicNameOf(rawName);
+  if (!name) return null;
+  const client = getSupabaseClient("serviceRole");
+  const { data: key, error } = await client.schema("partner").rpc(source.fn, { [source.param]: name });
+  if (error) throw new Error(`partner.${source.fn}: ${error.code} ${error.message}`);
+  if (typeof key !== "string" || !key) return null;
+
+  const { data, error: downloadError } = await client.storage.from(source.bucket).download(key);
+  if (downloadError || !data) {
+    console.error(`${source.bucket}: could not read the public image`, downloadError?.message ?? "no data");
+    return null;
+  }
+  const contentType = data.type.split(";")[0].trim().toLowerCase();
+  if (!PUBLIC_IMAGE_TYPES.has(contentType)) {
+    console.error(`${source.bucket}: the public image is not a type this site serves`, contentType || "none");
+    return null;
+  }
+  return { bytes: await data.arrayBuffer(), contentType };
 }
 
 /**
@@ -455,33 +496,20 @@ export interface PublicPhoto {
  * account (BR-USUARIO-052 item 2.e) when the photo of that exact @ is public,
  * a creator with a page (BR-B2B-067 item 2.b) or a guide shown in "Parceiros"
  * (BR-B2B-064 item 4.a). The database decides both cases in one place,
- * `partner.public_photo_key` (contract `parceiro-sem-local.md` 8.7), and the
- * key never leaves this server.
- *
- * Null for every name without a public photo, and for an object that could
- * not be read: the one 404. Throws when the database did not answer, so a
- * failure is never served as "no photo". The log never names the key, which
- * carries the account id.
+ * `partner.public_photo_key` (contract `parceiro-sem-local.md` 8.7).
  */
-export async function fetchPublicPhoto(rawName: string): Promise<PublicPhoto | null> {
-  const name = publicNameOf(rawName);
-  if (!name) return null;
-  const client = getSupabaseClient("serviceRole");
-  const { data: key, error } = await client.schema("partner").rpc("public_photo_key", { p_name: name });
-  if (error) throw new Error(`partner.public_photo_key: ${error.code} ${error.message}`);
-  if (typeof key !== "string" || !key) return null;
+export function fetchPublicPhoto(rawName: string): Promise<PublicImage | null> {
+  return fetchPublicImage(rawName, { fn: "public_photo_key", param: "p_name", bucket: "profile-photos" });
+}
 
-  const { data, error: downloadError } = await client.storage.from("profile-photos").download(key);
-  if (downloadError || !data) {
-    console.error("profile-photos: could not read the public photo", downloadError?.message ?? "no data");
-    return null;
-  }
-  const contentType = data.type.split(";")[0].trim().toLowerCase();
-  if (!PHOTO_TYPES.has(contentType)) {
-    console.error("profile-photos: the public photo is not an image type the page serves", contentType || "none");
-    return null;
-  }
-  return { bytes: await data.arrayBuffer(), contentType };
+/**
+ * The bytes behind `tuggi.app/@<handle>/logo` (#1574): the approved logo of
+ * the partner (`approved_logo_path` in the private bucket `partner-logos`),
+ * which the partner sheet of the app shows when the account has no photo. The
+ * database decides whose logo is public, `partner.public_logo_key`.
+ */
+export function fetchPublicLogo(rawHandle: string): Promise<PublicImage | null> {
+  return fetchPublicImage(rawHandle, { fn: "public_logo_key", param: "p_handle", bucket: "partner-logos" });
 }
 
 /**
