@@ -913,6 +913,7 @@
   },
   "RouteLink": {
     "byAuthor": "by @{handle}",
+    "authorPostLink": "See @{handle}'s original post (opens in a new tab)",
     "eyebrow": "Itinerary on Tuggi",
     "stops": "{count, plural, one {# stop} other {# stops}}",
     "lead": "Open it in the app to see the way and learn the story of each stop.",

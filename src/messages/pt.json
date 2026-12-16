@@ -913,6 +913,7 @@
   },
   "RouteLink": {
     "byAuthor": "por @{handle}",
+    "authorPostLink": "Ver o post de origem de @{handle} (abre em outra aba)",
     "eyebrow": "Roteiro no Tuggi",
     "stops": "{count, plural, one {# parada} other {# paradas}}",
     "lead": "Abra no app para ver o caminho e conhecer a história de cada parada.",

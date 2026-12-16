@@ -388,3 +388,44 @@ export async function getRouteCoverDataUrl(rawSlug: string): Promise<string | nu
     return null;
   }
 }
+
+const SOURCE_POST_HOSTS = new Set(["instagram.com", "www.instagram.com", "tiktok.com", "www.tiktok.com"]);
+
+/**
+ * The post a creator's route came from, as the visitor may follow it: `https`
+ * and an Instagram or TikTok host, nothing else (the column is typed by hand
+ * upstream; the site checks again). Anything else is null.
+ */
+export function parseSourcePostUrl(value: unknown): string | null {
+  const raw = text(value);
+  if (!raw) return null;
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "https:" || !SOURCE_POST_HOSTS.has(url.hostname.toLowerCase())) return null;
+    if (url.username || url.password) return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The post of origin of a route (#1597, BR-ROTA-013 item 5), from
+ * `core.get_route_source_post_v1(p_slug)`, executable by `anon`. Null on every
+ * answer that is not a valid URL: no post, a host outside the list, and the
+ * function not deployed yet (PGRST202). It stays silent on purpose: the @ is
+ * then plain text, and the page never depends on this call to exist.
+ */
+export const getRouteSourcePostUrl = cache(async (rawSlug: string): Promise<string | null> => {
+  const slug = normalizeRouteSlug(rawSlug);
+  if (!slug) return null;
+  try {
+    const { data, error } = await getSupabaseClient("publishable")
+      .schema("core")
+      .rpc("get_route_source_post_v1", { p_slug: slug });
+    if (error) return null;
+    return parseSourcePostUrl(data);
+  } catch {
+    return null;
+  }
+});

@@ -70,7 +70,7 @@ test.describe("route page /r/<slug> — served HTML (#946)", () => {
 
   test("BR-ROTA-013 item 5: the @ and the photo of the author show beside the route name (#1597)", async ({ request }) => {
     const { body } = await html(request, "/r/roteiro-com-autor");
-    expect(body).toMatch(/data-testid="route-author"[^>]*>[\s\S]*por @noronha\.guide/);
+    expect(body).toMatch(/data-testid="route-author"[^>]*>[\s\S]*por [\s\S]*@noronha\.guide/);
     expect(body).toMatch(/data-testid="route-author-photo"/);
     expect(body).toContain("/@noronha.guide/photo?v=abc123_-XYZ09");
     expect(body).not.toMatch(/href="[^"]*\/@noronha\.guide/);
@@ -584,5 +584,77 @@ test.describe("BR-B2B-068 item 13.b: the whole page counts one opening for the a
     expect(body).toContain('data-testid="route-store-app"');
     expect(elapsed).toBeLessThan(SLOW_MS / 2);
     await expect.poll(() => openings(request, SLOW_ID)).toBe(before + 1);
+  });
+});
+
+test.describe("BR-ROTA-013 item 5 and BR-ROTA-005 item 8.b: the @ links to the post, the cover shows, the desktop has two columns (#1597)", () => {
+  test("the @ is a link to the post of origin, in a new tab, with the accessible name", async ({ request }) => {
+    const { body } = await html(request, "/r/roteiro-com-autor");
+    const link = body.match(/<a [^>]*data-testid="route-author-link"[^>]*>/)?.[0] ?? "";
+    expect(link).toContain('href="https://www.instagram.com/p/DEMO123abc/"');
+    expect(link).toContain('target="_blank"');
+    expect(link).toContain('rel="noopener noreferrer"');
+    expect(link).toContain("Ver o post de origem de @noronha.guide (abre em outra aba)");
+  });
+
+  test("a host outside Instagram and TikTok leaves the @ as text", async ({ request }) => {
+    const { body } = await html(request, "/r/roteiro-com-autor-sem-foto");
+    expect(body).toContain("por @sem.foto");
+    expect(body).not.toContain("route-author-link");
+    expect(body).not.toContain("evil.example");
+  });
+
+  test("a route without the post, and the function not deployed (PGRST202), keep the @ as text", async ({ request }) => {
+    for (const slug of ["roteiro-com-foto-de-fora", "litoral-norte"]) {
+      const { status, body } = await html(request, `/r/${slug}`);
+      expect(status).toBe(200);
+      expect(body).not.toContain("route-author-link");
+    }
+  });
+
+  test("the cover of the route takes the place of the illustration, with the name as alt", async ({ request }) => {
+    const { body } = await html(request, "/r/roteiro-com-autor-e-capa");
+    expect(body).toMatch(/data-testid="route-cover"[^>]*alt="Noronha com capa"|alt="Noronha com capa"[^>]*data-testid="route-cover"/);
+    expect(body).toContain("data:image/jpeg;base64,");
+    expect(body).not.toContain("home-map.jpg");
+    expect(body).not.toContain(COVER_OWNER_UID);
+  });
+
+  test("without a cover the illustration stays", async ({ request }) => {
+    const { body } = await html(request, "/r/roteiro-sem-capa-p3n7v1c5x9za");
+    expect(body).not.toContain('data-testid="route-cover"');
+    expect(body).toContain("home-map.jpg");
+  });
+
+  test.describe("desktop 1440", () => {
+    test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false, userAgent: DESKTOP_UA });
+
+    test("two columns side by side: the name and the code on the left, the picture and the steps on the right", async ({ page }) => {
+      await page.goto("/r/roteiro-com-autor-e-capa");
+      const title = await page.locator("#route-title").boundingBox();
+      const code = await page.getByTestId("route-code").boundingBox();
+      const picture = await page.getByTestId("route-cover").boundingBox();
+      const how = await page.locator("#route-how").boundingBox();
+      expect(title && code && picture && how).toBeTruthy();
+      expect(picture!.x).toBeGreaterThan(title!.x + 400);
+      expect(how!.x).toBeGreaterThan(title!.x + 400);
+      expect(how!.y).toBeGreaterThan(picture!.y);
+      expect(code!.y + code!.height).toBeLessThan(900);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    });
+
+    test("the states that are not available stay in one column", async ({ page }) => {
+      await page.goto("/r/em-revisao");
+      const box = await page.getByTestId("route-review").boundingBox();
+      expect(box!.width).toBeLessThanOrEqual(448);
+    });
+  });
+
+  test("390: the order of today, picture last", async ({ page }) => {
+    await page.goto("/r/roteiro-com-autor-e-capa");
+    const how = await page.locator("#route-how").boundingBox();
+    const picture = await page.getByTestId("route-cover").boundingBox();
+    expect(picture!.y).toBeGreaterThan(how!.y);
+    expect(picture!.width).toBeLessThan(390);
   });
 });

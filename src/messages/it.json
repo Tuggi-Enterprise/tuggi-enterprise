@@ -913,6 +913,7 @@
   },
   "RouteLink": {
     "byAuthor": "di @{handle}",
+    "authorPostLink": "Vedi il post originale di @{handle} (si apre in un'altra scheda)",
     "eyebrow": "Itinerario su Tuggi",
     "stops": "{count, plural, one {# tappa} other {# tappe}}",
     "lead": "Aprilo nell'app per vedere il tragitto e scoprire la storia di ogni tappa.",

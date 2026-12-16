@@ -57,7 +57,7 @@ export function RouteCopyCode({ code }: { code: string }) {
   };
 
   return (
-    <div className="flex flex-col items-center gap-2 w-full">
+    <div className="flex flex-col items-center lg:items-start gap-2 w-full">
       <div className="w-full flex items-center justify-between gap-3 bg-white border border-dashed border-tuggi-secondary/50 rounded-2xl pl-5 pr-2 py-2">
         <span
           ref={codeRef}
@@ -199,7 +199,7 @@ export function RouteStoreBadge({
   );
 
   return (
-    <div className="flex flex-col items-center gap-1">
+    <div className="flex flex-col items-center lg:items-start gap-1">
       {platform === "ios" ? (
         <>
           {appStore}
@@ -211,7 +211,7 @@ export function RouteStoreBadge({
           {otherLink(appStoreUrl, t("otherIphone"), "app_store")}
         </>
       ) : (
-        <div className="flex flex-row flex-wrap gap-3 items-center justify-center">
+        <div className="flex flex-row flex-wrap gap-3 items-center justify-center lg:justify-start">
           {appStore}
           {playStore}
         </div>

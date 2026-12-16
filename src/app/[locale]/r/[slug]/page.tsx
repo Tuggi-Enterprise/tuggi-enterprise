@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { headers } from "next/headers";
 import { permanentRedirect } from "next/navigation";
 import { after } from "next/server";
-import { getRouteLink, getRouteShareMeta, recordRouteLinkOpening, routeLinkOf } from "@/lib/route-link";
+import { getRouteCoverDataUrl, getRouteLink, getRouteShareMeta, getRouteSourcePostUrl, recordRouteLinkOpening, routeLinkOf } from "@/lib/route-link";
 import { APP_STORE_ID } from "@/lib/app-meta";
 import { RouteLinkView } from "@/components/blocks/RouteLinkView";
 
@@ -72,7 +72,14 @@ export default async function RouteLinkPage({ params }: { params: Params }) {
   setRequestLocale(locale);
   // In parallel: the share meta must not add a round trip in front of the
   // page, and the page never waits on it to exist (contract §5a).
-  const [route, meta] = await Promise.all([getRouteLink(slug, locale), getRouteShareMeta(slug)]);
+  // The cover and the post of origin ride the same round (#1597): the cover is
+  // the one the preview already reads, never a second reading of it.
+  const [route, meta, coverDataUrl, sourcePostUrl] = await Promise.all([
+    getRouteLink(slug, locale),
+    getRouteShareMeta(slug),
+    getRouteCoverDataUrl(slug),
+    getRouteSourcePostUrl(slug),
+  ]);
 
   // An old slug (the history) or a slug typed in another case: one canonical
   // URL, as a permanent redirect — the same rule `/d/` follows.
@@ -85,6 +92,10 @@ export default async function RouteLinkPage({ params }: { params: Params }) {
   const partnerId =
     route.status === "available" && meta?.slug === route.slug ? (meta.authorPartnerId ?? undefined) : undefined;
 
+  // BR-ROTA-005 item 8.b: the cover of the route this page shows, or none.
+  const cover = route.status === "available" && meta?.slug === route.slug ? coverDataUrl : null;
+  const authorPostUrl = route.status === "available" && route.authorHandle ? sourcePostUrl : null;
+
   const requestHeaders = await headers();
   // BR-B2B-068 item 13.b, contract §5b: the whole page counts one opening for
   // the author, after the answer is sent, so the call never holds the HTML.
@@ -94,5 +105,13 @@ export default async function RouteLinkPage({ params }: { params: Params }) {
     after(() => recordRouteLinkOpening(routeId, requestHeaders));
   }
 
-  return <RouteLinkView route={route} userAgent={requestHeaders.get("user-agent")} partnerId={partnerId} />;
+  return (
+    <RouteLinkView
+      route={route}
+      userAgent={requestHeaders.get("user-agent")}
+      partnerId={partnerId}
+      coverDataUrl={cover}
+      authorPostUrl={authorPostUrl}
+    />
+  );
 }

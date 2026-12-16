@@ -587,6 +587,15 @@ const ROUTE_FIXTURES = {
     author_handle: "foto.de.fora",
     author_photo_url: "https://evil.example/@foto.de.fora/photo",
   },
+  // The post of origin and the cover together (#1597).
+  "roteiro-com-autor-e-capa": {
+    ...ROUTE_ROW,
+    id: "1597a004-5b6c-4d7e-8f90-a1b2c3d4e5f6",
+    name: "Noronha com capa",
+    slug: "roteiro-com-autor-e-capa",
+    author_handle: "noronha.guide",
+    author_photo_url: null,
+  },
   // The opening count of #1351 (ROUTE_OPENING_*): one route per behaviour of
   // the call, so no other spec opening `litoral-norte` moves these counts.
   "contador-de-aberturas": { ...ROUTE_ROW, id: ROUTE_OPENING_IDS.counted, slug: "contador-de-aberturas" },
@@ -629,6 +638,7 @@ const ROUTE_SHARE_META = {
     "1222b002-6c7d-4e8f-9a01-b2c3d4e5f6a7",
     ROUTE_COVER_KEY
   ),
+  "roteiro-com-autor-e-capa": shareMetaOf("roteiro-com-autor-e-capa", null, ROUTE_COVER_KEY),
   "roteiro-sem-capa-p3n7v1c5x9za": shareMetaOf(
     "roteiro-sem-capa-p3n7v1c5x9za",
     "1222b003-6c7d-4e8f-9a01-b2c3d4e5f6a7",
@@ -640,6 +650,17 @@ const ROUTE_SHARE_META = {
   "em-revisao": [],
   "tirado-do-ar": [],
   "removido": [],
+};
+/**
+ * `core.get_route_source_post_v1` (#1597): the post a creator's route came
+ * from, a bare text. A slug NOT listed answers 404 PGRST202, which is
+ * production before the migration, so every older /r/ spec keeps the @ as text.
+ */
+const ROUTE_SOURCE_POSTS = {
+  "roteiro-com-autor": "https://www.instagram.com/p/DEMO123abc/",
+  "roteiro-com-autor-e-capa": "https://www.tiktok.com/@noronha.guide/video/1597",
+  "roteiro-com-autor-sem-foto": "https://evil.example/p/steal",
+  "roteiro-com-foto-de-fora": null,
 };
 /** `get_custom_route_by_id` for the legacy `/route/<uuid>` link. */
 const ROUTE_BY_ID = { [ROUTE_ROW.id]: ROUTE_ROW };
@@ -1553,6 +1574,23 @@ const server = http.createServer((req, res) => {
         return;
       }
       sendJson(res, 200, rows);
+    });
+    return;
+  }
+
+  if (url.pathname === "/rest/v1/rpc/get_route_source_post_v1" && req.method === "POST") {
+    readBody(req).then((raw) => {
+      let slug = "";
+      try {
+        slug = String(JSON.parse(raw || "{}").p_slug ?? "");
+      } catch {
+        // Malformed body: an unknown slug.
+      }
+      if (!(slug in ROUTE_SOURCE_POSTS)) {
+        sendJson(res, 404, { code: "PGRST202", message: "Could not find the function core.get_route_source_post_v1" });
+        return;
+      }
+      sendJson(res, 200, ROUTE_SOURCE_POSTS[slug]);
     });
     return;
   }
