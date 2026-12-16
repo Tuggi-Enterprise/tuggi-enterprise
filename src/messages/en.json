@@ -912,6 +912,7 @@
     "screen_confirm": "Confirm"
   },
   "RouteLink": {
+    "byAuthor": "by @{handle}",
     "eyebrow": "Itinerary on Tuggi",
     "stops": "{count, plural, one {# stop} other {# stops}}",
     "lead": "Open it in the app to see the way and learn the story of each stop.",

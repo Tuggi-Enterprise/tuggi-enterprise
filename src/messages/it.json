@@ -912,6 +912,7 @@
     "screen_confirm": "Conferma"
   },
   "RouteLink": {
+    "byAuthor": "di @{handle}",
     "eyebrow": "Itinerario su Tuggi",
     "stops": "{count, plural, one {# tappa} other {# tappe}}",
     "lead": "Aprilo nell'app per vedere il tragitto e scoprire la storia di ogni tappa.",

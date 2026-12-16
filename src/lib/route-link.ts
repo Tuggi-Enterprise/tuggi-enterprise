@@ -84,6 +84,10 @@ export type RouteLink =
       country: string | null;
       stops: number;
       partnerName: string | null;
+      /** The creator's public @ (BR-ROTA-013 item 5), no `@` in it. Null for a route of the CMS. */
+      authorHandle: string | null;
+      /** The creator's photo, a path the site serves (`/@<handle>/photo`). Null without one. */
+      authorPhotoPath: string | null;
     }
   | { status: "review" }
   | { status: "gone" }
@@ -99,12 +103,44 @@ interface RouteRow {
   country?: unknown;
   stops_count?: unknown;
   partner_name?: unknown;
+  author_handle?: unknown;
+  author_photo_url?: unknown;
   slug?: unknown;
   availability?: unknown;
 }
 
 const text = (value: unknown): string | null =>
   typeof value === "string" && value.trim() ? value.trim() : null;
+
+const HANDLE_PATTERN = /^[A-Za-z0-9._-]{1,64}$/;
+const PHOTO_PATH_PATTERN = /^\/@[A-Za-z0-9._-]{1,64}\/photo$/;
+const SITE_HOSTS = new Set(["tuggi.app", "www.tuggi.app"]);
+
+/** The @ without its prefix, or null when it is not a plain handle. */
+export function parseAuthorHandle(value: unknown): string | null {
+  const raw = text(value)?.replace(/^@/, "");
+  return raw && HANDLE_PATTERN.test(raw) ? raw : null;
+}
+
+/**
+ * The author's photo as a path of this site. The RPC answers
+ * `https://tuggi.app/@<handle>/photo?v=<hash>`; only that shape (or the path
+ * alone) passes, so a column typed by hand never sends the visitor elsewhere.
+ * The cache-busting `v` stays.
+ */
+export function parseAuthorPhotoPath(value: unknown): string | null {
+  const raw = text(value);
+  if (!raw) return null;
+  try {
+    const url = new URL(raw, ROUTE_LINK_ORIGIN);
+    if (url.protocol !== "https:" || !SITE_HOSTS.has(url.hostname)) return null;
+    if (!PHOTO_PATH_PATTERN.test(url.pathname)) return null;
+    const v = url.searchParams.get("v");
+    return v && /^[A-Za-z0-9_-]{1,32}$/.test(v) ? `${url.pathname}?v=${v}` : url.pathname;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Reads the RPC row. Expired keeps the whole page: whoever has the link keeps
@@ -135,6 +171,8 @@ export function parseRouteRow(data: unknown, requestedSlug: string): RouteLink {
     country: text(row.country),
     stops,
     partnerName: text(row.partner_name),
+    authorHandle: parseAuthorHandle(row.author_handle),
+    authorPhotoPath: parseAuthorPhotoPath(row.author_photo_url),
   };
 }
 

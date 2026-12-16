@@ -68,6 +68,32 @@ test.describe("route page /r/<slug> — served HTML (#946)", () => {
     expect(links[0].target.package_name).toBe("com.tuggidrive.app");
   });
 
+  test("BR-ROTA-013 item 5: the @ and the photo of the author show beside the route name (#1597)", async ({ request }) => {
+    const { body } = await html(request, "/r/roteiro-com-autor");
+    expect(body).toMatch(/data-testid="route-author"[^>]*>[\s\S]*por @noronha\.guide/);
+    expect(body).toMatch(/data-testid="route-author-photo"/);
+    expect(body).toContain("/@noronha.guide/photo?v=abc123_-XYZ09");
+    expect(body).not.toMatch(/href="[^"]*\/@noronha\.guide/);
+  });
+
+  test("BR-ROTA-013 item 5: an author without photo shows the text only", async ({ request }) => {
+    const { body } = await html(request, "/r/roteiro-com-autor-sem-foto");
+    expect(body).toContain("por @sem.foto");
+    expect(body).not.toContain('data-testid="route-author-photo"');
+  });
+
+  test("BR-ROTA-013 item 5: a photo that is not the site's own is dropped, the @ stays", async ({ request }) => {
+    const { body } = await html(request, "/r/roteiro-com-foto-de-fora");
+    expect(body).toContain("por @foto.de.fora");
+    expect(body).not.toContain("evil.example");
+    expect(body).not.toContain('data-testid="route-author-photo"');
+  });
+
+  test("BR-ROTA-013 item 5: a route of the CMS has no author line", async ({ request }) => {
+    const { body } = await html(request, "/r/litoral-norte");
+    expect(body).not.toContain('data-testid="route-author"');
+  });
+
   test("BR-ROTA-005: an available route shows its name, facts, code, steps and the store", async ({ request }) => {
     const { status, body } = await html(request, "/r/litoral-norte");
     expect(status).toBe(200);

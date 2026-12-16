@@ -562,6 +562,31 @@ const ROUTE_FIXTURES = {
     name: "Capa recusada",
     slug: "capa-recusada-h2j6k0m4q8st",
   },
+  // The author of the route (#1597, BR-ROTA-013 item 5): the @ and the photo.
+  "roteiro-com-autor": {
+    ...ROUTE_ROW,
+    id: "1597a001-5b6c-4d7e-8f90-a1b2c3d4e5f6",
+    name: "Noronha Guide",
+    slug: "roteiro-com-autor",
+    author_handle: "noronha.guide",
+    author_photo_url: "https://tuggi.app/@noronha.guide/photo?v=abc123_-XYZ09",
+  },
+  "roteiro-com-autor-sem-foto": {
+    ...ROUTE_ROW,
+    id: "1597a002-5b6c-4d7e-8f90-a1b2c3d4e5f6",
+    name: "Autor sem foto",
+    slug: "roteiro-com-autor-sem-foto",
+    author_handle: "sem.foto",
+    author_photo_url: null,
+  },
+  "roteiro-com-foto-de-fora": {
+    ...ROUTE_ROW,
+    id: "1597a003-5b6c-4d7e-8f90-a1b2c3d4e5f6",
+    name: "Foto de fora",
+    slug: "roteiro-com-foto-de-fora",
+    author_handle: "foto.de.fora",
+    author_photo_url: "https://evil.example/@foto.de.fora/photo",
+  },
   // The opening count of #1351 (ROUTE_OPENING_*): one route per behaviour of
   // the call, so no other spec opening `litoral-norte` moves these counts.
   "contador-de-aberturas": { ...ROUTE_ROW, id: ROUTE_OPENING_IDS.counted, slug: "contador-de-aberturas" },

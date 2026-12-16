@@ -912,6 +912,7 @@
     "screen_confirm": "Confirmar"
   },
   "RouteLink": {
+    "byAuthor": "por @{handle}",
     "eyebrow": "Itinerario en Tuggi",
     "stops": "{count, plural, one {# parada} other {# paradas}}",
     "lead": "Ábrelo en la app para ver el camino y conocer la historia de cada parada.",

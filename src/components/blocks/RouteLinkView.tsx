@@ -50,6 +50,25 @@ export async function RouteLinkView({
             <h1 id="route-title" className={`${H1} line-clamp-3 break-words`}>
               {route.name}
             </h1>
+            {route.authorHandle ? (
+              <p
+                data-testid="route-author"
+                className="flex items-center justify-center gap-2 text-sm font-semibold text-tuggi-slate"
+              >
+                {route.authorPhotoPath ? (
+                  <Image
+                    src={route.authorPhotoPath}
+                    alt=""
+                    width={28}
+                    height={28}
+                    unoptimized
+                    data-testid="route-author-photo"
+                    className="w-7 h-7 rounded-full object-cover"
+                  />
+                ) : null}
+                <span className="text-tuggi-dark break-all">{t("byAuthor", { handle: route.authorHandle })}</span>
+              </p>
+            ) : null}
             {route.partnerName ? (
               <p data-testid="route-partner" className="text-sm font-semibold text-tuggi-slate">
                 {tDownload.rich("Campaign.referredBy", {
