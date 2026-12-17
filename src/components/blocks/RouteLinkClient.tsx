@@ -119,6 +119,7 @@ export function RouteStoreBadge({
   slug,
   partnerId,
   placement = "route_link",
+  namespace = "RouteLink",
 }: {
   platform: StorePlatform;
   /** `https://tuggi.app/r/<slug>`; absent on the unavailable states (no code to carry). */
@@ -128,8 +129,10 @@ export function RouteStoreBadge({
   partnerId?: string;
   /** Where the tap is counted; the share link of a card (#1572) names its own. */
   placement?: string;
+  /** Message namespace of the two "other store" links; `TipsLink` carries the same two keys (#1615). */
+  namespace?: "RouteLink" | "TipsLink";
 }) {
-  const t = useTranslations("RouteLink");
+  const t = useTranslations(namespace);
   const tHero = useTranslations("Home.Hero");
   const [copiedLink, setCopiedLink] = useState(false);
   const { appStoreUrl, playOrigin, trackStoreClick } = useStoreCampaign();
@@ -217,7 +220,7 @@ export function RouteStoreBadge({
         </div>
       )}
       <p role="status" aria-live="polite" data-testid="route-copied-note" className="text-sm text-tuggi-slate">
-        {copiedLink ? t("copiedNote") : ""}
+        {copiedLink && namespace === "RouteLink" ? t("copiedNote" as never) : ""}
       </p>
     </div>
   );

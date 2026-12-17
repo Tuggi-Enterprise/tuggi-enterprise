@@ -83,6 +83,8 @@ export default function middleware(req: NextRequest) {
   // The route link (/r/<slug>, card #946) and the /route/<uuid> the app shared
   // before it: printed on a hotel's QR card, read in any language.
   //
+  // The tips package link (/t/<slug>, card #1615): typed into a post's bio, read in any language.
+  //
   // The share link of a card (/poi/<uuid>, /place/<uuid>, /event/<uuid>, card
   // #1572): typed into a share sheet, opened by a friend in any language.
   if (
@@ -91,6 +93,7 @@ export default function middleware(req: NextRequest) {
     pathname.startsWith("/c/") ||
     pathname.startsWith("/r/") ||
     pathname.startsWith("/route/") ||
+    pathname.startsWith("/t/") ||
     pathname.startsWith("/poi/") ||
     pathname.startsWith("/place/") ||
     pathname.startsWith("/event/")
@@ -101,6 +104,14 @@ export default function middleware(req: NextRequest) {
     // /[locale]/r/<slug> or /[locale]/route/<id>
     const url = req.nextUrl.clone();
     url.pathname = `/${locale}${pathname}`;
+    // `/t/<slug>` answers a 404 for a package with no live version, and Next renders
+    // that boundary outside the page's own request context: without the locale in the
+    // request headers it falls to the default one (#1615). Same header next-intl sets.
+    if (pathname.startsWith("/t/")) {
+      const forwarded = new Headers(req.headers);
+      forwarded.set("X-NEXT-INTL-LOCALE", locale);
+      return NextResponse.rewrite(url, { request: { headers: forwarded } });
+    }
     return NextResponse.rewrite(url);
   }
 

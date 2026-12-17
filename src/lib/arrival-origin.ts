@@ -168,7 +168,8 @@ export function landingPageOf(pathname: string, search = ""): LandingPage {
   if (first === "d" || first === "at") return "partner";
   if (first === "download") return new URLSearchParams(search).get("ID") ? "partner" : "other";
   if (first === "c") return "invite";
-  if (first === "r" || first === "route") return "route";
+  // `/t/<slug>` attributes as `/r/` does (BR-B2B-066 item 3, #1615): same family, same landing label.
+  if (first === "r" || first === "route" || first === "t") return "route";
   if (first === "trust-center") return "legal";
   if (COVERAGE_SEGMENTS.has(first)) return "coverage";
   if (BLOG_SEGMENTS.has(first)) return "blog";
@@ -178,14 +179,14 @@ export function landingPageOf(pathname: string, search = ""): LandingPage {
 /**
  * The pages whose own hook decides the capture of their load: the shared
  * links that run `usePartnerFirstTouch` or `useInviteClick` (`/d/`, `/@`,
- * `/download`, `/c/`, `/r/`, `/route/`). There the layout stays out, so one
+ * `/download`, `/c/`, `/r/`, `/route/`, `/t/`). There the layout stays out, so one
  * load never writes two rows; the hook writes the partner's or the invite's
  * click, or the visit when it has neither (`conversionHooks.ts`).
  */
 export function pageOwnsItsCapture(pathname: string): boolean {
   const path = decodedPath(pathname);
   if (path.startsWith("/@")) return true;
-  return ["d", "at", "download", "c", "r", "route"].includes(path.split("/")[1]);
+  return ["d", "at", "download", "c", "r", "route", "t"].includes(path.split("/")[1]);
 }
 
 /** The origin of an arrival, from what the browser knows at the first page. */

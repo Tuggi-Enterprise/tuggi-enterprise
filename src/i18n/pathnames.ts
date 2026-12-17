@@ -55,6 +55,8 @@ const SHARED_SLUG_ROUTES = [
   // before next-intl, like `/d/[slug]`, and printed on QR material, so never translated.
   "/r/[slug]",
   "/route/[id]",
+  // The tips package link (#1615): same handling, shared by a creator in a post.
+  "/t/[slug]",
   // The share link of a card (#1572): same handling as the route link.
   "/poi/[id]",
   "/place/[id]",
