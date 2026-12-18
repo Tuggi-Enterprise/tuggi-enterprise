@@ -81,7 +81,7 @@ type T = Awaited<ReturnType<typeof getTranslations>>;
 function Offer({ offer, t, locale }: { offer: TipOffer; t: T; locale: string }) {
   const redeem = offer.redeem;
   const url = redeem.kind === "link" ? safeHttpsUrl(redeem.url) : null;
-  const wa = redeem.kind === "whatsapp" ? whatsappUrlOf(redeem.phone) : null;
+  const wa = redeem.kind === "whatsapp" ? whatsappUrlOf(redeem.phone, redeem.message) : null;
   const tel = redeem.kind === "call" ? telUrlOf(redeem.phone) : null;
   const until = offer.validUntil
     ? new Intl.DateTimeFormat(locale, { day: "numeric", month: "2-digit" }).format(new Date(offer.validUntil))
@@ -195,7 +195,7 @@ function EventBlock({ tip, t, locale, now }: { tip: Tip; t: T; locale: string; n
   );
 }
 
-function TipItem({ tip, t, locale, now }: { tip: Tip; t: T; locale: string; now: Date }) {
+function TipItem({ tip, t, locale, now, creator }: { tip: Tip; t: T; locale: string; now: Date; creator: string }) {
   const category = tipCategoryOf(tip);
   const state = eventCardState(tip, now);
   const poiPath = tipPoiPath(tip);
@@ -234,6 +234,15 @@ function TipItem({ tip, t, locale, now }: { tip: Tip; t: T; locale: string; now:
             <CategoryIcon category={tip.offer ? "ads" : category} size={12} />
             {label}
           </p>
+          {tip.offer?.authorTie ? (
+            <p
+              data-testid="tips-label-tie"
+              className={`ml-1.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-extrabold ${CATEGORY_TONE.ads}`}
+            >
+              <Megaphone aria-hidden size={12} />
+              {`${t("sealPaid")} · @${creator}`}
+            </p>
+          ) : null}
           <h3 className="mt-1.5 break-words text-lg font-extrabold text-tuggi-dark">{title}</h3>
 
           {anchor.kind === "event" ? <EventBlock tip={tip} t={t} locale={locale} now={now} /> : null}
@@ -429,7 +438,7 @@ export async function TipsLinkView({
 
           <ul data-testid="tips-list" className="mt-4 flex flex-col gap-4">
             {shown.map((tip) => (
-              <TipItem key={tip.id} tip={tip} t={t} locale={locale} now={now} />
+              <TipItem key={tip.id} tip={tip} t={t} locale={locale} now={now} creator={creator} />
             ))}
           </ul>
         </section>

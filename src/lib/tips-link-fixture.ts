@@ -49,7 +49,7 @@ function main(now: number): TipsPackage {
         validUntil: iso(now + 60 * DAY),
         seal: "paid",
         code: "TUGGI10",
-        authorTie: false,
+        authorTie: true,
         redeem: { kind: "app" },
       },
       position: { lat: -22.8801, lng: -42.0233 },

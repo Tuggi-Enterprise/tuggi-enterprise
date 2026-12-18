@@ -172,6 +172,10 @@ test.describe("tips page /t/<slug>: served HTML (#1615)", () => {
     // The seal sits before the offer's own text.
     expect(body.indexOf("Publicidade · parceria paga")).toBeLessThan(body.indexOf("10% no passeio de barco"));
     expect(body).toMatch(/href="https:\/\/esim\.example\.com[^"]*"[^>]*rel="sponsored nofollow noopener"|rel="sponsored nofollow noopener"[^>]*href="https:\/\/esim\.example\.com/);
+    // BR-B2B-079 item 4.d: the tie is declared on the offer that has it and only there, before the button.
+    expect(count(body, 'data-testid="tips-label-tie"')).toBe(1);
+    expect(body).toMatch(/data-testid="tips-label-tie"[^>]*>(<svg[^>]*><\/svg>|<svg[\s\S]*?<\/svg>)Publicidade · parceria paga · @marina\.viaja/);
+    expect(body.indexOf('data-testid="tips-label-tie"')).toBeLessThan(body.indexOf("10% no passeio de barco"));
     expect(body).toContain("Algumas dicas trazem ofertas");
     expect(body).not.toMatch(/<audio|autoplay/i);
   });
@@ -375,6 +379,35 @@ test.describe("tips page: the public read becomes the page's type (#1615)", () =
     const [, creatorOffer, , placeOffer] = lookup.package.tips.map((t) => t.offer);
     expect(creatorOffer).toMatchObject({ seal: "affiliate", code: "MARINA10", authorTie: true, redeem: { kind: "link", url: "https://loja.example.com/x" } });
     expect(placeOffer).toMatchObject({ seal: "place", code: "CAFE1", redeem: { kind: "call", phone: "+552299990000" } });
+  });
+
+  test("BR-B2B-079 item 4.d: the tie reaches the offer only when the author declared it", () => {
+    const data = row();
+    const lookup = parseTipsPack(data);
+    if (lookup.status !== "available") throw new Error("expected available");
+    expect(lookup.package.tips[1].offer?.authorTie).toBe(true);
+    expect(lookup.package.tips[3].offer?.authorTie).toBe(false);
+    (data.items[1] as Record<string, unknown>).author_tie = false;
+    const none = parseTipsPack(data);
+    if (none.status !== "available") throw new Error("expected available");
+    expect(none.package.tips[1].offer?.authorTie).toBe(false);
+  });
+
+  test("BR-B2B-080 item 1.e: the owner's ready message goes into the wa.me link, encoded, and only when there is one", () => {
+    expect(whatsappUrlOf("+55 22 99999-0000")).toBe("https://wa.me/5522999990000");
+    expect(whatsappUrlOf("+55 22 99999-0000", "  ")).toBe("https://wa.me/5522999990000");
+    expect(whatsappUrlOf("+55 22 99999-0000", "Olá, vim pelo Tuggi!\nQuero o café grátis & 10%"))
+      .toBe("https://wa.me/5522999990000?text=Ol%C3%A1%2C%20vim%20pelo%20Tuggi!%0AQuero%20o%20caf%C3%A9%20gr%C3%A1tis%20%26%2010%25");
+    expect(whatsappUrlOf("123", "oi")).toBeNull();
+    const data = row();
+    Object.assign(data.items[3].offer as Record<string, unknown>, { redeem_methods: ["whatsapp"], whatsapp: "5522999990000", whatsapp_message: "Oi, vim pelo Tuggi" });
+    const lookup = parseTipsPack(data);
+    if (lookup.status !== "available") throw new Error("expected available");
+    expect(lookup.package.tips[3].offer?.redeem).toEqual({ kind: "whatsapp", phone: "5522999990000", message: "Oi, vim pelo Tuggi" });
+    delete (data.items[3].offer as Record<string, unknown>).whatsapp_message;
+    const bare = parseTipsPack(data);
+    if (bare.status !== "available") throw new Error("expected available");
+    expect(bare.package.tips[3].offer?.redeem).toMatchObject({ kind: "whatsapp", message: null });
   });
 
   test("BR-B2B-080: a code is shown only for a way that uses one", () => {

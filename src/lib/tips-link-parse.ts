@@ -64,7 +64,7 @@ function redeemOf(offer: Json): OfferRedeem {
   const whatsapp = text(offer.whatsapp);
   const phone = text(offer.phone);
   if (methods.includes("link") && link) return { kind: "link", url: link };
-  if (methods.includes("whatsapp") && whatsapp) return { kind: "whatsapp", phone: whatsapp };
+  if (methods.includes("whatsapp") && whatsapp) return { kind: "whatsapp", phone: whatsapp, message: text(offer.whatsapp_message) };
   if (methods.includes("call") && phone) return { kind: "call", phone };
   return { kind: "app" };
 }

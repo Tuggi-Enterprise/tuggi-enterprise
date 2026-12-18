@@ -30,7 +30,8 @@ export type OfferSeal = "affiliate" | "paid" | "own" | "place" | "tuggi";
 export type OfferRedeem =
   | { kind: "link"; url: string }
   | { kind: "call"; phone: string }
-  | { kind: "whatsapp"; phone: string }
+  /** `message` is the text the owner wrote for the chat, in his own words (BR-B2B-080 item 1.e); never translated. */
+  | { kind: "whatsapp"; phone: string; message: string | null }
   | { kind: "app" };
 
 export interface TipOffer {
@@ -219,10 +220,15 @@ export function safeHttpsUrl(value: string | null | undefined): string | null {
   }
 }
 
-/** `https://wa.me/<digits>`; the number is the organizer's, digits with the country code. */
-export function whatsappUrlOf(phone: string | null | undefined): string | null {
+/**
+ * `https://wa.me/<digits>`; the number is the organizer's, digits with the country code. With a
+ * `message` the chat opens with it written (`?text=`), percent-encoded; without, only the number.
+ */
+export function whatsappUrlOf(phone: string | null | undefined, message?: string | null): string | null {
   const digits = (phone ?? "").replace(/\D/g, "");
-  return digits.length >= 8 && digits.length <= 15 ? `https://wa.me/${digits}` : null;
+  if (digits.length < 8 || digits.length > 15) return null;
+  const text = (message ?? "").trim();
+  return text ? `https://wa.me/${digits}?text=${encodeURIComponent(text)}` : `https://wa.me/${digits}`;
 }
 
 export function telUrlOf(phone: string | null | undefined): string | null {
