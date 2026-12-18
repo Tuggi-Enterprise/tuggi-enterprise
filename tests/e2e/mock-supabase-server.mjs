@@ -520,8 +520,82 @@ const ROUTE_ROW = {
   availability: "ok",
   is_mine: false,
 };
+/**
+ * A route with event stops (#1623, contract banco-para-app.md Part 52), as the
+ * overload with `p_with_events: true` answers: a paid event with the author's
+ * ticket offer, a free one with no ticket, a priced one with the organizer's
+ * `ticket_url` and no offer. Dates are far ahead: the database drops the ended
+ * ones, the page filters nothing.
+ */
+const EVENT_STOP_BASE = { kind: "event", lat: -23.43, lng: -45.08, photo_keys: [], description: "" };
+const ROUTE_WITH_EVENTS = {
+  ...ROUTE_ROW,
+  id: "9d4a6f51-2eaf-4154-b233-4f5a6b7c8d9e",
+  name: "Fim de semana de festival",
+  slug: "roteiro-com-evento",
+  stops: [
+    { kind: "poi", ref: "a1111111-1111-4111-8111-111111111111", title: "Praia Grande", lat: -23.4, lng: -45.1 },
+    {
+      ...EVENT_STOP_BASE,
+      ref: "e1111111-1111-4111-8111-111111111111",
+      title: "Festival do Mar",
+      event: {
+        name: "Festival do Mar",
+        starts_at: "2030-07-12T22:00:00Z",
+        ends_at: "2030-07-13T02:00:00Z",
+        timezone: "America/Sao_Paulo",
+        is_free: false,
+        price_min: 80,
+        currency: "BRL",
+        ticket_url: null,
+        event_id: "ee111111-1111-4111-8111-111111111111",
+      },
+      offer: {
+        offer_id: "0f111111-1111-4111-8111-111111111111",
+        owner_kind: "creator",
+        name: "Ingresso do Festival do Mar",
+        benefit: "Compre o ingresso pelo link do autor",
+        seal: "affiliate",
+        redeem_methods: ["link"],
+        link_url: "https://ingressos.example.com/festival-do-mar?ref=autor",
+      },
+      author_tie: true,
+    },
+    {
+      ...EVENT_STOP_BASE,
+      ref: "e2222222-2222-4222-8222-222222222222",
+      title: "Roda de samba na praça",
+      event: {
+        name: "Roda de samba na praça",
+        starts_at: "2030-07-14T19:00:00Z",
+        ends_at: "2030-07-14T22:00:00Z",
+        timezone: "America/Sao_Paulo",
+        is_free: true,
+        ticket_url: null,
+        event_id: "ee222222-2222-4222-8222-222222222222",
+      },
+    },
+    {
+      ...EVENT_STOP_BASE,
+      ref: "e3333333-3333-4333-8333-333333333333",
+      title: "Show na orla",
+      event: {
+        name: "Show na orla",
+        starts_at: "2030-07-15T23:00:00Z",
+        ends_at: "2030-07-16T01:00:00Z",
+        timezone: "America/Sao_Paulo",
+        is_free: false,
+        price_min: 50,
+        currency: "BRL",
+        ticket_url: "https://bilheteria.example.com/show-na-orla",
+        event_id: "ee333333-3333-4333-8333-333333333333",
+      },
+    },
+  ],
+};
 const ROUTE_FIXTURES = {
   "litoral-norte": ROUTE_ROW,
+  "roteiro-com-evento": ROUTE_WITH_EVENTS,
   "litoral-antigo": ROUTE_ROW,
   "roteiro-vencido": { ...ROUTE_ROW, id: "7b2e4d3f-0c8e-4f32-9011-2d3e4f5a6b7c", slug: "roteiro-vencido", availability: "expired" },
   "roteiro-do-hotel-3f9a1c": {

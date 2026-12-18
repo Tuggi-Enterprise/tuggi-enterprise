@@ -136,7 +136,7 @@ function anchorOf(item: Json, title: string, cityName: string | null): TipAnchor
   }
 }
 
-function tipOf(raw: unknown, cityName: string | null, photoUrls: ReadonlyMap<string, string>): Tip | null {
+export function tipOf(raw: unknown, cityName: string | null, photoUrls: ReadonlyMap<string, string>): Tip | null {
   if (!isObject(raw)) return null;
   const ref = text(raw.ref);
   if (!ref) return null;

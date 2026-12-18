@@ -937,7 +937,8 @@
     "goneLead": "Nell'app trovi altri itinerari vicino a dove ti trovi.",
     "notFoundTitle": "Non troviamo questo itinerario",
     "notFoundLead": "Controlla il link. Nell'app trovi altri itinerari vicino a dove ti trovi.",
-    "mapAlt": "La mappa di Tuggi con un itinerario e i luoghi lungo il tragitto"
+    "mapAlt": "La mappa di Tuggi con un itinerario e i luoghi lungo il tragitto",
+    "eventsTitle": "Eventi in questo itinerario"
   },
   "ShareLink": {
     "eyebrow": {

@@ -1,8 +1,9 @@
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { routeAppSchemeUrl, routeLinkOf, type RouteLink } from "@/lib/route-link";
 import { RouteCopyCode, RouteOpenAppButton, RouteStoreBadge } from "@/components/blocks/RouteLinkClient";
+import { TipItem } from "@/components/blocks/TipsLinkView";
 import { storePlatformOf } from "@/lib/store-platform";
 
 /**
@@ -35,6 +36,9 @@ export async function RouteLinkView({
 }) {
   const t = await getTranslations("RouteLink");
   const tDownload = await getTranslations("Download");
+  const locale = await getLocale();
+  // The event stop's card is the tips page's own (offer, seal, ticket, price, dates in the venue's zone).
+  const tTips = await getTranslations({ locale, namespace: "TipsLink" });
   const platform = storePlatformOf(userAgent);
   const available = route.status === "available";
 
@@ -189,6 +193,29 @@ export async function RouteLinkView({
             </h2>
             <RouteCopyCode code={route.slug} />
           </section>
+          {route.events.length > 0 ? (
+            <section
+              data-testid="route-events"
+              aria-labelledby="route-events-title"
+              className="w-full mt-8 flex flex-col items-stretch gap-3 text-left"
+            >
+              <h2 id="route-events-title" className="text-base font-bold text-tuggi-dark text-center lg:text-left">
+                {t("eventsTitle")}
+              </h2>
+              <ul className="flex flex-col gap-4">
+                {route.events.map((tip) => (
+                  <TipItem
+                    key={tip.id}
+                    tip={tip}
+                    t={tTips}
+                    locale={locale}
+                    now={new Date()}
+                    creator={route.authorHandle ?? ""}
+                  />
+                ))}
+              </ul>
+            </section>
+          ) : null}
         </div>
 
         <div className="contents lg:flex lg:flex-col">

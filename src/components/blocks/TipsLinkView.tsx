@@ -76,7 +76,7 @@ const SEAL_KEY = {
   tuggi: "sealTuggi",
 } as const;
 
-type T = Awaited<ReturnType<typeof getTranslations>>;
+export type T = Awaited<ReturnType<typeof getTranslations>>;
 
 function Offer({ offer, t, locale }: { offer: TipOffer; t: T; locale: string }) {
   const redeem = offer.redeem;
@@ -195,7 +195,7 @@ function EventBlock({ tip, t, locale, now }: { tip: Tip; t: T; locale: string; n
   );
 }
 
-function TipItem({ tip, t, locale, now, creator }: { tip: Tip; t: T; locale: string; now: Date; creator: string }) {
+export function TipItem({ tip, t, locale, now, creator }: { tip: Tip; t: T; locale: string; now: Date; creator: string }) {
   const category = tipCategoryOf(tip);
   const state = eventCardState(tip, now);
   const poiPath = tipPoiPath(tip);
@@ -234,7 +234,7 @@ function TipItem({ tip, t, locale, now, creator }: { tip: Tip; t: T; locale: str
             <CategoryIcon category={tip.offer ? "ads" : category} size={12} />
             {label}
           </p>
-          {tip.offer?.authorTie ? (
+          {tip.offer?.authorTie && creator ? (
             <p
               data-testid="tips-label-tie"
               className={`ml-1.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-extrabold ${CATEGORY_TONE.ads}`}

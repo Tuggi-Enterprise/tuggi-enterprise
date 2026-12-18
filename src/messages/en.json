@@ -937,7 +937,8 @@
     "goneLead": "In the app you'll find other itineraries near wherever you are.",
     "notFoundTitle": "We couldn't find this itinerary",
     "notFoundLead": "Check the link. In the app you'll find other itineraries near wherever you are.",
-    "mapAlt": "The Tuggi map with an itinerary and the places along it"
+    "mapAlt": "The Tuggi map with an itinerary and the places along it",
+    "eventsTitle": "Events on this route"
   },
   "ShareLink": {
     "eyebrow": {

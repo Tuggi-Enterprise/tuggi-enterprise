@@ -937,7 +937,8 @@
     "goneLead": "No app você encontra outros roteiros perto de onde estiver.",
     "notFoundTitle": "Não achamos este roteiro",
     "notFoundLead": "Confira o link. No app você encontra outros roteiros perto de onde estiver.",
-    "mapAlt": "O mapa do Tuggi com um roteiro e os lugares ao longo dele"
+    "mapAlt": "O mapa do Tuggi com um roteiro e os lugares ao longo dele",
+    "eventsTitle": "Eventos neste roteiro"
   },
   "ShareLink": {
     "eyebrow": {

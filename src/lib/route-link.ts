@@ -2,6 +2,8 @@ import { cache } from "react";
 import { getSupabaseClient } from "@/lib/supabase-server";
 import { getDbLang } from "@/lib/partner";
 import { UUID_PATTERN } from "@/lib/attribution";
+import { tipOf } from "@/lib/tips-link-parse";
+import type { Tip } from "@/lib/tips-link";
 import { admitOpening, PAGE_VISIT_LIMIT_PER_WINDOW } from "@/lib/public-page";
 
 /**
@@ -88,6 +90,12 @@ export type RouteLink =
       authorHandle: string | null;
       /** The creator's photo, a path the site serves (`/@<handle>/photo`). Null without one. */
       authorPhotoPath: string | null;
+      /**
+       * The event stops the route still has (BR-ROTA-006 item 2.i), in the author's
+       * order, as the tips page's `Tip`: one card, one parser. The database already
+       * drops the one that ended; the page filters nothing again.
+       */
+      events: Tip[];
     }
   | { status: "review" }
   | { status: "gone" }
@@ -107,6 +115,17 @@ interface RouteRow {
   author_photo_url?: unknown;
   slug?: unknown;
   availability?: unknown;
+  stops?: unknown;
+}
+
+/** The event stops of the row's `stops` (contract `banco-para-app.md` Part 52); one bad stop drops only itself. */
+function eventStopsOf(stops: unknown): Tip[] {
+  if (!Array.isArray(stops)) return [];
+  return stops.flatMap((stop) =>
+    typeof stop === "object" && stop !== null && (stop as { kind?: unknown }).kind === "event"
+      ? (tipOf(stop, null, new Map()) ?? [])
+      : []
+  );
 }
 
 const text = (value: unknown): string | null =>
@@ -173,6 +192,7 @@ export function parseRouteRow(data: unknown, requestedSlug: string): RouteLink {
     partnerName: text(row.partner_name),
     authorHandle: parseAuthorHandle(row.author_handle),
     authorPhotoPath: parseAuthorPhotoPath(row.author_photo_url),
+    events: eventStopsOf(row.stops),
   };
 }
 
@@ -191,6 +211,8 @@ export const getRouteLink = cache(async (rawSlug: string, locale: string): Promi
         p_slug: slug,
         p_user_language: getDbLang(locale),
         p_voice_gender: "male",
+        // The overload that carries the event stops (Part 52); every argument by name.
+        p_with_events: true,
       });
 
     if (error) {
