@@ -24,8 +24,8 @@ type Params = Promise<{ locale: string; slug: string }>;
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
 /** The package as the visitor may see it at this instant: expired offers already out. */
-async function readPackage(slug: string, now: Date): Promise<{ pkg: TipsPackage | null; indexable: boolean }> {
-  const lookup = await getTipsLookup(slug);
+async function readPackage(slug: string, locale: string, now: Date): Promise<{ pkg: TipsPackage | null; indexable: boolean }> {
+  const lookup = await getTipsLookup(slug, locale);
   if (lookup.status !== "available") return { pkg: null, indexable: false };
   const pkg = { ...lookup.package, tips: settleTips(lookup.package.tips, now) };
   return { pkg, indexable: isIndexable(lookup) };
@@ -34,7 +34,7 @@ async function readPackage(slug: string, now: Date): Promise<{ pkg: TipsPackage 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale, slug } = await params;
   const t = await getTranslations({ locale, namespace: "TipsLink" });
-  const { pkg, indexable } = await readPackage(slug, new Date());
+  const { pkg, indexable } = await readPackage(slug, locale, new Date());
 
   if (!pkg) {
     return { title: t("notFoundTitle"), robots: { index: false, follow: false } };
@@ -58,7 +58,7 @@ export default async function TipsLinkPage({ params, searchParams }: { params: P
   const { locale, slug } = await params;
   setRequestLocale(locale);
   const now = new Date();
-  const { pkg } = await readPackage(slug, now);
+  const { pkg } = await readPackage(slug, locale, now);
 
   // No live version, unknown slug, database down: one answer (BR-ROTA-014 item 8.a).
   if (!pkg) notFound();

@@ -92,6 +92,13 @@ function Offer({ offer, t, locale }: { offer: TipOffer; t: T; locale: string }) 
       <p className="mt-1 text-[15px] text-tuggi-slate">{offer.benefit}</p>
       {offer.instruction ? <p className="mt-2 text-[15px] text-tuggi-dark">{offer.instruction}</p> : null}
       {until ? <p className="mt-2 text-sm text-tuggi-slate">{t("validUntil", { date: until })}</p> : null}
+      {offer.code ? (
+        <div data-testid="tips-offer-code" className="mt-3 rounded-xl bg-slate-100 px-3 py-2">
+          <p className="text-xs font-bold text-tuggi-slate">{t("codeLabel")}</p>
+          <p className="select-all font-mono text-lg font-extrabold tracking-wider text-tuggi-dark">{offer.code}</p>
+          <p className="text-sm text-tuggi-slate">{t("codeHint")}</p>
+        </div>
+      ) : null}
       {url ? (
         <TipsOutLink
           href={url}
@@ -151,7 +158,9 @@ function EventBlock({ tip, t, locale, now }: { tip: Tip; t: T; locale: string; n
   const price =
     event.pricing.kind === "free"
       ? { label: t("eventFree"), free: true }
-      : event.pricing.kind === "single"
+      : event.pricing.kind === "unknown"
+        ? null
+        : event.pricing.kind === "single"
         ? { label: t("eventPrice", { price: formatMoney(event.pricing.amount, event.pricing.currency, locale) }), free: false }
         : {
             label: t("eventPriceRange", {
@@ -172,7 +181,7 @@ function EventBlock({ tip, t, locale, now }: { tip: Tip; t: T; locale: string; n
           {t("eventAt", { place: event.venue })}
         </p>
       ) : null}
-      {!state.ended ? (
+      {!state.ended && price ? (
         <p
           className={`inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold ${
             price.free ? "bg-emerald-100 text-emerald-900" : "bg-slate-100 text-tuggi-dark"

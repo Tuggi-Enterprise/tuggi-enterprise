@@ -14,6 +14,7 @@ import {
   type Tip,
 } from "../../src/lib/tips-link";
 import { tipsFixtureOf } from "../../src/lib/tips-link-fixture";
+import { firstPhotoKeys, parseTipsPack } from "../../src/lib/tips-link-parse";
 import { pageOwnsItsCapture, landingPageOf } from "../../src/lib/arrival-origin";
 import { CONSENT_KEY } from "../../src/lib/consent";
 import { visitorHeaders } from "./visitor-headers";
@@ -185,7 +186,7 @@ test.describe("tips page /t/<slug>: served HTML (#1615)", () => {
     const { body } = await html(request, "/t/dicas-eventos");
     expect(count(body, 'data-testid="tips-event"')).toBe(3);
     expect(count(body, 'data-testid="tips-event-ended"')).toBe(1);
-    expect(body).toContain("Evento encerrado");
+    expect(body).toContain("Já aconteceu");
     // Paid, link and WhatsApp: both buttons, one note, the right rel.
     expect(body).toMatch(/rel="nofollow ugc noopener"/);
     expect(body).toContain("https://wa.me/5522999990000");
@@ -225,6 +226,13 @@ test.describe("tips page /t/<slug>: served HTML (#1615)", () => {
       seen.push((await page.getByTestId("tips-unavailable").innerText()).trim());
     }
     expect(seen[0]).toBe(seen[1]);
+  });
+
+  test("BR-B2B-080: an offer with a code shows the code, its label and its hint", async ({ request }) => {
+    const { body } = await html(request, "/t/dicas-cabo-frio");
+    expect(body).toContain("TUGGI10");
+    expect(body).toContain("Código da oferta");
+    expect(body).toContain("Diga ou digite este código ao usar a oferta.");
   });
 
   test("BR-ROTA-014 items 5 and 8: a public package is indexable, link_only is noindex, title and description from the copy", async ({ request }) => {
@@ -297,3 +305,88 @@ test.describe("tips page /t/<slug>: in the browser (#1615)", () => {
   });
 });
 
+
+const POI = "11111111-1111-4111-8111-111111111111";
+const row = (over: Record<string, unknown> = {}) => ({
+  route_id: "r1",
+  slug: "dicas-da-marina",
+  route_kind: "tips",
+  name: "Dicas de Cabo Frio",
+  visibility: "public",
+  region: "RJ",
+  country: "BR",
+  city: "Cabo Frio",
+  author_partner_id: "0b9c2f3e-5d1a-4c6b-8e7f-2a3b4c5d6e7f",
+  author: { handle: "marina.viaja", photo_url: "https://tuggi.app/@marina.viaja/photo?v=ab12" },
+  ...over,
+  items: [
+    { ref: "i1", kind: "poi", category: "places", title: "Forte", description: "Vá ao fim da tarde.", attraction_id: POI, on_air: true, lat: -22.87, lng: -42.01, photo_keys: ["u/a.jpg", "u/b.jpg"] },
+    {
+      ref: "i2", kind: "annotation", category: "ads", title: "Passeio", description: "Saem de hora em hora.", lat: -22.88, lng: -42.02,
+      offer: { offer_id: "o1", owner_kind: "creator", name: "10% no passeio", benefit: "10% de desconto.", seal: "affiliate", redeem_methods: ["spoken_code", "link"], code: "MARINA10", link_url: "https://loja.example.com/x", valid_until: "2027-06-01T00:00:00Z" },
+      author_tie: true,
+    },
+    { ref: "i3", kind: "event", category: "events", title: "Festival", description: "Música na orla.", lat: -22.87, lng: -42.03,
+      event: { name: "Festival de Verão", starts_at: "2027-01-20T20:00:00Z", ends_at: "2027-01-22T23:00:00Z", timezone: "America/Sao_Paulo", is_free: false, price_min: 80, price_max: 180, currency: "BRL", ticket_url: "https://ingressos.example.com/f", whatsapp: "5522999990000", venue_name: "Praia do Forte" } },
+    { ref: "i4", kind: "offer", category: "ads", offer: { offer_id: "o2", owner_kind: "place", name: "Café grátis", benefit: "Um café na compra de um pão.", seal: "own_service", redeem_methods: ["verified_code", "call"], code: "CAFE1", phone: "+552299990000" } },
+    { ref: "i5", kind: "city", category: "misc", title: "Cabo Frio", description: "Sal e mar." },
+    { ref: "bad", kind: "event", title: "Sem data", event: { name: "x" } },
+  ],
+});
+
+test.describe("tips page: the public read becomes the page's type (#1615)", () => {
+  test("BR-ROTA-014 item 8.a: null, a route row and junk are the one unavailable answer", () => {
+    for (const data of [null, undefined, "x", [], { ...row(), route_kind: "route" }, { ...row(), author: null }, { ...row(), name: "" }]) {
+      expect(parseTipsPack(data).status).toBe("unavailable");
+    }
+  });
+
+  test("BR-ROTA-014 item 5: public indexes and link_only leaves noindex", () => {
+    expect(isIndexable(parseTipsPack(row()))).toBe(true);
+    expect(isIndexable(parseTipsPack(row({ visibility: "link_only" })))).toBe(false);
+    expect(isIndexable(parseTipsPack(row({ visibility: "anything" })))).toBe(false);
+  });
+
+  test("BR-ROTA-015: each anchor kind maps, an item with a broken event is dropped, the order is kept", () => {
+    const lookup = parseTipsPack(row(), new Map([["u/a.jpg", "https://signed.example/a"]]));
+    if (lookup.status !== "available") throw new Error("expected available");
+    const tips = lookup.package.tips;
+    expect(tips.map((t) => t.anchor.kind)).toEqual(["place", "place", "event", "standalone", "city"]);
+    expect(tips.map(tipCategoryOf)).toEqual(["places", "ads", "events", "ads", "misc"]);
+    expect(tips[0].photoUrl).toBe("https://signed.example/a");
+    expect(tips[0].anchor).toMatchObject({ poiId: POI, hasStory: true });
+    expect(lookup.package.creator).toMatchObject({ handle: "marina.viaja", photoPath: "/@marina.viaja/photo?v=ab12" });
+  });
+
+  test("BR-EVENTO-010 item 2: price range, ticket and WhatsApp reach the event", () => {
+    const lookup = parseTipsPack(row());
+    if (lookup.status !== "available") throw new Error("expected available");
+    expect(lookup.package.tips[2].anchor).toMatchObject({
+      pricing: { kind: "range", min: 80, max: 180, currency: "BRL" },
+      ticketUrl: "https://ingressos.example.com/f",
+      ticketWhatsapp: "5522999990000",
+      venue: "Praia do Forte",
+    });
+  });
+
+  test("BR-B2B-079 and BR-B2B-080: the code, the seal and the way to redeem come from the offer", () => {
+    const lookup = parseTipsPack(row());
+    if (lookup.status !== "available") throw new Error("expected available");
+    const [, creatorOffer, , placeOffer] = lookup.package.tips.map((t) => t.offer);
+    expect(creatorOffer).toMatchObject({ seal: "affiliate", code: "MARINA10", authorTie: true, redeem: { kind: "link", url: "https://loja.example.com/x" } });
+    expect(placeOffer).toMatchObject({ seal: "place", code: "CAFE1", redeem: { kind: "call", phone: "+552299990000" } });
+  });
+
+  test("BR-B2B-080: a code is shown only for a way that uses one", () => {
+    const data = row();
+    (data.items[1].offer as Record<string, unknown>).redeem_methods = ["link"];
+    const lookup = parseTipsPack(data);
+    if (lookup.status !== "available") throw new Error("expected available");
+    expect(lookup.package.tips[1].offer?.code).toBeNull();
+  });
+
+  test("BR-ROTA-014 item 6: the first photo key of each item is signed once", () => {
+    expect(firstPhotoKeys(row())).toEqual(["u/a.jpg"]);
+    expect(firstPhotoKeys(null)).toEqual([]);
+  });
+});

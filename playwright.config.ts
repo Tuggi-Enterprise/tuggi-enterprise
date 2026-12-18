@@ -112,8 +112,8 @@ export default defineConfig({
         // `next build`, which runs inside this very `webServer` command.
         NEXT_PUBLIC_ATTRIBUTION_IP_ORIGIN: `http://127.0.0.1:${APP_PORT}`,
         TUGGI_DIST_DIR: DIST_DIR,
-        // Serves the local data of `/t/<slug>` (#1615): the public read of the
-        // package (W3, #1610) is not wired yet, and without this every slug is the 404.
+        // Serves the local data of `/t/<slug>` (#1615) instead of the public read of the
+        // package, which the double does not answer; without it every slug is the 404.
         TUGGI_TIPS_FIXTURE: "1",
         // Serves the image files as they are; next.config.ts says why.
         TUGGI_IMAGES_UNOPTIMIZED: "1",

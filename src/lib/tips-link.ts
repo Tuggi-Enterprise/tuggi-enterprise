@@ -44,12 +44,18 @@ export interface TipOffer {
   validUntil: string | null;
   seal: OfferSeal;
   redeem: OfferRedeem;
+  /** The code the visitor says or types when using the offer (BR-B2B-080 item 1); null without one. */
+  code: string | null;
+  /** The author declared a tie with whoever offers (BR-B2B-079 item 4.d). */
+  authorTie: boolean;
 }
 
 export type EventPricing =
   | { kind: "free" }
   | { kind: "single"; amount: number; currency: string }
-  | { kind: "range"; min: number; max: number; currency: string };
+  | { kind: "range"; min: number; max: number; currency: string }
+  /** The author gave no price and did not mark it free: the page shows none rather than guess. */
+  | { kind: "unknown" };
 
 export interface TipEvent {
   name: string;
